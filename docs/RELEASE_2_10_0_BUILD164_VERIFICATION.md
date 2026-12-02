@@ -9,3 +9,9 @@
 Подписанный APK установлен поверх 2.10.0-build163 на Android 15. Сохранённый локальный трек и главный экран доступны после запуска. Сверены package name dev.petrov.ymplayer2, прежний сертификат, minSdk 23 и SHA-256 установленного APK. :app:lintRelease --offline завершился с 0 ошибок, 150 предупреждениями и прежними 110 UseKtx. [Контрольная сумма](../releases/2.10.0-build164/SHA256.txt).
 
 Полный состав версии 2.10.0 включает [Android Auto, раздельный поиск и массовый выбор в медиатеке Яндекса](RELEASE_2_10_0_VERIFICATION.md).
+
+## Публикация и автообновление
+
+- Build 164 опубликован 28 ноября 2026 года и отмечен как последний стабильный выпуск. APK, `build.json`, `SHA256.txt` и `signature.txt` скачаны с GitHub и совпали с локальными файлами. Скачанные с jsDelivr и Gcore копии APK также совпали по SHA-256. [Выпуск на GitHub](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.0-build164).
+- При повторной проверке 2 декабря 2026 года оба манифеста на GitHub Raw, jsDelivr и Gcore отдавали Build 164 с SHA-256 `9a9c7982f3594fa84c61547be8aa5bb0285f61d76a6beafa573fac29819c9ed0`. [Основной манифест стабильного канала](https://raw.githubusercontent.com/reziarlleh/YMPlayer2/main/update/stable.json).
+- GitHub Actions завершился успешно на коммите автообновления `2b4f039`. [Результаты CI](https://github.com/reziarlleh/YMPlayer2/actions/runs/46162200605).
