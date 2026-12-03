@@ -1,0 +1,11 @@
+{
+  "runtimeAcceptance": "pending",
+  "versionCode": 168,
+  "versionName": "2.10.1-build168",
+  "sha256": "82c6941e0a5f7470ae55618e6d0b74c0966c4bb0aa6f8515525dbd2c45e81382",
+  "minSdk": 23,
+  "updateChannel": "stable",
+  "channel": "stable",
+  "applicationId": "dev.petrov.ymplayer2",
+  "builtAtUtc": "2026-12-03T08:55:12.6748204Z"
+}
