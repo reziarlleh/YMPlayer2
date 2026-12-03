@@ -39,11 +39,12 @@ interface RadioAudio {
     fun switchProfile(profile: String)
     fun play(station: RadioStation? = state.value.station, region: String? = null, lineup: RadioLineup? = null)
     fun skip(direction: Int)
-    fun attachRestoredList(lineup: RadioLineup)
+    fun updateBrowseList(lineup: RadioLineup, activate: Boolean = false, membershipChanged: Boolean = false)
     fun stop()
 }
 enum class RadioTab { COLLECTION, CITIES, GENRES, ALL }
-data class RadioNavigation(val tab: RadioTab = RadioTab.COLLECTION, val query: String = "", val filter: RadioFilter? = null)
+data class RadioNavigation(val tab: RadioTab = RadioTab.COLLECTION, val query: String = "", val filter: RadioFilter? = null,
+    val collectionFavourites: Boolean = true)
 data class RadioCatalogState(val profileId: String = "", val signedIn: Boolean = false,
     val tab: RadioTab = RadioTab.COLLECTION, val query: String = "", val filter: RadioFilter? = null,
     val stations: List<RadioStation> = emptyList(), val favourites: List<RadioStation> = emptyList(),
@@ -55,7 +56,8 @@ data class RadioCatalogState(val profileId: String = "", val signedIn: Boolean =
     val hasNext: Boolean = false, val cursor: String? = null,
     val favouritesHaveNext: Boolean = false, val favouritesCursor: String? = null,
     val citiesIssue: RadioIssue? = null, val genresIssue: RadioIssue? = null,
-    val detail: RadioStation? = null, val detailBusy: Boolean = false, val detailIssue: RadioIssue? = null)
+    val detail: RadioStation? = null, val detailBusy: Boolean = false, val detailIssue: RadioIssue? = null,
+    val collectionFavourites: Boolean = true)
 
 /** Commands run on the serialized UI dispatcher. Responses cannot cross a profile/logout or filter change. */
 class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: RadioAudio, private val scope: CoroutineScope,
@@ -73,7 +75,8 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
     private var genresLoaded = false
     private var detailJob: Job? = null
     private var detailGeneration = 0L
-    private var detailLineup: RadioLineup? = null
+    private var detailRegion: String? = null
+    private var detailFavourites: Boolean? = null
     private val likeJobs = mutableMapOf<String, Job>()
     init { scope.launch {
         accounts.state.map { Triple(it.profileId, it.phase == AuthPhase.SIGNED_IN, it.account?.id) }
@@ -85,11 +88,15 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
                     audio.switchProfile(profile)
                     val navigation = readNavigation(profile) ?: RadioNavigation()
                     mutable.value = RadioCatalogState(profile, signed, cities = state.value.cities, genres = state.value.genres,
-                        tab = navigation.tab, query = navigation.query.take(160), filter = navigation.filter)
+                        tab = navigation.tab, query = navigation.query.take(160), filter = navigation.filter,
+                        collectionFavourites = navigation.collectionFavourites)
                     if (opened) loadList()
-                } else mutable.value = state.value.copy(signedIn = signed, favourites = emptyList(), favouriteSlugs = emptySet(),
-                    pendingLikes = emptySet(), favouritesBusy = false, collectionIssue = null,
-                    favouritesHaveNext = false, favouritesCursor = null)
+                } else {
+                    mutable.value = state.value.copy(signedIn = signed, favourites = emptyList(), favouriteSlugs = emptySet(),
+                        pendingLikes = emptySet(), favouritesBusy = false, collectionIssue = null,
+                        favouritesHaveNext = false, favouritesCursor = null)
+                    if (state.value.browseLineup().source.kind == RadioListKind.FAVOURITES) syncBrowseList(membershipChanged = true)
+                }
                 if (opened) refreshCollection()
             }
     } }
@@ -98,6 +105,7 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
             opened = true; loadList()
             loadOptions(RadioTab.CITIES); loadOptions(RadioTab.GENRES)
         }
+        syncBrowseList(activate = true)
         refreshCollection()
     }
     fun tab(tab: RadioTab) {
@@ -105,7 +113,7 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
         if (state.value.tab == tab) return
         mutable.value = state.value.copy(tab = tab, filter = null)
         persistNavigation()
-        loadList()
+        loadList(activate = true)
         if (tab == RadioTab.COLLECTION) refreshCollection()
     }
     private fun loadOptions(tab: RadioTab, refresh: Boolean = false) {
@@ -124,23 +132,29 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
             finally { mutable.value = if (city) state.value.copy(citiesBusy = false) else state.value.copy(genresBusy = false) }
         }
     }
-    fun filter(filter: RadioFilter?) { mutable.value = state.value.copy(filter = filter); persistNavigation(); loadList() }
+    fun filter(filter: RadioFilter?) {
+        if (state.value.filter == filter) return
+        mutable.value = state.value.copy(filter = filter)
+        persistNavigation(); loadList(activate = true)
+    }
     fun search(query: String) {
         val value = query.take(160)
         if (value == state.value.query) return
         mutable.value = state.value.copy(query = value)
         persistNavigation()
-        loadList(debounce = true)
+        loadList(debounce = true, activate = true)
     }
     private fun persistNavigation() {
         val state = state.value
-        if (state.profileId.isNotBlank()) saveNavigation(state.profileId, RadioNavigation(state.tab, state.query, state.filter))
+        if (state.profileId.isNotBlank()) saveNavigation(state.profileId,
+            RadioNavigation(state.tab, state.query, state.filter, state.collectionFavourites))
     }
     fun refresh() { loadList(); refreshCollection(); if (state.value.tab in setOf(RadioTab.CITIES, RadioTab.GENRES)) loadOptions(state.value.tab, refresh = true) }
     fun more() { if (!state.value.busy && state.value.hasNext && state.value.issue == null) loadList(append = true) }
     fun retryMore() { if (!state.value.busy && state.value.hasNext) loadList(append = true) }
     fun openStation(station: RadioStation, fromFavourites: Boolean = false, fromPlayer: Boolean = false) {
-        detailLineup = if (fromPlayer) null else state.value.lineup(station, fromFavourites)
+        detailRegion = if (fromPlayer) null else state.value.listSource(fromFavourites).region
+        detailFavourites = fromFavourites.takeIf { !fromPlayer }
         loadDetail(station)
     }
     fun retryDetail() { state.value.detail?.let(::loadDetail) }
@@ -148,7 +162,7 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
         val ticket = ++detailGeneration
         detailJob?.cancel()
         val profile = state.value.profileId
-        val region = detailLineup?.source?.region
+        val region = detailRegion
         mutable.value = state.value.copy(detail = station, detailBusy = true, detailIssue = null)
         detailJob = scope.launch {
             try {
@@ -159,26 +173,32 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
             catch (e: Exception) { if (ticket == detailGeneration && profile == state.value.profileId) mutable.value = state.value.copy(detailBusy = false, detailIssue = e.radioIssue()) }
         }
     }
-    fun closeStation() { detailGeneration++; detailJob?.cancel(); detailLineup = null; mutable.value = state.value.copy(detail = null, detailBusy = false, detailIssue = null) }
-    private fun loadList(append: Boolean = false, debounce: Boolean = false) {
+    fun closeStation() {
+        detailGeneration++; detailJob?.cancel(); detailRegion = null; detailFavourites = null
+        mutable.value = state.value.copy(detail = null, detailBusy = false, detailIssue = null)
+    }
+    private fun syncBrowseList(activate: Boolean = false, membershipChanged: Boolean = false) {
+        val catalog = state.value
+        if (playback.value.profileId == catalog.profileId) audio.updateBrowseList(catalog.browseLineup(), activate, membershipChanged)
+    }
+    private fun loadList(append: Boolean = false, debounce: Boolean = false, activate: Boolean = false) {
         val ticket = ++searchGeneration
         listJob?.cancel()
         val request = state.value
         mutable.value = request.copy(busy = true, issue = null,
             stations = if (append) request.stations else emptyList(), hasNext = if (append) request.hasNext else false,
             cursor = if (append) request.cursor else null)
+        if (activate) syncBrowseList(activate = true)
         listJob = scope.launch {
             try {
                 if (debounce) delay(350)
-                val page = request.listSource().page(api, request.profileId, if (append) request.cursor else null)
+                val start = if (append) request.stations else emptyList()
+                val lineup = RadioLineup(request.listSource(), start, 0, request.cursor.takeIf { append })
+                    .loadNextPage(api, request.profileId)
                 if (ticket == searchGeneration) {
-                    val rows = ((if (append) request.stations else emptyList()) + page.stations).distinctBy { "${it.slug}:${it.streamSlug}" }
-                    mutable.value = state.value.copy(busy = false, stations = rows,
-                        hasNext = page.hasNext && !page.cursor.isNullOrBlank() && page.cursor != (if (append) request.cursor else null) &&
-                            (!append || rows.size > request.stations.size), cursor = page.cursor)
-                    val station = playback.value.station
-                    if (station != null && playback.value.profileId == request.profileId)
-                        state.value.lineup(station, false)?.let(audio::attachRestoredList)
+                    mutable.value = state.value.copy(busy = false, stations = lineup.stations,
+                        hasNext = lineup.cursor != null, cursor = lineup.cursor)
+                    if (state.value.browseLineup().source.kind != RadioListKind.FAVOURITES) syncBrowseList()
                 }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (ticket == searchGeneration) mutable.value = state.value.copy(busy = false, issue = e.radioIssue()) }
@@ -194,12 +214,13 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
         collectionJob = scope.launch {
             try {
                 val slugs = api.favouriteSlugs(request.profileId)
-                val page = api.favourites(request.profileId, null, if (more) request.favouritesCursor else null)
+                val start = if (more) request.favourites else emptyList()
+                val lineup = RadioLineup(request.listSource(favourites = true), start, 0, request.favouritesCursor.takeIf { more })
+                    .loadNextPage(api, request.profileId)
                 if (ticket == epoch) {
-                    val rows = ((if (more) request.favourites else emptyList()) + page.stations).distinctBy { it.slug }
-                    mutable.value = state.value.copy(favouritesBusy = false, favouriteSlugs = slugs, favourites = rows,
-                        favouritesHaveNext = page.hasNext && !page.cursor.isNullOrBlank() && page.cursor != (if (more) request.favouritesCursor else null) &&
-                            (!more || rows.size > request.favourites.size), favouritesCursor = page.cursor)
+                    mutable.value = state.value.copy(favouritesBusy = false, favouriteSlugs = slugs, favourites = lineup.stations,
+                        favouritesHaveNext = lineup.cursor != null, favouritesCursor = lineup.cursor)
+                    if (state.value.browseLineup().source.kind == RadioListKind.FAVOURITES) syncBrowseList(membershipChanged = !more)
                 }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (ticket == epoch) mutable.value = state.value.copy(favouritesBusy = false, collectionIssue = e.radioIssue()) }
@@ -214,10 +235,13 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
         likeJobs[station.slug] = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 api.setFavourite(request.profileId, station.slug, liked)
-                if (ticket == epoch) mutable.value = state.value.copy(
-                    favouriteSlugs = if (liked) state.value.favouriteSlugs + station.slug else state.value.favouriteSlugs - station.slug,
-                    favourites = if (liked) (listOf(station) + state.value.favourites).distinctBy { it.slug }
-                        else state.value.favourites.filterNot { it.slug == station.slug })
+                if (ticket == epoch) {
+                    mutable.value = state.value.copy(
+                        favouriteSlugs = if (liked) state.value.favouriteSlugs + station.slug else state.value.favouriteSlugs - station.slug,
+                        favourites = if (liked) (listOf(station) + state.value.favourites).distinctBy { it.slug }
+                            else state.value.favourites.filterNot { it.slug == station.slug })
+                    if (state.value.browseLineup().source.kind == RadioListKind.FAVOURITES) syncBrowseList(membershipChanged = true)
+                }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (ticket == epoch) mutable.value = state.value.copy(collectionIssue = e.radioIssue()) }
             finally { if (ticket == epoch) { mutable.value = state.value.copy(pendingLikes = state.value.pendingLikes - station.slug); likeJobs.remove(station.slug) } }
@@ -226,10 +250,22 @@ class RadioController(val accounts: AccountAuth, val api: RadioApi, val audio: R
     }
     fun play() = audio.play()
     fun play(station: RadioStation, fromFavourites: Boolean = false) {
-        val lineup = state.value.lineup(station, fromFavourites)
-        audio.play(station, lineup?.source?.region, lineup)
+        selectCollectionCarousel(fromFavourites)
+        val catalog = state.value
+        audio.play(station, catalog.listSource(fromFavourites).region, catalog.browseLineup())
     }
-    fun playDetail() = audio.play(state.value.detail, detailLineup?.source?.region, detailLineup)
+    fun playDetail() {
+        val station = state.value.detail ?: return
+        detailFavourites?.let(::selectCollectionCarousel)
+        audio.play(station, detailRegion, state.value.browseLineup())
+    }
+    private fun selectCollectionCarousel(fromFavourites: Boolean) {
+        val catalog = state.value
+        if (catalog.tab == RadioTab.COLLECTION && catalog.query.isBlank() && catalog.collectionFavourites != fromFavourites) {
+            mutable.value = catalog.copy(collectionFavourites = fromFavourites)
+            persistNavigation()
+        }
+    }
 }
 fun Exception.radioIssue(): RadioIssue = when (this) {
     is RadioException -> issue

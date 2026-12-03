@@ -29,7 +29,6 @@ class AndroidRadio(private val context: Context, private val music: AndroidPlayb
     private var pageWork: Job? = null
     private var lineup: RadioLineup? = null
     private var savedLineup: RadioLineup? = null
-    private var stationWithoutSavedList = false
     private var retryCount = 0
     private var wantsPlay = false
     private var pendingPlay = false
@@ -76,23 +75,25 @@ class AndroidRadio(private val context: Context, private val music: AndroidPlayb
             val rows = data.getJSONArray("stations")
             val stations = (0 until rows.length()).map { rows.getJSONObject(it).station() }
             val index = saved?.optInt("index", -1) ?: -1
-            if (station == null || stations.getOrNull(index)?.slug != station.slug) return@runCatching null
+            val loop = data.optBoolean("loop")
+            if (station == null || !(index == -1 && loop || stations.getOrNull(index)?.slug == station.slug)) return@runCatching null
             RadioLineup(RadioListSource(RadioListKind.valueOf(data.getString("kind")), data.optString("value")),
-                stations, index, data.optString("cursor").takeIf(String::isNotBlank))
+                stations, index, data.optString("cursor").takeIf(String::isNotBlank), loop)
         }.getOrNull()
         savedLineup = lineup
-        stationWithoutSavedList = station != null && lineup == null
-        region = lineup?.source?.region
+        region = if (saved?.has("tuningRegion") == true) saved.optString("tuningRegion").takeIf(String::isNotBlank)
+            else lineup?.source?.region
         mutable.value = RadioPlaybackState(profile, station, canPrevious = lineup?.canPrevious == true, canNext = lineup?.canNext == true)
     }
     override fun play(station: RadioStation?, region: String?, lineup: RadioLineup?) {
         val selected = station ?: return
-        if (lineup != null || selected.slug != state.value.station?.slug) stationWithoutSavedList = false
+        val sameStation = selected.slug == state.value.station?.slug &&
+            (selected.streamSlug == null || selected.streamSlug == state.value.station?.streamSlug)
         pageWork?.cancel(); pageWork = null
         work?.cancel(); polling?.cancel(); retry?.cancel(); generation++
-        this.lineup = lineup ?: this.lineup?.takeIf { selected.slug == state.value.station?.slug &&
-            (selected.streamSlug == null || selected.streamSlug == state.value.station?.streamSlug) }
-        this.region = this.lineup?.source?.region ?: region
+        this.lineup = lineup?.aligned(selected) ?: this.lineup?.takeIf { sameStation }
+        this.region = region ?: lineup?.source?.region?.takeIf { this.lineup?.index != -1 }
+            ?: this.region.takeIf { sameStation }
         retryCount = 0; wantsPlay = true
         music.yieldToRadio()
         select(selected, buffering = true)
@@ -105,43 +106,53 @@ class AndroidRadio(private val context: Context, private val music: AndroidPlayb
         saveStation(station)
         music.radioCommandsChanged()
     }
-    override fun attachRestoredList(lineup: RadioLineup) {
-        if (!stationWithoutSavedList || this.lineup != null) return
-        val station = state.value.station ?: return
-        if (lineup.stations.getOrNull(lineup.index)?.slug != station.slug) return
-        this.lineup = lineup
-        stationWithoutSavedList = false
-        region = lineup.source.region
-        mutable.value = state.value.copy(canPrevious = lineup.canPrevious, canNext = lineup.canNext)
-        saveStation(station)
+    override fun updateBrowseList(lineup: RadioLineup, activate: Boolean, membershipChanged: Boolean) {
+        val current = this.lineup
+        val sameList = current?.loop == true && current.source == lineup.source
+        if (!activate && !sameList) return
+        val updated = lineup.aligned(state.value.station)
+        if (updated == current) return
+        if (!membershipChanged && sameList && current != null) {
+            // The screen and the media session can load the same next page independently.
+            if (pageWork?.isActive == true && updated.stations.take(current.stations.size) == current.stations) return
+            if (updated.cursor != null && updated.stations.isNotEmpty() && updated.stations.size < current.stations.size &&
+                current.stations.take(updated.stations.size) == updated.stations) return
+        }
+        pageWork?.cancel(); pageWork = null
+        saveLineup(updated)
+    }
+
+    private fun saveLineup(updated: RadioLineup) {
+        lineup = updated
+        mutable.value = state.value.copy(canPrevious = updated.canPrevious, canNext = updated.canNext, listIssue = null)
+        state.value.station?.let(::saveStation)
         music.radioCommandsChanged()
     }
 
     override fun skip(direction: Int) {
         val current = lineup ?: return
         if (!state.value.ownsOutput || direction == 0) return
-        val index = current.index + direction.compareTo(0)
-        if (index in current.stations.indices) {
+        val index = current.step(direction)
+        if (index != null) {
             pageWork?.cancel(); pageWork = null
             tune(current.copy(index = index))
             return
         }
-        val cursor = current.cursor ?: return
-        if (direction < 0 || pageWork?.isActive == true) return
+        if (current.cursor == null || direction < 0 && !current.needsFavouriteTail || pageWork?.isActive == true) return
         val ticket = generation
         val profile = state.value.profileId
         pageWork = scope.launch {
             try {
-                val page = current.source.page(api, profile, cursor)
-                if (ticket != generation || lineup !== current) return@launch
-                val extended = current.append(page)
-                if (index in extended.stations.indices) tune(extended.copy(index = index))
-                else {
-                    lineup = extended
-                    mutable.value = state.value.copy(canNext = false, listIssue = null)
-                    state.value.station?.let(::saveStation)
-                    music.radioCommandsChanged()
+                var extended = current.loadNextPage(api, profile)
+                if (direction < 0) {
+                    val visited = mutableSetOf(current.cursor)
+                    while (extended.cursor != null && visited.add(extended.cursor)) extended = extended.loadNextPage(api, profile)
+                    if (extended.cursor != null) extended = extended.copy(cursor = null)
                 }
+                if (ticket != generation || lineup !== current) return@launch
+                val next = extended.aligned(state.value.station)
+                val target = next.step(direction)
+                if (target != null) tune(next.copy(index = target)) else saveLineup(next)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (ticket == generation && lineup === current) {
@@ -252,11 +263,11 @@ class AndroidRadio(private val context: Context, private val music: AndroidPlayb
     private fun saveStation(station: RadioStation) {
         val profile = state.value.profileId
         val list = lineup
-        val edit = prefs.edit().putString("station:$profile", station.json().put("index", list?.index).toString())
-        if (list?.stations !== savedLineup?.stations || list?.source != savedLineup?.source || list?.cursor != savedLineup?.cursor) {
+        val edit = prefs.edit().putString("station:$profile", station.json().put("index", list?.index).put("tuningRegion", region.orEmpty()).toString())
+        if (list?.stations !== savedLineup?.stations || list?.source != savedLineup?.source || list?.cursor != savedLineup?.cursor || list?.loop != savedLineup?.loop) {
             if (list == null) edit.remove("lineup:$profile")
             else edit.putString("lineup:$profile", JSONObject().put("kind", list.source.kind.name).put("value", list.source.value)
-                .put("cursor", list.cursor).put("stations", JSONArray(list.stations.map { it.json() })).toString())
+                .put("cursor", list.cursor).put("loop", list.loop).put("stations", JSONArray(list.stations.map { it.json() })).toString())
         }
         edit.apply()
         savedLineup = list

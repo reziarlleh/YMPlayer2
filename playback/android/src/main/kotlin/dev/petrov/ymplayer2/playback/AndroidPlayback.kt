@@ -7,8 +7,10 @@ import androidx.media3.common.*
 import androidx.media3.exoplayer.ExoPlayer
 import dev.petrov.ymplayer2.core.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -92,6 +94,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
 
     private fun borrowEngine(output: PlaybackOutput) {
         supersedeLaunchResume()
+        cancelCatalogPages()
         cancelPendingSource(recover = false)
         if (!engineBorrowed && ready && !restoring) { publish(); checkpoint() }
         borrowedOutput = output
@@ -113,7 +116,13 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private var ready = false
     private var followLibrary = true
     private var logicalQueue = emptyList<Track>()
+    private var catalogExpansion: CatalogQueueExpansion? = null
+    private var catalogPageJob: Job? = null
     private var referenceOrder: ReferencePlaybackOrder? = null
+        set(value) {
+            if (field !== value) cancelCatalogPages()
+            field = value
+        }
     private var persistedReferenceOrder: ReferencePlaybackOrder? = null
     private var persistedReferenceRevision = -1L
     private var activeOfflineOwner: OfflineOwner? = null
@@ -391,12 +400,12 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (engine !== player || engineBorrowed) return
-                if (!engineBorrowed && !updating && playbackState == Player.STATE_ENDED && player.playWhenReady &&
+                if (!engineBorrowed && !updating && playbackState == Player.STATE_ENDED && player.playWhenReady && !waitingForCatalogPage(1) &&
                     state.value.continueWave && !state.value.wave) {
                     player.currentMediaItem?.mediaId?.let { completedListItem = state.value.profileId to it }
                 }
                 if (!updating && !restoring && playbackState == Player.STATE_ENDED && player.playbackState == Player.STATE_ENDED &&
-                    !state.value.wave && !state.value.continueWave && player.currentMediaItem != null &&
+                    !state.value.wave && !state.value.continueWave && !waitingForCatalogPage(1) && player.currentMediaItem != null &&
                     launchState.read(state.value.profileId).playing) {
                     writeMusicIntent(false, reason = SessionStateReason.LIST_ENDED)
                 }
@@ -535,6 +544,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         if (launchResumeProfile?.let(::launchResumeValid) == true) launchResumeAfterAttach = true
         else if (pendingInterfacePlay != (state.value.profileId to launchRevision)) supersedeLaunchResume()
         cancelPendingSource(recover = false)
+        cancelCatalogPages()
         lastAudible = null
         if (ready && !restoring) { publish(); checkpoint() }
         recordSession(DiagnosticOperation.SESSION_RELEASE, SessionStateReason.SERVICE_RELEASE)
@@ -606,6 +616,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         if (requestedSource != null) {
             // This is only a visible request. The old queue/origin/bookmarks remain intact until
             // the account's cached metadata is ready, so no wave item becomes an offline bookmark.
+            cancelCatalogPages()
             indexedSelectionGeneration++; indexedWindowJob?.cancel(); indexedWindowJob = null
             restoring = false; pending.clear()
             pendingOfflineOwner = offline?.state?.value?.owner
@@ -736,17 +747,29 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private suspend fun resolveReference(ref: PlaybackReference) = resolveReferences(listOf(ref)).single()
 
     private suspend fun setReferences(refs: List<PlaybackReference>, preferred: String? = state.value.current?.id,
-        position: Int = state.value.positionSeconds, resume: Boolean = state.value.playing, preserveCurrent: Boolean = true) {
+        position: Int = state.value.positionSeconds, resume: Boolean = state.value.playing, preserveCurrent: Boolean = true,
+        pages: CatalogQueuePages? = null) {
+        cancelCatalogPages()
         val order = referenceOrder ?: ReferencePlaybackOrder()
         order.replace(refs)
         referenceOrder = order
         followLibrary = false
         logicalQueue = emptyList()
-        refreshReferenceWindow(preferred, position, resume, preserveCurrent)
+        val loading = pages?.let {
+            CatalogQueueExpansion(order, state.value.profileId, online?.accounts?.state?.value?.account?.id, it)
+        }
+        catalogExpansion = loading
+        try { refreshReferenceWindow(preferred, position, resume, preserveCurrent) }
+        catch (error: Exception) {
+            if (catalogExpansion === loading) cancelCatalogPages()
+            throw error
+        }
+        if (pages != null && loading != null) loadCatalogPages(loading, pages)
     }
 
     private suspend fun refreshReferenceWindow(id: String? = engine?.currentMediaItem?.mediaId ?: state.value.current?.id,
-        position: Int = state.value.positionSeconds, resume: Boolean = state.value.playing, preserveCurrent: Boolean = true) {
+        position: Int = state.value.positionSeconds, resume: Boolean = state.value.playing, preserveCurrent: Boolean = true,
+        preserveError: Boolean = false) {
         val order = referenceOrder ?: return
         val player = engine ?: return
         val selected = order.reference(id) ?: order.references.getOrNull(state.value.index.coerceAtMost((order.references.size - 1).coerceAtLeast(0)))
@@ -754,8 +777,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         val index = order.index(current?.id).coerceAtLeast(0)
         val from = (index - 1).coerceIn(0, (order.references.size - 3).coerceAtLeast(0))
         val visible = resolveReferences(order.references.drop(from).take(3))
-        val previous = current?.let { order.adjacent(it.id, -1, state.value.shuffle, state.value.repeatMode, ::resolveReference) }
-        val next = current?.let { order.adjacent(it.id, 1, state.value.shuffle, state.value.repeatMode, ::resolveReference) }
+        val previous = current?.let { adjacentReference(order, it.id, -1) }
+        val next = current?.let { adjacentReference(order, it.id, 1) }
         val media = (if (previous?.id == next?.id) listOfNotNull(current, next) else listOfNotNull(previous, current, next))
             .filter(Track::available).distinctBy(Track::id).map { order.index(it.id) to it }
         val keepAudio = preserveCurrent && current?.available == true && player.currentMediaItem?.mediaId == current.id
@@ -769,8 +792,10 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                 automaticSource = null, referenceQueue = true, explicitQueueIds = order.ids,
                 queueRevision = order.revision + ((library as? IndexedLocalLibrary)?.indexRevision ?: 0),
                 positionSeconds = if (keepAudio) (player.currentPosition / 1000).toInt() else position.coerceIn(0, current?.durationSeconds ?: 0),
-                playing = resume && current?.available == true, connected = true, error = null,
-                previousAvailable = previous != null, nextAvailable = next != null)
+                playing = resume && current?.available == true, connected = true,
+                error = state.value.error.takeIf { preserveError },
+                previousAvailable = previous != null || waitingForCatalogPage(-1),
+                nextAvailable = next != null || waitingForCatalogPage(1))
             if (keepAudio) syncPlayerItems(player, media)
             else {
                 player.pause()
@@ -788,10 +813,25 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
 
     private suspend fun skipReference(direction: Int, resume: Boolean = engine?.playWhenReady == true) {
         val order = referenceOrder ?: return
-        val next = order.adjacent(state.value.current?.id, direction, state.value.shuffle, state.value.repeatMode, ::resolveReference)
-        if (next == null) { engine?.pause(); publish(); checkpoint(); return }
+        val currentId = state.value.current?.id
+        val next = adjacentReference(order, currentId, direction)
+        if (next == null) {
+            if (waitingForCatalogPage(direction)) {
+                catalogExpansion?.skip = CatalogQueueSkip(direction, currentId, launchRevision)
+                return
+            }
+            engine?.pause(); publish(); checkpoint(); return
+        }
+        catalogExpansion?.skip = null
         refreshReferenceWindow(next.id, 0, resume, preserveCurrent = false)
     }
+
+    private fun waitingForCatalogPage(direction: Int) = catalogExpansion?.waiting(direction,
+        state.value.shuffle || state.value.repeatMode == RepeatMode.ALL) == true
+
+    private suspend fun adjacentReference(order: ReferencePlaybackOrder, id: String?, direction: Int) =
+        order.adjacent(id, direction, state.value.shuffle, state.value.repeatMode, ::resolveReference,
+            allowWrap = !waitingForCatalogPage(direction))
 
     override fun toggle() {
         // Execute the action shown by the UI, using the same paths as MediaSession.
@@ -1042,9 +1082,75 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         playResolvedQueue(trackIds, startId, origin)
     }
     /** Rows came from the active account's API independently of the visible phone search. */
-    fun playCatalogTracks(tracks: List<Track>, first: String?, origin: PlaybackOrigin) = diskCommand(playing = true) {
+    fun playCatalogTracks(tracks: List<Track>, first: String?, origin: PlaybackOrigin, pages: CatalogQueuePages? = null) = diskCommand(playing = true) {
         val references = tracks.filter { it.source == Source.YANDEX && it.available }.map(PlaybackReference::from)
-        playResolvedQueue(references.map(PlaybackReference::id), first, origin, savedRefs = references)
+        playResolvedQueue(references.map(PlaybackReference::id), first, origin, savedRefs = references, pages = pages)
+    }
+
+    private fun cancelCatalogPages() {
+        catalogExpansion = null
+        catalogPageJob?.cancel()
+        catalogPageJob = null
+    }
+
+    private fun loadCatalogPages(loading: CatalogQueueExpansion, pages: CatalogQueuePages) {
+        catalogPageJob = scope.launch {
+            channelFlow {
+                fun read(direction: Int, flow: Flow<List<Track>>?) {
+                    if (flow == null) return
+                    launch {
+                        try { flow.collect { send(CatalogQueueChunk(direction, it)) } }
+                        catch (cancelled: CancellationException) { throw cancelled }
+                        catch (error: Exception) { diagnostic(diagnosticFailure(DiagnosticOperation.HTTP, error)) }
+                        finally { if (isActive) send(CatalogQueueChunk(direction, null)) }
+                    }
+                }
+                read(-1, pages.before)
+                read(1, pages.after)
+            }.collect { applyCatalogPage(loading, it) }
+        }
+    }
+
+    private fun applyCatalogPage(loading: CatalogQueueExpansion, chunk: CatalogQueueChunk) {
+        if (loading !== catalogExpansion) return
+        val account = online?.accounts?.state?.value
+        if (engineBorrowed || state.value.profileId != loading.profile || account == null || account.profileId != loading.profile ||
+            account.phase != AuthPhase.SIGNED_IN || account.account?.id != loading.account) {
+            cancelCatalogPages()
+            return
+        }
+        if (restoring) {
+            pending.addLast { applyCatalogPage(loading, chunk) }
+            return
+        }
+        val player = engine ?: return
+        if (chunk.tracks == null) {
+            if (chunk.direction < 0) loading.before = false else loading.after = false
+        } else {
+            val references = chunk.tracks.filter { it.source == Source.YANDEX && it.available }.map(PlaybackReference::from)
+            if (references.isEmpty()) return
+            val known = loading.order.references
+            loading.order.replace(if (chunk.direction < 0) references + known else known + references)
+        }
+        startDiskWork(completed = { maintainIndexedOrder() }) {
+            val current = player.currentMediaItem?.mediaId ?: state.value.current?.id
+            val skip = loading.skip?.takeIf { it.trackId == current && it.revision == launchRevision }
+            loading.skip = skip
+            val playing = player.playWhenReady && launchState.read(loading.profile).playing
+            val ended = playing && player.playbackState == Player.STATE_ENDED
+            val direction = skip?.direction ?: 1.takeIf { ended }
+            val target = direction?.let { adjacentReference(loading.order, current, it) }
+            if (target != null) {
+                loading.skip = null
+                refreshReferenceWindow(target.id, 0, playing, preserveCurrent = false)
+            } else {
+                if (skip != null && !waitingForCatalogPage(skip.direction)) loading.skip = null
+                if (ended && !waitingForCatalogPage(1) && !state.value.continueWave)
+                    writeMusicIntent(false, reason = SessionStateReason.LIST_ENDED)
+                refreshReferenceWindow(id = current, resume = playing, preserveError = true)
+            }
+            if (!loading.before && !loading.after) catalogExpansion = null
+        }
     }
     fun resumeFromCar() = sessionPlay()
     override fun resumeLocalList(target: LocalListTarget, members: List<SavedTrack>?) {
@@ -1077,7 +1183,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
 
     private suspend fun playResolvedQueue(trackIds: List<String>, startId: String?, origin: PlaybackOrigin = PlaybackOrigin(PlaybackSource.LIST),
-        point: LocalListPosition? = null, savedRefs: List<PlaybackReference>? = null): Boolean {
+        point: LocalListPosition? = null, savedRefs: List<PlaybackReference>? = null, pages: CatalogQueuePages? = null): Boolean {
         if (library is IndexedLocalLibrary) {
             val refs = savedRefs ?: referencesFor(trackIds)
             if (refs.isEmpty()) return false
@@ -1094,7 +1200,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             setListOrigin(origin.withLocalTarget(refs), point)
             referenceOrder = order
             setReferences(refs, selected.id, point?.takeIf { it.trackId == selected.id }?.seconds ?: 0,
-                resume = true, preserveCurrent = false)
+                resume = true, preserveCurrent = false, pages = pages)
             return true
         }
         val known = knownTracks(state.value.profileId).associateBy(Track::id) + localTracksByIds(state.value.profileId, trackIds)
@@ -1381,6 +1487,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         val player = engine ?: return
         if (!state.value.continueWave || state.value.wave || completedListItem?.first != state.value.profileId ||
             completedListItem?.second != player.currentMediaItem?.mediaId) completedListItem = null
+        if (waitingForCatalogPage(1) && player.playbackState == Player.STATE_ENDED) return
         if (ready && !restoring && !updating && !state.value.wave && state.value.continueWave &&
             !state.value.canSkipNext && (player.playbackState == Player.STATE_ENDED && player.playWhenReady || completedListItem != null)) {
             completedListItem = null

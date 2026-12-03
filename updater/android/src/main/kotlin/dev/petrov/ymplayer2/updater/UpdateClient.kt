@@ -164,7 +164,7 @@ class UpdateClient(
         val installed = pm.getPackageInfo(context.packageName, flags)
         val archiveVersion = PackageInfoCompat.getLongVersionCode(archive)
         if (archive.packageName != context.packageName || archiveVersion != release.versionCode ||
-            archiveVersion <= PackageInfoCompat.getLongVersionCode(installed)) throw IOException("APK не обновляет этот YMPlayer 2")
+            archiveVersion <= PackageInfoCompat.getLongVersionCode(installed)) throw IOException("APK не обновляет этот YMPlayer2")
         val newSigners = signingCertificates(archive)
         val oldSigners = signingCertificates(installed)
         if (newSigners.isEmpty() || newSigners != oldSigners) throw IOException("Подпись APK не совпадает с установленной")

@@ -558,7 +558,7 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="msg_d7c74665073a" formatted="false">"Nur die Playlist wird gelöscht. Dateien und deine aktuelle Warteschlange bleiben erhalten."</string>
     <string name="msg_d8462717244f" formatted="false">"Diesen Künstler wieder empfehlen"</string>
     <string name="msg_d8987908d58b" formatted="false">"Quellen und Ordner"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"Erlaube Installationen aus YMPlayer 2. Wenn du zurückkehrst, öffnet sich die Systeminstallation."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"Erlaube Installationen aus YMPlayer2. Wenn du zurückkehrst, öffnet sich die Systeminstallation."</string>
     <string name="msg_d96f9192c384" formatted="false">"Lieblingstitel offline"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"Der Code ist abgelaufen. Fordere einen neuen Code an."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Neu starten"</string>

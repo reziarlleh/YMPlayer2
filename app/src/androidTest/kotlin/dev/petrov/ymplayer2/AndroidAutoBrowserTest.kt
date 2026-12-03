@@ -79,8 +79,9 @@ class AndroidAutoBrowserTest {
             val play = children(root.mediaId!!).first { it.description.title == tr(Msg.files_play_tree) }
             assertFalse(main { app.playback.state.value.playing })
             val transport = main { MediaController(ctx, browser.sessionToken).transportControls }
-            transport.playFromMediaId(play.mediaId, null)
-            await("recursive folder must play from browser") { app.playback.state.value.let { it.playing && it.queueCount >= 2 } }
+            transport.prepareFromMediaId(play.mediaId, null)
+            transport.play()
+            await("prepared recursive folder must play from its browser") { app.playback.state.value.let { it.playing && it.queueCount >= 2 } }
             val first = main { app.playback.state.value.current!! }
             transport.skipToNext()
             await("steering wheel next") { app.playback.state.value.current?.id != first.id && app.playback.state.value.playing }

@@ -48,20 +48,12 @@ internal class CarOnlineLibrary(private val app: PlayerApplication) {
         artwork = app.carArtwork.uri(art), prepare = { { player.playWave(seed) } })
 
     private suspend fun prepareTrack(request: MusicRequest, first: String?, selectedPage: Int, selected: MusicPage): () -> Unit {
-        val id = profile
-        val tracks = linkedMapOf<String, Track>()
-        var number = if (request.topSearch) selectedPage else 0
-        do {
-            val page = if (number == selectedPage) selected else app.online.api.page(id, request, number)
-            val oldSize = tracks.size
-            page.entries.mapNotNull(MusicEntry::track).filter(Track::available).forEach { tracks[it.id] = it }
-            val next = page.nextPage ?: break
-            if (request.topSearch || next <= number || page.entries.isEmpty() ||
-                number > 0 && page.entries.any { it.track?.available == true } && tracks.size == oldSize) break
-            number = next
-        } while (profile == id)
-        require(profile == id && tracks.isNotEmpty() && (first == null || first in tracks))
-        val origin = request.playbackOrigin(app.accounts.state.value.account?.id)
-        return { player.playCatalogTracks(tracks.values.toList(), first, origin) }
+        val owner = profile
+        val account = app.accounts.state.value.account?.id
+        val selection = prepareCarTracks(selected, selectedPage, first, request.topSearch) { page ->
+            app.online.api.page(owner, request, page)
+        }
+        val origin = request.playbackOrigin(account)
+        return { player.playCatalogTracks(selection.tracks, first, origin, selection.remaining) }
     }
 }

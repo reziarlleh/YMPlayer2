@@ -1,6 +1,8 @@
 # Версии и релизы YMPlayer2
 
-Стабильный выпуск **2.10.0-build164**. Оба канала stable, releaseState=accepted, package dev.petrov.ymplayer2 и minSdk 23. [Проверка выпуска](RELEASE_2_10_0_BUILD164_VERIFICATION.md).
+Стабильный выпуск **2.10.1-build168** принят 3 декабря 2026 года. Параметры выпуска `releaseState=accepted`, каналы `stable`, пакет `dev.petrov.ymplayer2` и minSdk 23. [Состав и проверки](PLAN_2_10_1.md).
+
+Сборки 165 и 167 выдавались для ручной проверки, 166 осталась внутренней. Предыдущий стабильный выпуск — [2.10.0-build164](RELEASE_2_10_0_BUILD164_VERIFICATION.md).
 
 Номер 163 использован для промежуточного локального APK. [Разбор](MY_WAVE_HISTORY_RECOVERY_2026_11_28.md).
 

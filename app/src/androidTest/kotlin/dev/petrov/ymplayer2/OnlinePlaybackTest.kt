@@ -5,6 +5,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.petrov.ymplayer2.core.*
+import dev.petrov.ymplayer2.playback.CatalogQueuePages
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.*
@@ -28,6 +31,103 @@ class OnlinePlaybackTest {
         waitFor { fixture.library.testTracks.size == 2 && compose.activity.search.state.value.signedIn }
     }
     @After fun stop() { compose.runOnIdle { player.stop() } }
+
+    @Test fun playingTheVisibleCarPageDoesNotWaitForItsNeighbours() {
+        val previous = fixture.onlineTrack(6)
+        val selected = fixture.onlineTrack(7)
+        val following = fixture.onlineTrack(8)
+        val before = CompletableDeferred<Unit>()
+        val after = CompletableDeferred<Unit>()
+        compose.runOnIdle {
+            player.playCatalogTracks(listOf(selected), selected.id, PlaybackOrigin(PlaybackSource.LIST),
+                CatalogQueuePages(
+                    before = flow { before.await(); emit(listOf(previous)) },
+                    after = flow { after.await(); emit(listOf(following)) },
+                ))
+        }
+        waitFor { player.state.value.let { it.current?.id == selected.id && it.playing && it.positionSeconds >= 1 } }
+        assertEquals(1, player.state.value.queueCount)
+        assertTrue(player.state.value.canSkipNext && player.state.value.canSkipPrevious)
+        compose.runOnIdle { player.skip(-1) }
+        assertEquals(selected.id, player.state.value.current?.id)
+        before.complete(Unit)
+        waitFor { player.state.value.current?.id == previous.id && player.state.value.playing }
+        compose.runOnIdle { player.skip(1) }
+        waitFor { player.state.value.current?.id == selected.id && player.state.value.positionSeconds >= 1 }
+        val position = player.state.value.positionSeconds
+        after.complete(Unit)
+        waitFor { player.state.value.queueCount == 3 }
+        assertEquals(listOf(previous.id, selected.id, following.id), runBlocking { player.queuePage(0).items.map(Track::id) })
+        assertEquals(selected.id, player.state.value.current?.id)
+        assertTrue(player.state.value.positionSeconds >= position)
+    }
+
+    @Test fun aFailedAndLateCarPageCannotReplaceCurrentPlayback() {
+        checkLateCarPage(switchProfile = false)
+    }
+
+    @Test fun switchingProfilesCancelsCarPagesFromThePreviousAccount() {
+        checkLateCarPage(switchProfile = true)
+    }
+
+    private fun checkLateCarPage(switchProfile: Boolean) {
+        val selected = fixture.onlineTrack(7)
+        val release = CompletableDeferred<Unit>()
+        val loading = CompletableDeferred<Unit>()
+        val cancelled = CompletableDeferred<Unit>()
+        compose.runOnIdle {
+            player.playCatalogTracks(listOf(selected), selected.id, PlaybackOrigin(PlaybackSource.LIST),
+                CatalogQueuePages(
+                    before = flow { throw MusicException(MusicFailure.NETWORK) },
+                    after = flow {
+                        try {
+                            loading.complete(Unit)
+                            release.await()
+                            emit(listOf(fixture.onlineTrack(8)))
+                        } finally { cancelled.complete(Unit) }
+                    },
+                ))
+        }
+        waitFor { loading.isCompleted && player.state.value.current?.id == selected.id && player.state.value.playing }
+        if (switchProfile) {
+            compose.runOnIdle { player.switchProfile("road") }
+            waitFor { cancelled.isCompleted && player.state.value.profileId == "road" }
+            release.complete(Unit)
+            assertFalse(runBlocking { player.queuePage(0).items.any { it.source == Source.YANDEX } })
+            return
+        }
+        val nextSelection = fixture.library.testTracks.first().id
+        compose.runOnIdle { player.playQueue(listOf(nextSelection)) }
+        waitFor { cancelled.isCompleted && player.state.value.current?.id == nextSelection && player.state.value.playing }
+        release.complete(Unit)
+        assertEquals(listOf(nextSelection), runBlocking { player.queuePage(0).items.map(Track::id) })
+    }
+
+    @Test fun carListContinuesWhenThePageEndsBeforeTheNextPageArrives() {
+        checkCarPageAtEnd(RepeatMode.OFF)
+    }
+
+    @Test fun carListDoesNotWrapAnIncompletePageInRepeatAll() {
+        checkCarPageAtEnd(RepeatMode.ALL)
+    }
+
+    private fun checkCarPageAtEnd(repeat: RepeatMode) {
+        val previous = fixture.onlineTrack(6)
+        val selected = fixture.onlineTrack(7)
+        val following = fixture.onlineTrack(8)
+        val after = CompletableDeferred<Unit>()
+        compose.runOnIdle {
+            player.setRepeatMode(repeat)
+            player.playCatalogTracks(listOf(previous, selected), selected.id, PlaybackOrigin(PlaybackSource.LIST),
+                CatalogQueuePages(before = null, after = flow { after.await(); emit(listOf(following)) }))
+        }
+        waitFor { player.state.value.current?.id == selected.id && player.state.value.playing }
+        compose.runOnIdle { fixture.systemPlayer.let { it.seekTo((it.duration - 250).coerceAtLeast(0)) } }
+        waitFor { !player.state.value.playing && player.state.value.current?.id == selected.id }
+        after.complete(Unit)
+        waitFor { player.state.value.current?.id == following.id && player.state.value.playing }
+    }
+
     private fun search(query: String = "fixture") {
         compose.onNodeWithTag("nav_search").performClick(); compose.onNodeWithTag("source_yandex").performClick()
         compose.onNodeWithTag("online_list").performScrollToNode(hasTestTag("online_query"))
@@ -59,8 +159,7 @@ class OnlinePlaybackTest {
         assertEquals(firstPage, compose.activity.search.state.value.entries)
         action("online_entity_7")
         waitFor { compose.activity.search.state.value.request.entity == album }
-        waitFor { compose.onAllNodesWithTag("navigate_up").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("navigate_up").performClick()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitFor { compose.activity.search.state.value.request.entity == null && compose.activity.search.state.value.entries == firstPage }
         action("online_kind_TRACKS")
         waitFor { compose.activity.search.state.value.loaded && !compose.activity.search.state.value.request.topSearch }
@@ -108,7 +207,9 @@ class OnlinePlaybackTest {
         waitFor { player.state.value.positionSeconds >= 1 }
         assertEquals("yandex:1:7", runBlocking { fixture.history.page("owner").items.first().track.id })
         compose.runOnIdle { player.stop(); player.clearQueue() }
-        compose.onNodeWithTag("nav_library").performClick(); compose.onNodeWithTag("open_history").performClick()
+        compose.onNodeWithTag("nav_library").performClick()
+        compose.onNodeWithTag("library_more").performClick()
+        compose.onNodeWithTag("open_history").performClick()
         compose.runOnIdle { player.switchProfile("road") }
         waitFor { fixture.online.catalog.value.profileId == "road" }
         compose.runOnIdle { player.switchProfile("owner") }
@@ -145,12 +246,11 @@ class OnlinePlaybackTest {
         compose.runOnIdle { player.playQueue(listOf(local)) }; waitFor { player.state.value.positionSeconds >= 1 }
         search(); action("online_kind_ALBUMS"); waitFor { compose.activity.search.state.value.entries.firstOrNull()?.entity != null }
         action("online_entity_7"); waitFor { compose.activity.search.state.value.request.entity != null }
-        // TV IME closes asynchronously; the short-window toolbar returns after its inset update.
-        waitFor { compose.onAllNodesWithTag("navigate_up").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("navigate_up").performClick()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitFor { compose.activity.search.state.value.request.entity == null }
         assertEquals(MusicKind.ALBUMS, compose.activity.search.state.value.request.kind)
-        compose.runOnIdle { fixture.failure = MusicFailure.NETWORK; fixture.online.search("other", MusicKind.TRACKS, false) }
+        compose.runOnIdle { fixture.failure = MusicFailure.NETWORK }
+        action("online_kind_TRACKS")
         waitFor { compose.activity.search.state.value.issue != null }
         compose.runOnIdle { fixture.failure = null }; action("online_retry")
         waitFor { compose.activity.search.state.value.loaded && compose.activity.search.state.value.issue == null }

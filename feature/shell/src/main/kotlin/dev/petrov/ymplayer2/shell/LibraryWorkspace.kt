@@ -16,7 +16,8 @@ import dev.petrov.ymplayer2.localization.*
 
 @Composable internal fun LibraryWorkspace(model: ShellModel, playback: PlaybackState, files: LocalMediaFiles?,
     cloud: Boolean, chooseSource: (Boolean) -> Unit, navigate: (String) -> Unit,
-    openArtist: (ArtistRef) -> Unit, exporter: AudioExportAccess?) {
+    openArtist: (ArtistRef) -> Unit, exporter: AudioExportAccess?,
+    demoCatalogState: CatalogState, resetDemoCatalog: () -> Unit) {
     val holder = rememberSaveableStateHolder()
     var playlists by rememberSaveable { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
@@ -66,13 +67,15 @@ import dev.petrov.ymplayer2.localization.*
                     enqueue = { ids, next -> if (next) model.player.enqueueNext(ids) else model.player.enqueueMany(ids) },
                     onAddToPlaylist = { pending = it },
                     canEnqueue = editableQueue,
-                    canPlayNext = editableQueue && playback.queueCount > 0 && !playback.shuffle && playback.repeatMode != RepeatMode.ONE)
+                    canPlayNext = editableQueue && playback.queueCount > 0 && !playback.shuffle && playback.repeatMode != RepeatMode.ONE,
+                    collections = model.collections)
                 if (pending.isNotEmpty() && model.collections != null) SaveTracksToPlaylistDialog(model.collections,
                     playback.profileId, pending, dismiss = { pending = emptyList() }, saved = { pending = emptyList() })
             }
-            else -> CatalogScreen(if (model.local == null) model.catalog.tracks(playback.profileId) else emptyList(),
-                model.player, false, CatalogState.READY, demo = model.local == null, folders = { navigate("folders") },
-                indexed = model.local as? IndexedLocalLibrary, retry = model::refresh)
+            model.local == null -> CatalogScreen(model.catalog.tracks(playback.profileId), model.player,
+                demoCatalogState, demo = true, folders = { navigate("folders") }, indexed = null, retry = resetDemoCatalog)
+            else -> CatalogScreen(emptyList(), model.player, CatalogState.READY, demo = false,
+                folders = { navigate("folders") }, indexed = model.local as? IndexedLocalLibrary, retry = model::refresh)
         }
     }
 }

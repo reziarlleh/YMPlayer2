@@ -42,9 +42,12 @@ import dev.petrov.ymplayer2.localization.*
         val id = target.playlistId ?: return target
         return profile?.playlists?.find { it.id == id }?.let { target.copy(title = it.name) } ?: target
     }
-    val fallback = LocalListTarget.favorites.takeUnless { profile?.favorites.isNullOrEmpty() }
-    val choices = remember(state.localLists, profile) {
-        state.localLists.menu().map(::named).ifEmpty { listOfNotNull(fallback) }
+    val favorites = LocalListTarget.favorites
+    val hasFavorites = !profile?.favorites.isNullOrEmpty()
+    val history = state.localLists
+    val choices = remember(history, profile) {
+        val builtIn = if (hasFavorites) listOf(favorites) else emptyList()
+        builtIn + history.menu().map(::named)
     }
     fun choose(target: LocalListTarget) {
         menu = false
@@ -52,7 +55,7 @@ import dev.petrov.ymplayer2.localization.*
             else target.playlistId?.let { id -> profile?.playlists?.find { it.id == id }?.tracks }
         resume(target, members)
     }
-    val first = state.localLists.recent.firstOrNull()?.let(::named) ?: fallback
+    val first = history.recent.firstOrNull { hasFavorites || it != favorites }?.let(::named) ?: favorites.takeIf { hasFavorites }
     val holdMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     var remoteDown by remember(state.profileId) { mutableStateOf<Long?>(null) }
     var remoteLongPress by remember { mutableStateOf(false) }
@@ -112,15 +115,21 @@ import dev.petrov.ymplayer2.localization.*
                                     Text(target.folderPath, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
-                        val pinned = target.key in state.localLists.pinned
-                        FilledTonalIconToggleButton(pinned, { pin(target, it) }, Modifier.prismFocus().testTag("local_pin_${target.key}")) {
-                            Icon(painterResource(R.drawable.local_push_pin),
-                                tr(if (pinned) Msg.local_unpin else Msg.local_pin, localListLabel(target)))
+                        if (target != favorites) {
+                            val pinned = target.key in history.pinned
+                            FilledTonalIconToggleButton(pinned, { pin(target, it) },
+                                Modifier.prismFocus().testTag("local_pin_${target.key}"),
+                                enabled = pinned || history.pinned.size < LocalListHistory.CAPACITY) {
+                                Icon(painterResource(R.drawable.local_push_pin),
+                                    tr(if (pinned) Msg.local_unpin else Msg.local_pin, localListLabel(target)))
+                            }
                         }
                     }
                 }
             }
-        }, confirmButton = { TextButton({ menu = false }, Modifier.prismFocus()) { Text(tr(Msg.msg_8fbe9b75cbdf)) } })
+        }, confirmButton = {
+            TextButton({ menu = false }, Modifier.prismFocus().testTag("local_history_cancel")) { Text(tr(Msg.msg_8fbe9b75cbdf)) }
+        })
 }
 
 private val remoteSelectKeys = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,

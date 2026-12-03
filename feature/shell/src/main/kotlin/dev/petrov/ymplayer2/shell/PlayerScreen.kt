@@ -39,6 +39,11 @@ import kotlinx.coroutines.launch
     val myWaveActive = !sourcePending && state.wave && state.origin.source == PlaybackSource.MY_WAVE
     var configureWave by remember(state.profileId, myWaveActive) { mutableStateOf(false) }
     val saved = collections?.state?.collectAsStateWithLifecycle()?.value
+    val localTrack = state.current?.takeIf { it.source == Source.LOCAL || it.source == Source.USB }
+    val localFavorite = localTrack != null && saved?.profile(state.profileId)?.favorites?.any { it.id == localTrack.id } == true
+    var savingFavorite by remember { mutableStateOf(false) }
+    var favoriteError by remember(state.profileId, localTrack?.id) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val cached = offline?.state?.collectAsStateWithLifecycle()?.value
     val sourceLabel = when (state.pendingSource ?: state.origin.source) {
         PlaybackSource.DEVICE -> tr(Msg.player_source_device)
@@ -61,6 +66,10 @@ import kotlinx.coroutines.launch
     if (issue) AlertDialog(onDismissRequest = { issue = false }, title = { Text(tr(Msg.msg_5c7cfc9e8bc2)) },
         text = { Text(message ?: if (state.waveLoading) tr(Msg.msg_c989e98d6470) else tr(Msg.msg_2f4f45e427e6)) },
         confirmButton = { TextButton({ issue = false }) { Text(tr(Msg.msg_a7a4033657e8)) } })
+    favoriteError?.let { error ->
+        AlertDialog(onDismissRequest = { favoriteError = null }, title = { Text(tr(Msg.player_source_favorites)) },
+            text = { Text(error) }, confirmButton = { TextButton({ favoriteError = null }) { Text(tr(Msg.msg_a7a4033657e8)) } })
+    }
     val account = taste?.state?.collectAsStateWithLifecycle()?.value
     val toolbar: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
@@ -95,6 +104,29 @@ import kotlinx.coroutines.launch
     val actions: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (taste != null && state.current?.source == Source.YANDEX) TasteIcons(taste, state.current!!.tasteTarget(), "player")
+            if (collections != null && localTrack != null) {
+                val failure = tr(Msg.msg_a79a4eaec9fc)
+                val writable = saved?.writable == true && !savingFavorite
+                fun saveFavorite(selected: Boolean) {
+                    if (savingFavorite) return
+                    savingFavorite = true
+                    scope.launch {
+                        try {
+                            if (!collections.edit(state.profileId, CollectionEdit.Favorite(localTrack.id, selected))) {
+                                favoriteError = failure
+                            }
+                        } finally { savingFavorite = false }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FilledIconToggleButton(localFavorite, ::saveFavorite,
+                        Modifier.size(48.dp).prismFocus().testTag("player_local_favorite"), enabled = writable) {
+                        SkinIcon(if (localFavorite) UiIcon.FAVORITE else UiIcon.FAVORITE_OFF, tr(Msg.player_source_favorites))
+                    }
+                    ActionIcon(UiIcon.DISLIKE_OFF, tr(Msg.msg_334c3299a899), { saveFavorite(false) },
+                        Modifier.testTag("player_local_dislike"), enabled = writable && localFavorite)
+                }
+            }
             val shelf = account?.shelf(TasteKind.TRACK)
             if (shelf?.issue != null && state.current?.source == Source.YANDEX) ActionIcon(UiIcon.REFRESH, tr(Msg.msg_fd21b337444d), { taste?.refresh(TasteKind.TRACK) },
                 Modifier.testTag("player_taste_TRACK_${state.current!!.tasteTarget().key}_retry"), enabled = !shelf.busy)

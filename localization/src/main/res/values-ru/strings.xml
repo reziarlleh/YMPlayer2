@@ -234,7 +234,7 @@
     <string name="msg_574d24b24ab4" formatted="false">"Доступна @0@"</string>
     <string name="msg_57691b646726" formatted="false">"Высокое · 320 кбит/с"</string>
     <string name="msg_5779b6589ef5" formatted="false">"Нажмите «Назад» ещё раз для выхода"</string>
-    <string name="msg_57816af2d9ca" formatted="false">"Провести от края для открытия панели YMPlayer 2"</string>
+    <string name="msg_57816af2d9ca" formatted="false">"Провести от края для открытия панели YMPlayer2"</string>
     <string name="msg_57d8de34aad1" formatted="false">"Убрать из любимых исполнителей"</string>
     <string name="msg_58995881a188" formatted="false">"Обновление не относится к выбранному каналу"</string>
     <string name="msg_589983337a78" formatted="false">"Плейлист «@0@» будет удалён из вашего аккаунта Яндекса на всех устройствах. Текущая очередь и отметки «Мне нравится» сохранятся."</string>
@@ -558,7 +558,7 @@
     <string name="msg_d7c74665073a" formatted="false">"Удалится только плейлист. Файлы и текущая очередь сохранятся."</string>
     <string name="msg_d8462717244f" formatted="false">"Снова предлагать этого исполнителя"</string>
     <string name="msg_d8987908d58b" formatted="false">"Источник и папки"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"Разрешите установку из YMPlayer 2; после возврата откроется системный установщик."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"Разрешите установку из YMPlayer2; после возврата откроется системный установщик."</string>
     <string name="msg_d96f9192c384" formatted="false">"«Мне нравится» офлайн"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"Код истёк. Получите новый код."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Перезагрузить"</string>
@@ -569,13 +569,13 @@
     <string name="msg_dbfc1e54cdd9" formatted="false">"Случайный порядок включён"</string>
     <string name="msg_dc2b5a858155" formatted="false">"Показать / скрыть панель"</string>
     <string name="msg_dc9712a122a9" formatted="false">"Слушать сохранённое"</string>
-    <string name="msg_dca2da414320" formatted="false">"APK не обновляет этот YMPlayer 2"</string>
+    <string name="msg_dca2da414320" formatted="false">"APK не обновляет этот YMPlayer2"</string>
     <string name="msg_dcc07d613ee2" formatted="false">"Введите код на другом устройстве или откройте страницу Яндекса здесь."</string>
     <string name="msg_dcd18c67df6b" formatted="false">"Источники: GitHub, jsDelivr и Gcore. APK проверяется по размеру, SHA-256, имени пакета, версии и подписи. Android попросит подтвердить установку."</string>
     <string name="msg_dcd5dbe4d9d2" formatted="false">"Не удалось воспроизвести музыку Яндекса. Проверьте сеть и доступ к треку; нажмите воспроизведение для повтора."</string>
     <string name="msg_dce76ccbc542" formatted="false">"Название должно содержать от 1 до 80 символов"</string>
     <string name="msg_dcefc460162c" formatted="false">"Слишком много распакованных данных"</string>
-    <string name="msg_de042c2d1c9a" formatted="false">"Обновление YMPlayer 2"</string>
+    <string name="msg_de042c2d1c9a" formatted="false">"Обновление YMPlayer2"</string>
     <string name="msg_de13383c3766" formatted="false">"Сейчас: @0@"</string>
     <string name="msg_de1ea8c09caa" formatted="false">"Моя волна"</string>
     <string name="msg_de2242264b20" formatted="false">"Нужно 1–64 пути значка"</string>
@@ -606,7 +606,7 @@
     <string name="msg_e63badad247d" formatted="false">"Экспорт MP3…"</string>
     <string name="msg_e6b3d4be516a" formatted="false">"@0@: действие недоступно"</string>
     <string name="msg_e85848addc52" formatted="false">"Нет адреса APK"</string>
-    <string name="msg_e8c693109156" formatted="false">"Панель YMPlayer 2"</string>
+    <string name="msg_e8c693109156" formatted="false">"Панель YMPlayer2"</string>
     <string name="msg_e92912b778ee" formatted="false">"На устройстве"</string>
     <string name="msg_ea16ed0e182d" formatted="false">"Удалить плейлист: @0@"</string>
     <string name="msg_ea172f78eb4c" formatted="false">"Недопустимый путь в скине"</string>

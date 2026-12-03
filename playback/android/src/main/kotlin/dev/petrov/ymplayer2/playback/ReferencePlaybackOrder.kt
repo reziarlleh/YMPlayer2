@@ -55,7 +55,7 @@ internal class ReferencePlaybackOrder {
         return shuffled
     }
     suspend fun adjacent(current: String?, direction: Int, shuffle: Boolean, repeat: RepeatMode,
-        resolve: suspend (PlaybackReference) -> Track): Track? {
+        resolve: suspend (PlaybackReference) -> Track, allowWrap: Boolean = true): Track? {
         val order = order(current, shuffle)
         if (order.isEmpty()) return null
         var position = order.indexOf(current)
@@ -63,7 +63,7 @@ internal class ReferencePlaybackOrder {
         repeat(order.size) {
             position += direction
             if (position !in order.indices) {
-                if (!shuffle && repeat != RepeatMode.ALL) return null
+                if (!allowWrap || !shuffle && repeat != RepeatMode.ALL) return null
                 position = if (direction > 0) 0 else order.lastIndex
             }
             val track = resolve(reference(order[position])!!)

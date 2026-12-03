@@ -8,7 +8,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RadioTest {
-    @Test fun stationSwitchingKeepsSelectedRegionalStreamAndOriginalList() = runTest {
+    @Test fun changingTheActiveListKeepsTheRegionalStreamUntilTheNextStation() = runTest {
         val audio = Audio()
         val cityStations = listOf(station, station.copy(streamSlug = "south"))
         val api = Api().apply { cityPage = { RadioPage(cityStations, true, "city-page2") } }
@@ -20,16 +20,42 @@ class RadioTest {
         assertEquals(1, line.index)
         assertTrue(line.canNext && line.canPrevious)
         c.tab(RadioTab.GENRES); c.filter(RadioFilter("rock", "Rock")); runCurrent()
-        assertEquals(line, audio.lineup)
+        assertEquals(cityStations.last(), audio.state.value.station)
+        assertEquals(RadioListSource(RadioListKind.GENRE, "rock"), audio.lineup?.source)
+        assertEquals(-1, audio.lineup?.index)
         c.play(c.state.value.stations.single())
         assertEquals(RadioListSource(RadioListKind.GENRE, "rock"), audio.lineup?.source)
         assertFalse(requireNotNull(audio.lineup).canNext)
         c.search("  rock  "); advanceTimeBy(350); runCurrent()
         c.play(c.state.value.stations.single())
         assertEquals(RadioListSource(RadioListKind.SEARCH, "rock"), audio.lineup?.source)
-        val exhausted = line.append(RadioPage(cityStations, true, "cyclic"))
+        val exhausted = line.loadNextPage(api, "owner")
         assertNull(exhausted.cursor)
-        assertFalse(exhausted.canNext)
+        assertEquals(0, exhausted.step(1))
+    }
+    @Test fun collectionUsesTheCarouselThatStartsTheStation() = runTest {
+        val favourite = station.copy(slug = "favourite")
+        val audio = Audio()
+        val api = Api().apply { catalog = { RadioPage(listOf(station, favourite)) }; collection = { RadioPage(listOf(favourite)) } }
+        val controller = RadioController(auth(), api, audio, backgroundScope)
+        runCurrent(); controller.open(); runCurrent()
+        controller.play(station)
+        val all = requireNotNull(audio.lineup)
+        assertEquals(RadioListSource(RadioListKind.ALL), all.source)
+        assertEquals(listOf(station, favourite), all.stations)
+        assertEquals(1, all.step(1))
+        assertEquals(0, all.aligned(favourite).step(1))
+        controller.openStation(favourite, fromFavourites = true)
+        assertEquals(RadioListKind.ALL, audio.lineup?.source?.kind)
+        controller.playDetail()
+        val favourites = requireNotNull(audio.lineup)
+        assertEquals(RadioListSource(RadioListKind.FAVOURITES), favourites.source)
+        assertEquals(listOf(favourite), favourites.stations)
+        assertEquals(favourite.slug, audio.state.value.station?.slug)
+        assertFalse(favourites.canNext)
+        controller.tab(RadioTab.ALL); runCurrent()
+        assertEquals(listOf(station, favourite), audio.lineup?.stations)
+        assertEquals(favourite.slug, audio.state.value.station?.slug)
     }
     @Test fun duplicatePageWithChangingCursorDoesNotPaginateForever() = runTest {
         var calls = 0
@@ -39,7 +65,7 @@ class RadioTest {
         c.more(); runCurrent()
         assertEquals(1, c.state.value.stations.size)
         assertFalse(c.state.value.hasNext)
-        c.more(); runCurrent(); assertEquals(2, calls)
+        c.more(); runCurrent(); assertEquals(6, calls)
     }
     @Test fun collectionDuplicatePageStopsWithoutDroppingSavedHeart() = runTest {
         var calls = 0
@@ -56,21 +82,25 @@ class RadioTest {
         val model = RadioController(accounts, Api(), audio, backgroundScope,
             readNavigation = saved::get, saveNavigation = { profile, state -> saved[profile] = state })
         accounts.activate("owner"); runCurrent()
+        model.play(station)
         model.tab(RadioTab.CITIES); model.filter(RadioFilter("moscow", "Москва")); model.search("rock")
         accounts.activate("guest"); runCurrent()
         assertEquals(RadioTab.COLLECTION, model.state.value.tab)
+        assertTrue(model.state.value.collectionFavourites)
         assertEquals("", model.state.value.query)
         assertNull(model.state.value.filter)
         accounts.activate("owner"); runCurrent()
         assertEquals(RadioTab.CITIES, model.state.value.tab)
         assertEquals("rock", model.state.value.query)
         assertEquals("moscow", model.state.value.filter?.slug)
+        assertFalse(model.state.value.collectionFavourites)
         assertFalse(audio.state.value.ownsOutput)
     }
     private val station = RadioStation("one", "Station", streamSlug = "one-moscow")
     private class Api : RadioApi {
         var catalog: suspend (String?) -> RadioPage = { RadioPage(listOf(RadioStation("one", "Station"))) }
         var collection: suspend (String) -> RadioPage = { RadioPage(emptyList()) }
+        var collectionPage: (suspend (String?) -> RadioPage)? = null
         var write: suspend (String, String, Boolean) -> Unit = { _, _, _ -> }
         val searches = mutableListOf<Pair<String, String?>>()
         var cityOptions: suspend () -> List<RadioFilter> = { listOf(RadioFilter("moscow", "Москва")) }
@@ -86,7 +116,8 @@ class RadioTest {
         override suspend fun search(query: String, region: String?, cursor: String?): RadioPage {
             searches += query to region; return RadioPage(listOf(RadioStation(query, query)))
         }
-        override suspend fun favourites(profile: String, region: String?, cursor: String?) = collection(profile)
+        override suspend fun favourites(profile: String, region: String?, cursor: String?) =
+            collectionPage?.invoke(cursor) ?: collection(profile)
         override suspend fun favouriteSlugs(profile: String) = setOf<String>()
         override suspend fun setFavourite(profile: String, slug: String, liked: Boolean) = write(profile, slug, liked)
         override suspend fun stream(station: RadioStation, region: String?) = error("unused")
@@ -96,9 +127,11 @@ class RadioTest {
         override val state = MutableStateFlow(RadioPlaybackState())
         override fun switchProfile(profile: String) { state.value = RadioPlaybackState(profile) }
         var lineup: RadioLineup? = null
-        override fun play(station: RadioStation?, region: String?, lineup: RadioLineup?) { this.lineup = lineup; state.value = state.value.copy(station = station, ownsOutput = true) }
+        override fun play(station: RadioStation?, region: String?, lineup: RadioLineup?) { this.lineup = lineup?.aligned(station); state.value = state.value.copy(station = station, ownsOutput = true) }
         override fun skip(direction: Int) = Unit
-        override fun attachRestoredList(lineup: RadioLineup) = Unit
+        override fun updateBrowseList(lineup: RadioLineup, activate: Boolean, membershipChanged: Boolean) {
+            if (activate || this.lineup?.source == lineup.source) this.lineup = lineup.aligned(state.value.station)
+        }
         override fun stop() { state.value = state.value.copy(playing = false) }
     }
     private fun TestScope.auth() = AccountAuth(DemoCatalog().profiles, object : DeviceAuthApi {
@@ -130,6 +163,63 @@ class RadioTest {
         val c = RadioController(auth(), api, Audio(), backgroundScope); runCurrent(); c.open(); runCurrent()
         assertTrue(c.state.value.hasNext); c.more(); runCurrent()
         assertEquals(2, c.state.value.stations.size); assertFalse(c.state.value.hasNext)
+    }
+    @Test fun catalogAndFavouritesReachNewStationBeyondDuplicatePage() = runTest {
+        val next = station.copy(slug = "next", streamSlug = "next-moscow")
+        val pages = mapOf(
+            null to RadioPage(listOf(station), true, "a"),
+            "a" to RadioPage(listOf(station), true, "b"),
+            "b" to RadioPage(listOf(next)),
+        )
+        val api = Api().apply {
+            catalog = { pages.getValue(it) }
+            collectionPage = catalog
+        }
+        val c = RadioController(auth(), api, Audio(), backgroundScope)
+        runCurrent(); c.open(); runCurrent()
+        c.more(); c.refreshCollection(more = true); runCurrent()
+        assertEquals(listOf(station, next), c.state.value.stations)
+        assertEquals(listOf(station, next), c.state.value.favourites)
+        assertFalse(c.state.value.hasNext)
+        assertFalse(c.state.value.favouritesHaveNext)
+    }
+
+    @Test fun failedRequestPastDuplicatePageCanBeRetried() = runTest {
+        val next = station.copy(slug = "next")
+        var fail = true
+        val api = Api().apply {
+            catalog = { cursor ->
+                when (cursor) {
+                    null -> RadioPage(listOf(station), true, "a")
+                    "a" -> RadioPage(listOf(station), true, "b")
+                    else -> if (fail) throw RadioException(RadioIssue.NETWORK) else RadioPage(listOf(next))
+                }
+            }
+        }
+        val c = RadioController(auth(), api, Audio(), backgroundScope)
+        runCurrent(); c.open(); runCurrent()
+        c.more(); runCurrent()
+        assertEquals(RadioIssue.NETWORK, c.state.value.issue)
+        assertTrue(c.state.value.hasNext)
+        assertEquals(listOf(station), c.state.value.stations)
+        fail = false
+        c.retryMore(); runCurrent()
+        assertEquals(listOf(station, next), c.state.value.stations)
+        assertNull(c.state.value.issue)
+    }
+
+    @Test fun lineupStopsOnCursorCycleWithoutProgress() = runTest {
+        val source = RadioListSource(RadioListKind.ALL)
+        val start = RadioLineup(source, listOf(station), 0, "0")
+        val requests = mutableListOf<String?>()
+        val api = Api().apply {
+            catalog = { cursor ->
+                requests += cursor
+                RadioPage(listOf(station), true, if (cursor == "0") "1" else "0")
+            }
+        }
+        assertFalse(start.loadNextPage(api, "owner").canNext)
+        assertEquals(listOf("0", "1"), requests)
     }
     @Test fun freshCatalogAndCollectionKeepPaginationWhenFirstCursorMatchesPreviousList() = runTest {
         val api = Api().apply {

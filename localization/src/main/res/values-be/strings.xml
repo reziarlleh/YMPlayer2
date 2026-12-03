@@ -234,7 +234,7 @@
     <string name="msg_574d24b24ab4" formatted="false">"Даступная @0@"</string>
     <string name="msg_57691b646726" formatted="false">"Высокая · 320 кбіт/с"</string>
     <string name="msg_5779b6589ef5" formatted="false">"Націсніце «Назад» яшчэ раз, каб выйсці"</string>
-    <string name="msg_57816af2d9ca" formatted="false">"Правядзіце ад краю, каб адкрыць бакавую панэль YMPlayer 2"</string>
+    <string name="msg_57816af2d9ca" formatted="false">"Правядзіце ад краю, каб адкрыць бакавую панэль YMPlayer2"</string>
     <string name="msg_57d8de34aad1" formatted="false">"Прыбраць з любімых выканаўцаў"</string>
     <string name="msg_58995881a188" formatted="false">"Абнаўленне не належыць да выбранага канала"</string>
     <string name="msg_589983337a78" formatted="false">"Плэйліст «@0@» будзе выдалены з вашага акаўнта Яндэкса на ўсіх прыладах. Бягучая чарга і ўпадабаныя трэкі застануцца."</string>
@@ -558,7 +558,7 @@
     <string name="msg_d7c74665073a" formatted="false">"Выдаліцца толькі плэйліст. Файлы і бягучая чарга застануцца."</string>
     <string name="msg_d8462717244f" formatted="false">"Зноў прапаноўваць гэтага выканаўцу"</string>
     <string name="msg_d8987908d58b" formatted="false">"Крыніцы і папкі"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"Дазвольце ўсталёўку з YMPlayer 2. Пасля вяртання адкрыецца сістэмны ўсталёўшчык."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"Дазвольце ўсталёўку з YMPlayer2. Пасля вяртання адкрыецца сістэмны ўсталёўшчык."</string>
     <string name="msg_d96f9192c384" formatted="false">"«Мне падабаецца» афлайн"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"Тэрмін дзеяння кода скончыўся. Атрымайце новы код."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Перазагрузіць"</string>
@@ -569,13 +569,13 @@
     <string name="msg_dbfc1e54cdd9" formatted="false">"Выпадковы парадак уключаны"</string>
     <string name="msg_dc2b5a858155" formatted="false">"Паказаць / схаваць панэль"</string>
     <string name="msg_dc9712a122a9" formatted="false">"Слухаць захаванае"</string>
-    <string name="msg_dca2da414320" formatted="false">"Гэты APK не абнаўляе ўсталяваны YMPlayer 2"</string>
+    <string name="msg_dca2da414320" formatted="false">"Гэты APK не абнаўляе ўсталяваны YMPlayer2"</string>
     <string name="msg_dcc07d613ee2" formatted="false">"Увядзіце код на іншай прыладзе або адкрыйце старонку Яндэкса тут."</string>
     <string name="msg_dcd18c67df6b" formatted="false">"Крыніцы: GitHub, jsDelivr і Gcore. APK правяраецца па памеры, SHA-256, назве пакета, версіі і подпісе. Android папросіць пацвердзіць усталёўку."</string>
     <string name="msg_dcd5dbe4d9d2" formatted="false">"Не ўдалося прайграць музыку Яндэкса. Праверце сетку і доступ да трэка; націсніце прайграванне, каб паўтарыць."</string>
     <string name="msg_dce76ccbc542" formatted="false">"Назва павінна змяшчаць ад 1 да 80 сімвалаў"</string>
     <string name="msg_dcefc460162c" formatted="false">"Занадта шмат распакаваных даных"</string>
-    <string name="msg_de042c2d1c9a" formatted="false">"Абнаўленне YMPlayer 2"</string>
+    <string name="msg_de042c2d1c9a" formatted="false">"Абнаўленне YMPlayer2"</string>
     <string name="msg_de13383c3766" formatted="false">"Зараз: @0@"</string>
     <string name="msg_de1ea8c09caa" formatted="false">"Мая хваля"</string>
     <string name="msg_de2242264b20" formatted="false">"Значок павінен змяшчаць 1–64 контуры"</string>
@@ -606,7 +606,7 @@
     <string name="msg_e63badad247d" formatted="false">"Экспарт MP3…"</string>
     <string name="msg_e6b3d4be516a" formatted="false">"@0@: дзеянне недаступнае"</string>
     <string name="msg_e85848addc52" formatted="false">"Няма адраса APK"</string>
-    <string name="msg_e8c693109156" formatted="false">"Панэль YMPlayer 2"</string>
+    <string name="msg_e8c693109156" formatted="false">"Панэль YMPlayer2"</string>
     <string name="msg_e92912b778ee" formatted="false">"На прыладзе"</string>
     <string name="msg_ea16ed0e182d" formatted="false">"Выдаліць плэйліст: @0@"</string>
     <string name="msg_ea172f78eb4c" formatted="false">"Недапушчальны шлях у пакеце скіна"</string>

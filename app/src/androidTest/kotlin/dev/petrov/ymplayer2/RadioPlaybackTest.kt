@@ -35,7 +35,7 @@ class RadioPlaybackTest {
         val stations = (0..21).map { f.radioApi.one.copy(slug = "page-$it") }
         val line = RadioLineup(RadioListSource(RadioListKind.ALL), stations.take(20), 19, "20")
         compose.runOnIdle {
-            f.radioApi.catalogRows = stations
+            f.radioApi.catalogRows = stations.take(20) + List(20) { stations[19] } + stations.drop(20)
             f.radioApi.onNextPage = { throw RadioException(RadioIssue.NETWORK) }
             f.radio.play(stations[19], lineup = line)
         }
@@ -57,6 +57,7 @@ class RadioPlaybackTest {
         assertFalse(f.radio.state.value.playing)
         compose.runOnIdle { f.radioApi.onNextPage = null; f.radio.play(); f.systemPlayer.seekToNext() }
         waitFor { f.radio.state.value.station == stations[20] && f.radio.state.value.playing }
+        assertTrue("Next should fetch the page after the duplicates", "40" in f.radioApi.catalogCursors)
         assertNull(f.radio.state.value.listIssue)
     }
     @Test fun favouriteDetailUsesItsOwnListAndStoppedNavigationIsSilentAfterProfileReload() {
@@ -71,11 +72,14 @@ class RadioPlaybackTest {
         compose.onNode(hasTestTag("radio_station_${first.slug}") and hasAnyAncestor(hasTestTag("radio_favourites"))).performClick()
         compose.onNodeWithTag("radio_detail_play").performClick()
         waitFor { f.radio.state.value.station?.slug == first.slug && f.radio.state.value.playing }
-        assertFalse(f.radio.state.value.canPrevious)
+        assertTrue(f.radio.state.value.canPrevious)
         compose.onNodeWithTag("radio_detail_back").performClick()
         compose.onNodeWithTag("radio_next").performClick()
         waitFor { f.radio.state.value.station?.slug == second.slug && f.radio.state.value.playing }
-        compose.onNodeWithTag("radio_next").assertIsNotEnabled()
+        compose.onNodeWithTag("radio_next").assertIsEnabled().performClick()
+        waitFor { f.radio.state.value.station?.slug == first.slug && f.radio.state.value.playing }
+        compose.onNodeWithTag("radio_previous").assertIsEnabled().performClick()
+        waitFor { f.radio.state.value.station?.slug == second.slug && f.radio.state.value.playing }
         compose.onNodeWithTag("radio_stop").assertIsDisplayed().assertIsEnabled().performClick()
         waitFor { !f.radio.state.value.playing }
         compose.runOnIdle {
@@ -86,9 +90,56 @@ class RadioPlaybackTest {
         compose.onNodeWithTag("radio_previous").performClick()
         waitFor { f.radio.state.value.station?.slug == first.slug }
         assertFalse(f.radio.state.value.playing || f.radio.state.value.buffering)
-        compose.onNodeWithTag("radio_previous").assertIsNotEnabled()
+        compose.onNodeWithTag("radio_previous").assertIsEnabled()
         compose.onNodeWithTag("radio_play").performClick()
         waitFor { f.radio.state.value.playing && f.radio.state.value.station?.slug == first.slug }
+    }
+    @Test fun mediaCommandsFollowTheOpenRadioListWithoutRestartingTheCurrentStation() {
+        val first = f.radioApi.one
+        val second = f.radioApi.two
+        val outsider = first.copy(slug = "outside", name = "Другой эфир")
+        compose.runOnIdle {
+            f.radioApi.likes["owner"] = setOf(first.slug, second.slug)
+            f.radioApi.catalogRows = listOf(first, outsider, second)
+        }
+        compose.onNodeWithTag("nav_radio").performClick()
+        waitFor { f.radioCatalog.state.value.favourites.size == 2 && f.radioCatalog.state.value.stations.size == 3 }
+        compose.runOnIdle { f.radioCatalog.play(outsider) }
+        fun playing(station: RadioStation) = waitFor { f.radio.state.value.station?.slug == station.slug && f.radio.state.value.playing }
+        fun next() = compose.runOnIdle { f.systemPlayer.seekToNextMediaItem() }
+        fun previous() = compose.runOnIdle { f.systemPlayer.seekToPreviousMediaItem() }
+        playing(outsider)
+        next(); playing(second)
+        next(); playing(first)
+        next(); playing(outsider)
+
+        compose.runOnIdle { f.radioCatalog.play(first, fromFavourites = true) }
+        playing(first)
+        previous(); playing(second)
+        next(); playing(first)
+
+        val starts = f.radioApi.requests
+        compose.onNodeWithTag("radio_tab_ALL").performClick()
+        waitFor { f.radioCatalog.state.value.stations.size == 3 && f.radio.state.value.canNext }
+        assertEquals(starts, f.radioApi.requests)
+        assertEquals(first.slug, f.radio.state.value.station?.slug)
+        next(); playing(outsider)
+
+        compose.onNodeWithTag("radio_tab_CITIES").performClick()
+        compose.onNodeWithTag("radio_city_moscow").performClick()
+        waitFor { f.radioCatalog.state.value.stations.singleOrNull()?.slug == first.slug && f.radio.state.value.canNext }
+        next(); playing(first)
+        assertFalse(f.radio.state.value.canNext)
+
+        compose.onNodeWithTag("radio_tab_GENRES").performClick()
+        compose.onNodeWithTag("radio_genre_rock").performClick()
+        waitFor { f.radioCatalog.state.value.stations.singleOrNull()?.slug == second.slug && f.radio.state.value.canPrevious }
+        previous(); playing(second)
+        assertFalse(f.radio.state.value.canPrevious)
+
+        compose.onNodeWithTag("radio_tab_COLLECTION").performClick()
+        waitFor { f.radio.state.value.canNext && f.radioCatalog.state.value.favourites.size == 2 }
+        next(); playing(first)
     }
     @Test fun tabsGlobalSearchAndStationCollectionAreUsable() {
         compose.onNodeWithTag("nav_radio").performClick()

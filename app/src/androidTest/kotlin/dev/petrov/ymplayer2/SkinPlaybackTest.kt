@@ -20,6 +20,35 @@ import java.util.zip.ZipOutputStream
 @RunWith(AndroidJUnit4::class)
 class SkinPlaybackTest {
     @get:Rule val compose = createAndroidComposeRule<SkinTestActivity>()
+
+    @Test fun indexedLibraryCanListAndPlayTracksWithoutTheFileBrowser() {
+        val graph = compose.activity.application as PlayerApplication
+        compose.waitUntil(15000) { graph.library.state.value.ready && graph.playback.state.value.connected }
+        compose.activity.contentResolver.call(Uri.parse("content://dev.petrov.ymplayer2.test.control"), "fixtures", null, null)
+        runBlocking { graph.library.addFolder(TestMusicProvider.tree.toString(), Source.LOCAL) }
+        val tracks = graph.library.testTracks.filter { it.title in setOf("one", "two") }
+        assertEquals(setOf("one", "two"), tracks.map { it.title }.toSet())
+
+        compose.onNodeWithTag("nav_library").performClick()
+        compose.onNodeWithTag("local_file_list").assertDoesNotExist()
+        val list = compose.onNodeWithTag("catalog_list")
+        compose.onNodeWithTag("manage_folders").assertExists()
+        val first = "track_${tracks.first().id}"
+        compose.waitUntil(15000) { runCatching { list.performScrollToNode(hasTestTag(first)) }.isSuccess }
+        tracks.forEach { track ->
+            val tag = "track_${track.id}"
+            list.performScrollToNode(hasTestTag(tag))
+            compose.onNodeWithTag(tag).assertIsDisplayed()
+        }
+        try {
+            list.performScrollToNode(hasTestTag(first))
+            compose.onNodeWithTag(first).performClick()
+            compose.waitUntil(15000) { graph.playback.state.value.current?.id == tracks.first().id && graph.playback.state.value.playing }
+        } finally {
+            compose.runOnIdle { graph.playback.stop() }
+        }
+    }
+
     @Test fun changedPaletteAndVectorKeepAudioAndFallbackControlsWorking() {
         val graph = compose.activity.application as PlayerApplication
         val player = graph.playback

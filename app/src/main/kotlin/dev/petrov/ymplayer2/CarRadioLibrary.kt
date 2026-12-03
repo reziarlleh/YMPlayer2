@@ -18,8 +18,7 @@ internal class CarRadioLibrary(private val app: PlayerApplication) {
     suspend fun search(query: String) = stations(RadioListSource(RadioListKind.SEARCH, query), searchPreview = true)
     private suspend fun stations(source: RadioListSource, prior: RadioLineup? = null, searchPreview: Boolean = false): List<CarRow> {
         val profile = app.playback.state.value.profileId
-        val page = source.page(api, profile, prior?.cursor)
-        val lineup = (prior ?: RadioLineup(source, emptyList(), 0, null)).append(page)
+        val lineup = (prior ?: RadioLineup(source, emptyList(), 0, null)).loadNextPage(api, profile)
         val start = prior?.stations?.size ?: 0
         val indices = lineup.stations.indices.drop(start)
         val rows = carGroups(if (searchPreview) indices.take(20) else indices) { index ->

@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.media.browse.MediaBrowser as PlatformBrowser
 import android.media.session.MediaController as PlatformController
+import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.SessionToken
@@ -16,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.petrov.ymplayer2.core.Source
 import dev.petrov.ymplayer2.core.PlaybackStartMode
 import dev.petrov.ymplayer2.playback.AudioService
+import dev.petrov.ymplayer2.playback.CarSelection
 import dev.petrov.ymplayer2.playback.LaunchStateStore
 import dev.petrov.ymplayer2.playback.sessionPlayer
 import dev.petrov.ymplayer2.playback.observeMediaButtonEvent
@@ -190,6 +192,33 @@ class SessionCommandDiagnosticsTest {
             main { sessionPlayer(player, app.playback) { throw IllegalStateException("diagnostic fixture") }.pause() }
             await { !app.playback.state.value.playing }
             assertFalse(LaunchStateStore(context).read(app.playback.state.value.profileId).playing)
+        } finally { main { player.release() } }
+    }
+
+    @Test fun phoneStopInvalidatesASetAsideCarChoice() {
+        playFixture()
+        val player = main { ExoPlayer.Builder(context).build() }
+        var starts = 0
+        try {
+            val session = main { sessionPlayer(player, app.playback) }
+            fun prepare() {
+                val revision = app.playback.launchRevision
+                session.setMediaItem(MediaItem.Builder().setMediaId("car-fixture")
+                    .setUri("ymplayer2://browser/car")
+                    .setTag(CarSelection({ app.playback.launchRevision == revision }, { starts++ }))
+                    .build())
+                session.prepare()
+            }
+            main { prepare(); session.play() }
+            assertEquals(1, starts)
+            main {
+                prepare()
+                session.pause()
+                app.playback.stop()
+                session.play()
+            }
+            assertEquals(1, starts)
+            await { app.playback.state.value.playing }
         } finally { main { player.release() } }
     }
 }

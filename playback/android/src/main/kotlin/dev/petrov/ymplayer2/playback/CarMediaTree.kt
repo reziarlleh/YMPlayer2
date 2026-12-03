@@ -3,6 +3,7 @@ package dev.petrov.ymplayer2.playback
 import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaSession
 import kotlinx.coroutines.flow.Flow
 import java.security.MessageDigest
 
@@ -36,7 +37,10 @@ interface CarClipAudio {
 }
 
 class CarAccountRequired : Exception()
-internal class CarSelection(val play: () -> Unit)
+internal class CarSelection(val isCurrent: () -> Boolean, val play: () -> Unit,
+    private val controller: MediaSession.ControllerInfo? = null) {
+    fun appliesTo(request: MediaSession.ControllerInfo?) = controller == request && isCurrent()
+}
 
 /** No caller-supplied URI can reach playback. A stale ID is resolved by walking the same
  * profile's real catalogue; cached pages only shorten the walk. */
@@ -122,6 +126,6 @@ internal class CarMediaTree(private val catalog: CarCatalog) {
         val action = entry.row.prepare?.invoke() ?: throw NoSuchElementException()
         require(owner == catalog.owner)
         return entry.item().buildUpon().setUri("ymplayer2://browser/car")
-            .setTag(CarSelection { if (catalog.owner == owner) action() }).build()
+            .setTag(CarSelection(isCurrent = { catalog.owner == owner }, play = action)).build()
     }
 }

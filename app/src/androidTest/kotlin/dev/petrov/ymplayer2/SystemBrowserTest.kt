@@ -202,15 +202,15 @@ class SystemBrowserTest {
         val connected = CountDownLatch(1)
         val childrenReady = CountDownLatch(1)
         var rootId: String? = null
-        var ids: List<String>? = null
+        var loadedChildren: List<PlatformBrowser.MediaItem>? = null
         lateinit var browser: PlatformBrowser
         browser = main { PlatformBrowser(context, service, object : PlatformBrowser.ConnectionCallback() {
             override fun onConnected() {
                 rootId = browser.root
                 browser.subscribe(browser.root ?: "", object : PlatformBrowser.SubscriptionCallback() {
                     override fun onChildrenLoaded(parentId: String, children: MutableList<PlatformBrowser.MediaItem>) {
-                        ids = children.map { it.mediaId.orEmpty() }
-                        if (ids == listOf("ymp_my_wave", "ymp_liked_cache")) childrenReady.countDown()
+                        loadedChildren = children
+                        childrenReady.countDown()
                     }
                 })
                 connected.countDown()
@@ -221,8 +221,41 @@ class SystemBrowserTest {
             instrumentation.runOnMainSync { browser.connect() }
             assertTrue("Platform browser could not connect", connected.await(20, TimeUnit.SECONDS))
             assertEquals("ymp_root", rootId)
-            assertTrue("Platform browser did not receive expected children: $ids", childrenReady.await(20, TimeUnit.SECONDS))
-            assertEquals(listOf("ymp_my_wave", "ymp_liked_cache"), ids)
+            assertTrue("Platform browser did not receive children", childrenReady.await(20, TimeUnit.SECONDS))
+            assertEquals(listOf("ymp_my_wave", "ymp_liked_cache"), loadedChildren?.map { it.mediaId })
+            assertTrue(loadedChildren.orEmpty().all { it.isPlayable && it.description.mediaUri == null })
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                val ready = CountDownLatch(1)
+                val pageIds = AtomicReference<List<String?>>()
+                val options = Bundle().apply {
+                    putInt(PlatformBrowser.EXTRA_PAGE, 1)
+                    putInt(PlatformBrowser.EXTRA_PAGE_SIZE, 1)
+                }
+                main { browser.subscribe(requireNotNull(rootId), options, object : PlatformBrowser.SubscriptionCallback() {
+                    override fun onChildrenLoaded(parentId: String, children: MutableList<PlatformBrowser.MediaItem>, options: Bundle) {
+                        pageIds.set(children.map { it.mediaId })
+                        ready.countDown()
+                    }
+                }) }
+                assertTrue("Platform browser did not receive the requested page", ready.await(20, TimeUnit.SECONDS))
+                assertEquals(listOf("ymp_liked_cache"), pageIds.get())
+            }
+
+            fun item(id: String): PlatformBrowser.MediaItem? {
+                val ready = CountDownLatch(1)
+                val value = AtomicReference<PlatformBrowser.MediaItem?>()
+                main { browser.getItem(id, object : PlatformBrowser.ItemCallback() {
+                    override fun onItemLoaded(item: PlatformBrowser.MediaItem?) {
+                        value.set(item)
+                        ready.countDown()
+                    }
+                    override fun onError(itemId: String) { ready.countDown() }
+                }) }
+                assertTrue("Platform browser did not respond to getItem($id)", ready.await(20, TimeUnit.SECONDS))
+                return value.get()
+            }
+            assertEquals("ymp_liked_cache", item("ymp_liked_cache")?.mediaId)
+            assertNull(item("file:///private"))
             assertFalse((context.applicationContext as PlayerApplication).playback.state.value.playing)
         } finally {
             instrumentation.runOnMainSync { browser.disconnect() }

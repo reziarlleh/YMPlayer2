@@ -36,8 +36,9 @@ internal class LocalListBookmarks(context: Context) {
             val rows = runCatching { JSONArray(positions.getString("recent:$profile", "[]")) }.getOrNull()
             val saved = (0 until (rows?.length() ?: 0)).mapNotNull { i ->
                 runCatching { rows!!.getJSONObject(i).let { it.localListTarget() to it.optInt("pin", -1) } }.getOrNull()
-            }.distinctBy { it.first.key }.take(LocalListHistory.CAPACITY + 1)
-            val pins = saved.filter { it.second in 0 until LocalListHistory.CAPACITY }.sortedBy { it.second }.map { it.first.key }
+            }.distinctBy { it.first.key }.take(LocalListHistory.CAPACITY + 2)
+            val pins = saved.filter { it.first != LocalListTarget.favorites && it.second in 0 until LocalListHistory.CAPACITY }
+                .sortedBy { it.second }.map { it.first.key }
             history = LocalListHistory(saved.map { it.first }, pins.take(LocalListHistory.CAPACITY))
             loadedProfile = profile
         }

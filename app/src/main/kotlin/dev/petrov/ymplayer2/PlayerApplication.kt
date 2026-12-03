@@ -217,10 +217,11 @@ class PlayerApplication : Application(), PlaybackHost {
             dev.petrov.ymplayer2.core.RadioNavigation(dev.petrov.ymplayer2.core.RadioTab.valueOf(data.getString("tab")),
                 data.optString("query"), data.optJSONObject("filter")?.let {
                     dev.petrov.ymplayer2.core.RadioFilter(it.getString("slug"), it.getString("name"))
-                })
+                }, collectionFavourites = data.optBoolean("collectionFavourites", true))
         }.getOrNull() },
         saveNavigation = { profile, state ->
             val data = org.json.JSONObject().put("tab", state.tab.name).put("query", state.query)
+                .put("collectionFavourites", state.collectionFavourites)
                 .put("filter", state.filter?.let { org.json.JSONObject().put("slug", it.slug).put("name", it.name) })
             radioNavigation.edit().putString(profile, data.toString()).apply()
         }) }

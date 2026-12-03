@@ -146,6 +146,83 @@ class CollectionsPlaybackTest {
         compose.onNodeWithTag("track_$one").assertDoesNotExist()
         assertTrue(data(secondary).favorites.isEmpty())
     }
+
+    @Test fun playerHeartAndFileMenuEditTheSameLocalFavorites() {
+        val one = id("one")
+        compose.onNodeWithTag("nav_library").performClick()
+        compose.onNodeWithTag("source_local").performClick()
+        compose.onNodeWithTag("library_folders").performClick()
+        val root = runBlocking { graph.mediaFiles.roots().single() }
+        waitFor { exists("file_${root.uri}") }
+        compose.onNodeWithTag("file_${root.uri}").performClick()
+        val file = runBlocking { graph.mediaFiles.children(root).single { it.trackId == one } }
+        val actions = "file_actions_${file.uri}"
+        waitFor { exists(actions) }
+        compose.onNodeWithTag(actions).performClick()
+        compose.onNodeWithTag("file_favorite_add").performClick()
+        waitFor { data().favorites.singleOrNull()?.id == one }
+        assertFalse(player.state.value.playing)
+
+        compose.onNodeWithTag("file_${file.uri}").performClick()
+        waitFor { player.state.value.current?.id == one }
+        compose.onNodeWithTag("nav_player").performClick()
+        val heart = compose.onNodeWithTag("player_local_favorite")
+        heart.assertIsOn()
+        val dislike = compose.onNodeWithTag("player_local_dislike")
+        dislike.assertIsEnabled().performClick()
+        waitFor { data().favorites.isEmpty() }
+        dislike.assertIsNotEnabled()
+        heart.assertIsOff().performClick()
+        waitFor { data().favorites.singleOrNull()?.id == one }
+        heart.assertIsOn()
+
+        compose.onNodeWithTag("nav_library").performClick()
+        waitFor { exists(actions) }
+        compose.onNodeWithTag(actions).performClick()
+        compose.onNodeWithTag("file_favorite_remove").performClick()
+        waitFor { data().favorites.isEmpty() }
+        assertEquals(one, player.state.value.current?.id)
+        assertTrue(data(secondary).favorites.isEmpty())
+    }
+
+    @Test fun localFavoritesLeadTheShortcutMenuOnlyWhileNonEmpty() {
+        val one = id("one")
+        val folder = LocalListTarget.folder(runBlocking { graph.mediaFiles.roots().single() })
+        val shortcut = compose.onNodeWithTag("player_source_list")
+        val favorites = compose.onNodeWithTag("local_history_favorites")
+        val folderChoice = compose.onNodeWithTag("local_history_${folder.key}")
+        compose.runOnIdle { player.playList(listOf(one), origin = folder.origin()) }
+        waitFor { player.state.value.playing && player.state.value.localLists.recent.firstOrNull() == folder }
+
+        shortcut.performTouchInput { longClick() }
+        favorites.assertDoesNotExist()
+        compose.onNodeWithTag("local_history_cancel").performClick()
+        compose.onNodeWithTag("player_local_favorite").performClick()
+        waitFor { data().favorites.singleOrNull()?.id == one }
+
+        shortcut.performTouchInput { longClick() }
+        favorites.assertIsDisplayed()
+        compose.onNodeWithTag("local_pin_favorites").assertDoesNotExist()
+        assertTrue(favorites.fetchSemanticsNode().boundsInRoot.top < folderChoice.fetchSemanticsNode().boundsInRoot.top)
+        assertEquals(folder, player.state.value.localLists.recent.first())
+        favorites.performClick()
+        waitFor { player.state.value.origin.localList == LocalListTarget.favorites }
+
+        goCollections(true)
+        compose.onNodeWithTag("playlist_edit").performClick()
+        compose.onNodeWithTag("track_$one").performClick()
+        compose.onNodeWithTag("playlist_selection_menu").performClick()
+        compose.onNodeWithTag("playlist_remove_selection").performClick()
+        waitFor { data().favorites.isEmpty() }
+        compose.onNodeWithTag("nav_player").performClick()
+        shortcut.performTouchInput { longClick() }
+        favorites.assertDoesNotExist()
+        folderChoice.assertIsDisplayed()
+        compose.onNodeWithTag("local_history_cancel").performClick()
+        shortcut.performClick()
+        waitFor { player.state.value.origin.localList == folder && player.state.value.playing }
+    }
+
     @Test fun moveElevenOf150BeforeFifthTrackWithRemoteAndUndoWhilePlaying() {
         provider("bulk", "150")
         runBlocking { library.refresh() }

@@ -234,7 +234,7 @@
     <string name="msg_574d24b24ab4" formatted="false">"@0@ is available"</string>
     <string name="msg_57691b646726" formatted="false">"High · 320 kbps"</string>
     <string name="msg_5779b6589ef5" formatted="false">"Press Back again to exit"</string>
-    <string name="msg_57816af2d9ca" formatted="false">"Swipe from the edge to open the YMPlayer 2 sidebar"</string>
+    <string name="msg_57816af2d9ca" formatted="false">"Swipe from the edge to open the YMPlayer2 sidebar"</string>
     <string name="msg_57d8de34aad1" formatted="false">"Remove artist from favorites"</string>
     <string name="msg_58995881a188" formatted="false">"This update is not for the selected channel"</string>
     <string name="msg_589983337a78" formatted="false">"Playlist “@0@” will be deleted from your Yandex account on all devices. Your current queue and liked tracks will be kept."</string>
@@ -558,7 +558,7 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="msg_d7c74665073a" formatted="false">"Only the playlist will be deleted. Files and your current queue will be kept."</string>
     <string name="msg_d8462717244f" formatted="false">"Recommend this artist again"</string>
     <string name="msg_d8987908d58b" formatted="false">"Sources and folders"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"Allow installation from YMPlayer 2. The system installer will open when you return."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"Allow installation from YMPlayer2. The system installer will open when you return."</string>
     <string name="msg_d96f9192c384" formatted="false">"Liked tracks offline"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"The code has expired. Get a new code."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Restart"</string>
@@ -569,13 +569,13 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="msg_dbfc1e54cdd9" formatted="false">"Shuffle on"</string>
     <string name="msg_dc2b5a858155" formatted="false">"Show / hide sidebar"</string>
     <string name="msg_dc9712a122a9" formatted="false">"Play downloads"</string>
-    <string name="msg_dca2da414320" formatted="false">"This APK is not an update for this YMPlayer 2 installation"</string>
+    <string name="msg_dca2da414320" formatted="false">"This APK is not an update for this YMPlayer2 installation"</string>
     <string name="msg_dcc07d613ee2" formatted="false">"Enter the code on another device, or open the Yandex sign-in page here."</string>
     <string name="msg_dcd18c67df6b" formatted="false">"Sources: GitHub, jsDelivr and Gcore. The APK is checked for size, SHA-256, package name, version and signature. Android will ask you to confirm installation."</string>
     <string name="msg_dcd5dbe4d9d2" formatted="false">"Could not play Yandex music. Check your connection and access to the track, then press Play to retry."</string>
     <string name="msg_dce76ccbc542" formatted="false">"The name must be 1–80 characters long"</string>
     <string name="msg_dcefc460162c" formatted="false">"Too much unpacked data"</string>
-    <string name="msg_de042c2d1c9a" formatted="false">"YMPlayer 2 update"</string>
+    <string name="msg_de042c2d1c9a" formatted="false">"YMPlayer2 update"</string>
     <string name="msg_de13383c3766" formatted="false">"Now: @0@"</string>
     <string name="msg_de1ea8c09caa" formatted="false">"My Vibe"</string>
     <string name="msg_de2242264b20" formatted="false">"An icon must contain 1–64 paths"</string>
@@ -606,7 +606,7 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="msg_e63badad247d" formatted="false">"Exporting MP3…"</string>
     <string name="msg_e6b3d4be516a" formatted="false">"@0@: unavailable"</string>
     <string name="msg_e85848addc52" formatted="false">"Missing APK URL"</string>
-    <string name="msg_e8c693109156" formatted="false">"YMPlayer 2 sidebar"</string>
+    <string name="msg_e8c693109156" formatted="false">"YMPlayer2 sidebar"</string>
     <string name="msg_e92912b778ee" formatted="false">"On device"</string>
     <string name="msg_ea16ed0e182d" formatted="false">"Delete playlist: @0@"</string>
     <string name="msg_ea172f78eb4c" formatted="false">"Invalid path in skin package"</string>

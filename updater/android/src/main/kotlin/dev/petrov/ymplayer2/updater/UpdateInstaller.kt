@@ -34,7 +34,7 @@ class UpdateInstaller(private val client: UpdateClient) {
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update_files", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
-            clipData = ClipData.newRawUri("YMPlayer 2 update", uri)
+            clipData = ClipData.newRawUri("YMPlayer2 update", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         withContext(Dispatchers.Main.immediate) { activity.startActivity(intent) }

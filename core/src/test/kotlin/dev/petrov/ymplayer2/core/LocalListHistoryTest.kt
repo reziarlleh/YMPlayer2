@@ -30,4 +30,15 @@ class LocalListHistoryTest {
         assertEquals(renamed, history.menu().first())
         assertEquals(renamed, history.recent.first())
     }
+
+    @Test fun favoritesKeepTheirPositionOutsideTheFiveSlots() {
+        val favorites = LocalListTarget.favorites
+        var history = LocalListHistory().played(favorites)
+        lists.take(5).forEach { history = history.played(it).pin(it, true) }
+        val other = lists[5]
+        history = history.played(other).played(favorites)
+        assertEquals(lists.take(5), history.menu())
+        assertEquals(listOf(favorites, other), history.recent.take(2))
+        assertEquals(history, history.pin(favorites, true))
+    }
 }

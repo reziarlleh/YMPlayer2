@@ -3768,18 +3768,18 @@
   },
   {
     "key": "msg_57816af2d9ca",
-    "source": "Провести от края для открытия панели YMPlayer 2",
-    "english": "Swipe from the edge to open the YMPlayer 2 sidebar",
+    "source": "Провести от края для открытия панели YMPlayer2",
+    "english": "Swipe from the edge to open the YMPlayer2 sidebar",
     "locations": [
       "headunit/sidebar/src/main/kotlin/dev/petrov/ymplayer2/sidebar/SideBarService.kt"
     ],
     "translations": {
-      "be": "Правядзіце ад краю, каб адкрыць бакавую панэль YMPlayer 2",
-      "fr": "Balayez depuis le bord pour ouvrir le panneau YMPlayer 2",
+      "be": "Правядзіце ад краю, каб адкрыць бакавую панэль YMPlayer2",
+      "fr": "Balayez depuis le bord pour ouvrir le panneau YMPlayer2",
       "de": "Wische vom Rand, um die YMPlayer-2-Seitenleiste zu öffnen",
-      "kk": "YMPlayer 2 бүйірлік панелін ашу үшін экран шетінен сырғытыңыз",
-      "es": "Desliza desde el borde para abrir el panel de YMPlayer 2",
-      "uk": "Проведіть від краю, щоб відкрити бічну панель YMPlayer 2"
+      "kk": "YMPlayer2 бүйірлік панелін ашу үшін экран шетінен сырғытыңыз",
+      "es": "Desliza desde el borde para abrir el panel de YMPlayer2",
+      "uk": "Проведіть від краю, щоб відкрити бічну панель YMPlayer2"
     }
   },
   {
@@ -8897,18 +8897,18 @@
   },
   {
     "key": "msg_d8cafee5a654",
-    "source": "Разрешите установку из YMPlayer 2; после возврата откроется системный установщик.",
-    "english": "Allow installation from YMPlayer 2. The system installer will open when you return.",
+    "source": "Разрешите установку из YMPlayer2; после возврата откроется системный установщик.",
+    "english": "Allow installation from YMPlayer2. The system installer will open when you return.",
     "locations": [
       "app/src/main/kotlin/dev/petrov/ymplayer2/UpdateCoordinator.kt"
     ],
     "translations": {
-      "be": "Дазвольце ўсталёўку з YMPlayer 2. Пасля вяртання адкрыецца сістэмны ўсталёўшчык.",
-      "fr": "Autorisez les installations depuis YMPlayer 2. Le programme d’installation du système s’ouvrira à votre retour.",
-      "de": "Erlaube Installationen aus YMPlayer 2. Wenn du zurückkehrst, öffnet sich die Systeminstallation.",
-      "kk": "YMPlayer 2 арқылы орнатуға рұқсат беріңіз. Қайтып келгенде жүйелік орнатқыш ашылады.",
-      "es": "Permite las instalaciones desde YMPlayer 2. Al volver se abrirá el instalador del sistema.",
-      "uk": "Дозвольте встановлення з YMPlayer 2. Після повернення відкриється системний інсталятор."
+      "be": "Дазвольце ўсталёўку з YMPlayer2. Пасля вяртання адкрыецца сістэмны ўсталёўшчык.",
+      "fr": "Autorisez les installations depuis YMPlayer2. Le programme d’installation du système s’ouvrira à votre retour.",
+      "de": "Erlaube Installationen aus YMPlayer2. Wenn du zurückkehrst, öffnet sich die Systeminstallation.",
+      "kk": "YMPlayer2 арқылы орнатуға рұқсат беріңіз. Қайтып келгенде жүйелік орнатқыш ашылады.",
+      "es": "Permite las instalaciones desde YMPlayer2. Al volver se abrirá el instalador del sistema.",
+      "uk": "Дозвольте встановлення з YMPlayer2. Після повернення відкриється системний інсталятор."
     }
   },
   {
@@ -9074,18 +9074,18 @@
   },
   {
     "key": "msg_dca2da414320",
-    "source": "APK не обновляет этот YMPlayer 2",
-    "english": "This APK is not an update for this YMPlayer 2 installation",
+    "source": "APK не обновляет этот YMPlayer2",
+    "english": "This APK is not an update for this YMPlayer2 installation",
     "locations": [
       "updater/android/src/main/kotlin/dev/petrov/ymplayer2/updater/UpdateClient.kt"
     ],
     "translations": {
-      "be": "Гэты APK не абнаўляе ўсталяваны YMPlayer 2",
-      "fr": "Cet APK ne peut pas mettre à jour cette installation de YMPlayer 2",
+      "be": "Гэты APK не абнаўляе ўсталяваны YMPlayer2",
+      "fr": "Cet APK ne peut pas mettre à jour cette installation de YMPlayer2",
       "de": "Dieses APK kann diese YMPlayer-2-Installation nicht aktualisieren",
-      "kk": "Бұл APK орнатылған YMPlayer 2 қолданбасын жаңартпайды",
-      "es": "Este APK no puede actualizar esta instalación de YMPlayer 2",
-      "uk": "Цей APK не оновлює встановлений YMPlayer 2"
+      "kk": "Бұл APK орнатылған YMPlayer2 қолданбасын жаңартпайды",
+      "es": "Este APK no puede actualizar esta instalación de YMPlayer2",
+      "uk": "Цей APK не оновлює встановлений YMPlayer2"
     }
   },
   {
@@ -9170,18 +9170,18 @@
   },
   {
     "key": "msg_de042c2d1c9a",
-    "source": "Обновление YMPlayer 2",
-    "english": "YMPlayer 2 update",
+    "source": "Обновление YMPlayer2",
+    "english": "YMPlayer2 update",
     "locations": [
       "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/UpdateScreen.kt"
     ],
     "translations": {
-      "be": "Абнаўленне YMPlayer 2",
-      "fr": "Mise à jour de YMPlayer 2",
+      "be": "Абнаўленне YMPlayer2",
+      "fr": "Mise à jour de YMPlayer2",
       "de": "YMPlayer-2-Update",
-      "kk": "YMPlayer 2 жаңартуы",
-      "es": "Actualización de YMPlayer 2",
-      "uk": "Оновлення YMPlayer 2"
+      "kk": "YMPlayer2 жаңартуы",
+      "es": "Actualización de YMPlayer2",
+      "uk": "Оновлення YMPlayer2"
     }
   },
   {
@@ -9669,18 +9669,18 @@
   },
   {
     "key": "msg_e8c693109156",
-    "source": "Панель YMPlayer 2",
-    "english": "YMPlayer 2 sidebar",
+    "source": "Панель YMPlayer2",
+    "english": "YMPlayer2 sidebar",
     "locations": [
       "headunit/sidebar/src/main/kotlin/dev/petrov/ymplayer2/sidebar/SideBarService.kt"
     ],
     "translations": {
-      "be": "Панэль YMPlayer 2",
-      "fr": "Panneau latéral YMPlayer 2",
+      "be": "Панэль YMPlayer2",
+      "fr": "Panneau latéral YMPlayer2",
       "de": "YMPlayer-2-Seitenleiste",
-      "kk": "YMPlayer 2 бүйірлік панелі",
-      "es": "Panel lateral de YMPlayer 2",
-      "uk": "Панель YMPlayer 2"
+      "kk": "YMPlayer2 бүйірлік панелі",
+      "es": "Panel lateral de YMPlayer2",
+      "uk": "Панель YMPlayer2"
     }
   },
   {

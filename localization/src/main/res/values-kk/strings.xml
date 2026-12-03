@@ -234,7 +234,7 @@
     <string name="msg_574d24b24ab4" formatted="false">"@0@ қолжетімді"</string>
     <string name="msg_57691b646726" formatted="false">"Жоғары · 320 кбит/с"</string>
     <string name="msg_5779b6589ef5" formatted="false">"Шығу үшін «Артқа» батырмасын тағы басыңыз"</string>
-    <string name="msg_57816af2d9ca" formatted="false">"YMPlayer 2 бүйірлік панелін ашу үшін экран шетінен сырғытыңыз"</string>
+    <string name="msg_57816af2d9ca" formatted="false">"YMPlayer2 бүйірлік панелін ашу үшін экран шетінен сырғытыңыз"</string>
     <string name="msg_57d8de34aad1" formatted="false">"Сүйікті орындаушылардан алып тастау"</string>
     <string name="msg_58995881a188" formatted="false">"Жаңарту таңдалған арнаға жатпайды"</string>
     <string name="msg_589983337a78" formatted="false">"«@0@» плейлисті Yandex аккаунтыңыздан барлық құрылғыда жойылады. Ағымдағы кезек пен ұнаған тректер сақталады."</string>
@@ -558,7 +558,7 @@
     <string name="msg_d7c74665073a" formatted="false">"Тек плейлист жойылады. Файлдар мен қазіргі кезек сақталады."</string>
     <string name="msg_d8462717244f" formatted="false">"Бұл орындаушыны қайта ұсыну"</string>
     <string name="msg_d8987908d58b" formatted="false">"Көздер мен қалталар"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"YMPlayer 2 арқылы орнатуға рұқсат беріңіз. Қайтып келгенде жүйелік орнатқыш ашылады."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"YMPlayer2 арқылы орнатуға рұқсат беріңіз. Қайтып келгенде жүйелік орнатқыш ашылады."</string>
     <string name="msg_d96f9192c384" formatted="false">"Ұнаған тректер офлайн"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"Кодтың мерзімі аяқталды. Жаңа код алыңыз."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Қайта іске қосу"</string>
@@ -569,13 +569,13 @@
     <string name="msg_dbfc1e54cdd9" formatted="false">"Кездейсоқ рет қосулы"</string>
     <string name="msg_dc2b5a858155" formatted="false">"Панельді көрсету / жасыру"</string>
     <string name="msg_dc9712a122a9" formatted="false">"Сақталғанын тыңдау"</string>
-    <string name="msg_dca2da414320" formatted="false">"Бұл APK орнатылған YMPlayer 2 қолданбасын жаңартпайды"</string>
+    <string name="msg_dca2da414320" formatted="false">"Бұл APK орнатылған YMPlayer2 қолданбасын жаңартпайды"</string>
     <string name="msg_dcc07d613ee2" formatted="false">"Кодты басқа құрылғыда енгізіңіз немесе Yandex кіру бетін осы жерден ашыңыз."</string>
     <string name="msg_dcd18c67df6b" formatted="false">"Көздер: GitHub, jsDelivr және Gcore. APK өлшемі, SHA-256 хэші, пакет атауы, нұсқасы және қолтаңбасы тексеріледі. Android орнатуды растауды сұрайды."</string>
     <string name="msg_dcd5dbe4d9d2" formatted="false">"Yandex музыкасын ойнату мүмкін болмады. Желі мен трекке қолжетімділікті тексеріп, қайталау үшін ойнату түймесін басыңыз."</string>
     <string name="msg_dce76ccbc542" formatted="false">"Атауы 1–80 таңбадан тұруы керек"</string>
     <string name="msg_dcefc460162c" formatted="false">"Қаптамадан шығарылған деректер тым көп"</string>
-    <string name="msg_de042c2d1c9a" formatted="false">"YMPlayer 2 жаңартуы"</string>
+    <string name="msg_de042c2d1c9a" formatted="false">"YMPlayer2 жаңартуы"</string>
     <string name="msg_de13383c3766" formatted="false">"Қазір: @0@"</string>
     <string name="msg_de1ea8c09caa" formatted="false">"Менің толқыным"</string>
     <string name="msg_de2242264b20" formatted="false">"Белгіше 1–64 контурдан тұруы керек"</string>
@@ -606,7 +606,7 @@
     <string name="msg_e63badad247d" formatted="false">"MP3 экспортталуда…"</string>
     <string name="msg_e6b3d4be516a" formatted="false">"@0@: әрекет қолжетімсіз"</string>
     <string name="msg_e85848addc52" formatted="false">"APK мекенжайы жоқ"</string>
-    <string name="msg_e8c693109156" formatted="false">"YMPlayer 2 бүйірлік панелі"</string>
+    <string name="msg_e8c693109156" formatted="false">"YMPlayer2 бүйірлік панелі"</string>
     <string name="msg_e92912b778ee" formatted="false">"Құрылғыда"</string>
     <string name="msg_ea16ed0e182d" formatted="false">"Плейлистті жою: @0@"</string>
     <string name="msg_ea172f78eb4c" formatted="false">"Скин пакетіндегі жол жарамсыз"</string>

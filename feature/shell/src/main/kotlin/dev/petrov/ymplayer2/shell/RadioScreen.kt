@@ -56,7 +56,7 @@ import dev.petrov.ymplayer2.localization.tr
             returnTarget?.let { focusTargets[it] }?.let { runCatching { it.requestFocus() } }
         }
     }
-    LaunchedEffect(radio) { radio.open() }
+    LaunchedEffect(radio, catalog.profileId) { radio.open() }
     BoxWithConstraints(Modifier.fillMaxSize().testTag("radio_screen")) {
         val wide = maxWidth >= 480.dp && maxWidth > maxHeight
         val short = maxHeight < 430.dp

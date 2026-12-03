@@ -68,7 +68,7 @@ private val destinations get() = listOf(
     var bottomBarHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     var theme by rememberSaveable { mutableStateOf(initialTheme) }
-    var catalogState by rememberSaveable { mutableStateOf(CatalogState.READY) }
+    var demoCatalogState by rememberSaveable { mutableStateOf(CatalogState.READY) }
     var collectionTrack by remember(playback.profileId) { mutableStateOf<Track?>(null) }
     var onlineSource by rememberSaveable(playback.profileId) { mutableStateOf(initialOnlineSource && !localProfile()) }
     var cloudLibrary by rememberSaveable(playback.profileId) { mutableStateOf(initialCloudLibrary && !localProfile()) }
@@ -240,7 +240,8 @@ private val destinations get() = listOf(
                                             chooseSource = { cloud ->
                                                 if (cloud && localProfile()) requestAccount(AccountAction(AccountActionKind.YANDEX_LIBRARY))
                                                 else cloudLibrary = cloud
-                                            }, navigate = navigate, openArtist = openArtist, exporter = exporter)
+                                            }, navigate = navigate, openArtist = openArtist, exporter = exporter,
+                                            demoCatalogState = demoCatalogState, resetDemoCatalog = { demoCatalogState = CatalogState.READY })
                                         "search" -> SearchWorkspace(model, library, onlineSource, searchQuery,
                                             onQueryChange = { searchQuery = it }, showSources = !typingInShortWindow,
                                             chooseYandex = { enabled ->
@@ -277,7 +278,7 @@ private val destinations get() = listOf(
                                                 startMode = startModes?.get(profile.id) ?: playbackStart?.let { PlaybackStartMode.AUTO },
                                                 setStartMode = { playbackStart?.set(profile.id, it) })
                                         }
-                                        "settings" -> SettingsScreen(version, catalogState, { catalogState = it }, demo, model.offline?.let { { navigate("offline_settings") } }, model.audioQuality?.let { { navigate("quality") } }, diagnostics?.let { { navigate("diagnostics") } }, sideBar?.let { { navigate("sidebar") } }, updates?.let { { navigate("updates") } }, about = { aboutOpen = true })
+                                        "settings" -> SettingsScreen(version, demoCatalogState, { demoCatalogState = it }, demo, model.offline?.let { { navigate("offline_settings") } }, model.audioQuality?.let { { navigate("quality") } }, diagnostics?.let { { navigate("diagnostics") } }, sideBar?.let { { navigate("sidebar") } }, updates?.let { { navigate("updates") } }, about = { aboutOpen = true })
                                         "language" -> LanguageScreen()
                                         "interface_scale" -> InterfaceScaleScreen()
                                         "skins" -> skins?.let { SkinsScreen(it, importSkin) }

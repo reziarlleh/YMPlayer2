@@ -42,8 +42,8 @@ class ShellInstrumentedTest {
         nav("search")
         compose.onNodeWithTag("search_input").performTextInput("невозможный запрос")
         compose.onNodeWithTag("search_input").performImeAction()
-        compose.onNodeWithTag("catalog_list").performScrollToNode(hasText("Ничего не найдено"))
-        compose.onNodeWithText("Ничего не найдено").assertIsDisplayed()
+        compose.waitUntil(8000) { compose.onAllNodesWithTag("local_search_empty").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("local_search_empty").assertIsDisplayed()
         nav("library")
         compose.onNodeWithTag("filter_USB").performScrollTo().performClick()
         scrollTag("track_usb:3", "catalog_list").assertIsDisplayed()

@@ -47,9 +47,13 @@ internal fun LocalMusicBrowser(
     picker: Boolean = false, cancelPicker: () -> Unit = {}, canEnqueue: Boolean = true,
     canPlayNext: Boolean = canEnqueue, upRequest: Int = 0, pickerLabel: String? = null,
     confirmPicker: (suspend (List<String>) -> Boolean)? = null,
+    collections: UserCollections? = null,
 ) {
     val model: LocalBrowserState = viewModel(key = "media-files/$profileId/$picker")
     val snapshot by library.state.collectAsState()
+    val collectionState = collections?.state?.collectAsState()?.value
+    val favorites = collectionState?.profile(profileId)?.favorites.orEmpty()
+    val favoriteIds = remember(favorites) { favorites.mapTo(hashSetOf(), SavedTrack::id) }
     val revision = (library as? IndexedLocalLibrary)?.indexRevision ?: 0L
     val current = model.path.lastOrNull()
     val folderKey = current?.uri.orEmpty()
@@ -283,11 +287,30 @@ internal fun LocalMusicBrowser(
                                     }
                                 }
                                 if (!picker) Box {
-                                    ActionIcon(UiIcon.MORE, tr(Msg.files_actions), { rowMenu = entry.uri }, enabled = !busy && entry.available)
+                                    ActionIcon(UiIcon.MORE, tr(Msg.files_actions), { rowMenu = entry.uri },
+                                        Modifier.testTag("file_actions_${entry.uri}"), enabled = !busy && entry.available)
                                     if (rowMenu == entry.uri) DropdownMenu(true, { rowMenu = null }) {
                                         fun action(block: () -> Unit) { rowMenu = null; block() }
                                         if (entry.directory) BrowserMenuItem(tr(Msg.files_play_tree)) { action { playFolder(entry) } }
-                                        if (!entry.directory && entry.trackId != null) {
+                                        val trackId = entry.trackId
+                                        if (!entry.directory && trackId != null) {
+                                            if (collections != null) {
+                                                val favorite = trackId in favoriteIds
+                                                DropdownMenuItem(text = {
+                                                    Text(tr(if (favorite) Msg.msg_334c3299a899 else Msg.msg_05f7734c7fbc))
+                                                }, onClick = {
+                                                    action {
+                                                        if (favorite) runAction {
+                                                            failed = !collections.edit(profileId, CollectionEdit.Favorite(trackId, false))
+                                                        } else useTracks(listOf(entry)) { ids ->
+                                                            failed = !collections.edit(profileId, CollectionEdit.Favorite(ids.single(), true))
+                                                        }
+                                                    }
+                                                }, modifier = Modifier.prismFocus().testTag(if (favorite) "file_favorite_remove" else "file_favorite_add"),
+                                                    enabled = collectionState?.writable == true, leadingIcon = {
+                                                        SkinIcon(if (favorite) UiIcon.DISLIKE_OFF else UiIcon.FAVORITE_OFF, null)
+                                                    })
+                                            }
                                             BrowserMenuItem(tr(Msg.bulk_playlist)) { action { useTracks(listOf(entry)) { onAddToPlaylist(it) } } }
                                             if (canPlayNext) BrowserMenuItem(tr(Msg.files_next)) { action { useTracks(listOf(entry)) { enqueue(it, true) } } }
                                             if (canEnqueue) BrowserMenuItem(tr(Msg.files_append)) { action { useTracks(listOf(entry)) { enqueue(it, false) } } }

@@ -8,6 +8,7 @@ import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
@@ -25,6 +26,9 @@ internal open class CarBrowserCallback(
     private val tree by lazy { CarMediaTree(requireNotNull(host.carCatalog)) }
     private var watching = false
     private var selectionVersion = 0L
+    private data class PendingChoice(val controller: MediaSession.ControllerInfo, val ticket: Long, val revision: Long,
+        val items: ListenableFuture<List<MediaItem>>)
+    private var pendingChoice: PendingChoice? = null
 
     // Media3 checks the caller UID/package. A same-app client can explicitly request the
     // car tree; ordinary launchers, CWG, and old bookmarks keep their two original IDs.
@@ -62,7 +66,25 @@ internal open class CarBrowserCallback(
     private fun resumeRequest() = MediaItem.Builder().setRequestMetadata(
         MediaItem.RequestMetadata.Builder().setSearchQuery("").build()).build()
 
-    fun cancelPendingSelection() { selectionVersion++ }
+    fun cancelPendingSelection() { selectionVersion++; pendingChoice = null }
+
+    private fun pendingFor(controller: MediaSession.ControllerInfo) = pendingChoice?.takeIf {
+        it.controller == controller && isCurrent(it.ticket, it.revision) && !it.items.isCancelled
+    }
+
+    fun playPendingChoice(session: MediaSession): Boolean {
+        val controller = session.controllerForCurrentRequest ?: return false
+        val choice = pendingFor(controller) ?: return false
+        // Legacy Prepare can still be resolving when the same client sends Play.
+        Futures.addCallback(choice.items, object : FutureCallback<List<MediaItem>> {
+            override fun onSuccess(items: List<MediaItem>) {
+                val selection = items.singleOrNull()?.localConfiguration?.tag as? CarSelection ?: return
+                if (selection.appliesTo(controller)) selection.play()
+            }
+            override fun onFailure(error: Throwable) = Unit // The original callback reports the failure.
+        }, MoreExecutors.directExecutor())
+        return true
+    }
 
     fun resumeActiveOutput(session: MediaSession): Boolean {
         val controller = session.controllerForCurrentRequest ?: return false
@@ -72,25 +94,49 @@ internal open class CarBrowserCallback(
         scope.launch {
             try {
                 val item = tree.selection(resumeRequest())
-                if (ticket == selectionVersion && revision == host.playback.launchRevision)
-                    (item.localConfiguration?.tag as? CarSelection)?.let { beforeCarPlay(); it.play() }
+                if (isCurrent(ticket, revision))
+                    (item.localConfiguration?.tag as? CarSelection)?.takeIf { it.isCurrent() }
+                        ?.let { beforeCarPlay(); it.play() }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { session.sendError(controller, error(e)) }
         }
         return true
     }
 
-    private fun reported(item: MediaItem, session: MediaSession, controller: MediaSession.ControllerInfo): MediaItem {
+    private fun isCurrent(ticket: Long, revision: Long) =
+        ticket == selectionVersion && revision == host.playback.launchRevision
+
+    private fun reported(item: MediaItem, session: MediaSession, controller: MediaSession.ControllerInfo,
+        ticket: Long, revision: Long): MediaItem {
         val selection = item.localConfiguration?.tag as? CarSelection ?: return item
-        return item.buildUpon().setTag(CarSelection {
-            try { beforeCarPlay(); selection.play() }
-            catch (e: Exception) { session.sendError(controller, error(e)) }
-        }).build()
+        return item.buildUpon().setTag(CarSelection(
+            isCurrent = { isCurrent(ticket, revision) && selection.isCurrent() },
+            play = {
+                cancelPendingSelection()
+                try { beforeCarPlay(); selection.play() }
+                catch (e: Exception) { session.sendError(controller, error(e)) }
+            },
+            controller = controller,
+        )).build()
     }
-    protected fun carResumption(metadata: MediaItem?, session: MediaSession, controller: MediaSession.ControllerInfo) = future {
-        val item = reported(tree.selection(resumeRequest()), session, controller).buildUpon()
-            .apply { metadata?.mediaMetadata?.let(::setMediaMetadata) }.build()
-        MediaSession.MediaItemsWithStartPosition(listOf(item), 0, androidx.media3.common.C.TIME_UNSET)
+    protected fun pendingResumption(controller: MediaSession.ControllerInfo):
+        ListenableFuture<MediaSession.MediaItemsWithStartPosition>? = pendingFor(controller)?.let { choice ->
+        Futures.transform(Futures.nonCancellationPropagating(choice.items),
+            { MediaSession.MediaItemsWithStartPosition(it, 0, androidx.media3.common.C.TIME_UNSET) },
+            MoreExecutors.directExecutor())
+    }
+
+    protected fun carResumption(metadata: MediaItem?, session: MediaSession, controller: MediaSession.ControllerInfo):
+        ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val ticket = ++selectionVersion
+        val revision = host.playback.launchRevision
+        return future {
+            val selection = tree.selection(resumeRequest())
+            if (!isCurrent(ticket, revision)) throw CancellationException()
+            val item = reported(selection, session, controller, ticket, revision).buildUpon()
+                .apply { metadata?.mediaMetadata?.let(::setMediaMetadata) }.build()
+            MediaSession.MediaItemsWithStartPosition(listOf(item), 0, androidx.media3.common.C.TIME_UNSET)
+        }
     }
 
     private fun error(e: Exception): SessionError = when (e) {
@@ -155,10 +201,17 @@ internal open class CarBrowserCallback(
         return future {
             try {
                 val item = tree.selection(request)
-                if (ticket != selectionVersion || revision != host.playback.launchRevision) throw CancellationException()
-                listOf(reported(item, session, controller))
+                if (!isCurrent(ticket, revision)) throw CancellationException()
+                listOf(reported(item, session, controller, ticket, revision))
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { session.sendError(controller, error(e)); throw e }
+        }.also { items ->
+            val choice = PendingChoice(controller, ticket, revision, items)
+            pendingChoice = choice
+            Futures.addCallback(items, object : FutureCallback<List<MediaItem>> {
+                override fun onSuccess(items: List<MediaItem>) = Unit
+                override fun onFailure(error: Throwable) { if (pendingChoice === choice) pendingChoice = null }
+            }, MoreExecutors.directExecutor())
         }
     }
 

@@ -79,9 +79,11 @@ class AudioService : MediaLibraryService() {
         var preparedCarItem: MediaItem? = null
         val callback = browserCallback(host, serviceScope, playback, host::onAudioServiceEvent,
             preparedCarItem = { preparedCarItem }, beforeCarPlay = ::promoteCarPlayback)
-        session = MediaLibrarySession.Builder(this, sessionPlayer(player, playback, onCarPrepared = { preparedCarItem = it }, resumeCar = {
-            session?.let(callback::resumeActiveOutput) == true
-        }) { command ->
+        session = MediaLibrarySession.Builder(this, sessionPlayer(player, playback,
+            onCarPrepared = { preparedCarItem = it },
+            currentController = { session?.controllerForCurrentRequest },
+            playPendingCar = { session?.let(callback::playPendingChoice) == true },
+            resumeCar = { session?.let(callback::resumeActiveOutput) == true }) { command ->
             if (command == SessionTransportCommand.PAUSE || command == SessionTransportCommand.STOP ||
                 command == SessionTransportCommand.SET_PLAY_WHEN_READY_FALSE) callback.cancelPendingSelection()
             // Read while Player handles the request: Media3 clears this context after dispatch.
@@ -159,7 +161,7 @@ internal object BrowserSources {
 
     fun item(id: String): MediaItem? = when (id) {
         ROOT -> MediaItem.Builder().setMediaId(ROOT).setMediaMetadata(MediaMetadata.Builder()
-            .setTitle("YMPlayer 2").setIsBrowsable(true).setIsPlayable(false).build()).build()
+            .setTitle("YMPlayer2").setIsBrowsable(true).setIsPlayable(false).build()).build()
         WAVE -> playable(WAVE, tr(Msg.msg_de1ea8c09caa), tr(Msg.msg_1298b5e04346))
         LIKED_CACHE -> playable(LIKED_CACHE, tr(Msg.msg_8491940b48e2), tr(Msg.msg_22324e61bdfe))
         else -> null
@@ -218,11 +220,14 @@ private fun browserCallback(host: PlaybackHost, scope: kotlinx.coroutines.Corout
         isForPlayback: Boolean): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         diagnostic(AudioServiceEvent.RESUMPTION_REQUESTED)
         val item = playback.resumptionItem()
-        if (car(session, controller) && isForPlayback) {
+        if (isForPlayback) {
             // A cold engine still has an empty timeline between PrepareFromId and Play.
             // Media3 asks for resumption here even though the driver has chosen a specific item.
-            preparedCarItem()?.let { return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(listOf(it), 0, C.TIME_UNSET)) }
-            return carResumption(item, session, controller)
+            preparedCarItem()?.takeIf {
+                (it.localConfiguration?.tag as? CarSelection)?.appliesTo(controller) == true
+            }?.let { return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(listOf(it), 0, C.TIME_UNSET)) }
+            pendingResumption(controller)?.let { return it }
+            if (car(session, controller)) return carResumption(item, session, controller)
         }
         if (item != null) diagnostic(AudioServiceEvent.RESUMPTION_AVAILABLE)
         return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(
@@ -246,6 +251,8 @@ internal fun observeMediaButtonEvent(intent: Intent, observe: (KeyEvent) -> Unit
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun sessionPlayer(player: Player, playback: AndroidPlayback, resumeCar: () -> Boolean = { false },
     onCarPrepared: (MediaItem?) -> Unit = {},
+    currentController: () -> MediaSession.ControllerInfo? = { null },
+    playPendingCar: () -> Boolean = { false },
     commandObserved: (SessionTransportCommand) -> Unit = {}): Player = object : ForwardingPlayer(player) {
     private fun observe(command: SessionTransportCommand) {
         // A diagnostics/storage failure must never swallow a transport command.
@@ -310,7 +317,12 @@ internal fun sessionPlayer(player: Player, playback: AndroidPlayback, resumeCar:
     override fun seekToPreviousMediaItem() = skip(-1)
     override fun play() { observe(SessionTransportCommand.PLAY); playRequested() }
     private fun playRequested() {
-        selectedCar?.let { selectedCar = null; onCarPrepared(null); it.play(); return }
+        selectedCar?.let {
+            selectedCar = null
+            onCarPrepared(null)
+            if (it.appliesTo(currentController())) { it.play(); return }
+        }
+        if (selectedSource == null && playPendingCar()) return
         if (selectedSource == null) playback.carClips?.let { it.play(); return }
         if (selectedSource == null && playback.radioMode) {
             playback.radio?.let { if (it.state.value.let { state -> !state.playing && !state.buffering }) it.play() }

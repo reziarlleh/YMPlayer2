@@ -234,7 +234,7 @@
     <string name="msg_574d24b24ab4" formatted="false">"@0@ est disponible"</string>
     <string name="msg_57691b646726" formatted="false">"Élevée · 320 kbit/s"</string>
     <string name="msg_5779b6589ef5" formatted="false">"Appuyez encore sur Retour pour quitter"</string>
-    <string name="msg_57816af2d9ca" formatted="false">"Balayez depuis le bord pour ouvrir le panneau YMPlayer 2"</string>
+    <string name="msg_57816af2d9ca" formatted="false">"Balayez depuis le bord pour ouvrir le panneau YMPlayer2"</string>
     <string name="msg_57d8de34aad1" formatted="false">"Retirer des artistes favoris"</string>
     <string name="msg_58995881a188" formatted="false">"Cette mise à jour ne correspond pas au canal choisi"</string>
     <string name="msg_589983337a78" formatted="false">"La playlist « @0@ » sera supprimée de votre compte Yandex sur tous vos appareils. La file d’attente et vos titres aimés seront conservés."</string>
@@ -558,7 +558,7 @@ Vous pouvez ajouter du texte entre les variables. Exemple: {number}. {artist} - 
     <string name="msg_d7c74665073a" formatted="false">"Seule la playlist sera supprimée. Les fichiers et votre file d’attente actuelle sont conservés."</string>
     <string name="msg_d8462717244f" formatted="false">"Recommander à nouveau cet artiste"</string>
     <string name="msg_d8987908d58b" formatted="false">"Sources et dossiers"</string>
-    <string name="msg_d8cafee5a654" formatted="false">"Autorisez les installations depuis YMPlayer 2. Le programme d’installation du système s’ouvrira à votre retour."</string>
+    <string name="msg_d8cafee5a654" formatted="false">"Autorisez les installations depuis YMPlayer2. Le programme d’installation du système s’ouvrira à votre retour."</string>
     <string name="msg_d96f9192c384" formatted="false">"Titres aimés hors connexion"</string>
     <string name="msg_d9b2fa928b6a" formatted="false">"Le code a expiré. Demandez-en un nouveau."</string>
     <string name="msg_da28911d8b6d" formatted="false">"Redémarrer"</string>
@@ -569,13 +569,13 @@ Vous pouvez ajouter du texte entre les variables. Exemple: {number}. {artist} - 
     <string name="msg_dbfc1e54cdd9" formatted="false">"Lecture aléatoire activée"</string>
     <string name="msg_dc2b5a858155" formatted="false">"Afficher / masquer le panneau"</string>
     <string name="msg_dc9712a122a9" formatted="false">"Lire les téléchargements"</string>
-    <string name="msg_dca2da414320" formatted="false">"Cet APK ne peut pas mettre à jour cette installation de YMPlayer 2"</string>
+    <string name="msg_dca2da414320" formatted="false">"Cet APK ne peut pas mettre à jour cette installation de YMPlayer2"</string>
     <string name="msg_dcc07d613ee2" formatted="false">"Saisissez le code sur un autre appareil ou ouvrez la page de connexion Yandex ici."</string>
     <string name="msg_dcd18c67df6b" formatted="false">"Sources : GitHub, jsDelivr et Gcore. La taille, le SHA-256, le nom du paquet, la version et la signature de l’APK sont vérifiés. Android vous demandera de confirmer l’installation."</string>
     <string name="msg_dcd5dbe4d9d2" formatted="false">"Impossible de lire la musique Yandex. Vérifiez votre connexion et l’accès au titre, puis appuyez sur Lecture pour réessayer."</string>
     <string name="msg_dce76ccbc542" formatted="false">"Le nom doit contenir entre 1 et 80 caractères"</string>
     <string name="msg_dcefc460162c" formatted="false">"Volume de données décompressées trop important"</string>
-    <string name="msg_de042c2d1c9a" formatted="false">"Mise à jour de YMPlayer 2"</string>
+    <string name="msg_de042c2d1c9a" formatted="false">"Mise à jour de YMPlayer2"</string>
     <string name="msg_de13383c3766" formatted="false">"En cours : @0@"</string>
     <string name="msg_de1ea8c09caa" formatted="false">"Mon mix"</string>
     <string name="msg_de2242264b20" formatted="false">"Une icône doit contenir entre 1 et 64 tracés"</string>
@@ -606,7 +606,7 @@ Vous pouvez ajouter du texte entre les variables. Exemple: {number}. {artist} - 
     <string name="msg_e63badad247d" formatted="false">"Export MP3 en cours…"</string>
     <string name="msg_e6b3d4be516a" formatted="false">"@0@ : action indisponible"</string>
     <string name="msg_e85848addc52" formatted="false">"Adresse de l’APK manquante"</string>
-    <string name="msg_e8c693109156" formatted="false">"Panneau latéral YMPlayer 2"</string>
+    <string name="msg_e8c693109156" formatted="false">"Panneau latéral YMPlayer2"</string>
     <string name="msg_e92912b778ee" formatted="false">"Sur l’appareil"</string>
     <string name="msg_ea16ed0e182d" formatted="false">"Supprimer la playlist : @0@"</string>
     <string name="msg_ea172f78eb4c" formatted="false">"Chemin invalide dans le thème"</string>
