@@ -99,6 +99,7 @@ internal val messagePatterns = buildList {
     addAll(patterns82())
     addAll(patterns83())
     addAll(patterns84())
+    addAll(patterns85())
 }
 
 private fun patterns0() = listOf(
@@ -7150,4 +7151,55 @@ private fun patterns84() = listOf(
     MessagePattern(Msg.wave_fallback_active, "ru", "@0@ · резерв"),
     MessagePattern(Msg.wave_fallback_active, "es", "@0@ · respaldo"),
     MessagePattern(Msg.wave_fallback_active, "uk", "@0@ · резерв"),
+    MessagePattern(Msg.lyrics_show, "be", "Тэкст"),
+    MessagePattern(Msg.lyrics_show, "en", "Lyrics"),
+    MessagePattern(Msg.lyrics_show, "fr", "Paroles"),
+    MessagePattern(Msg.lyrics_show, "de", "Liedtext"),
+)
+
+private fun patterns85() = listOf(
+    MessagePattern(Msg.lyrics_show, "kk", "Мәтін"),
+    MessagePattern(Msg.lyrics_show, "ru", "Текст"),
+    MessagePattern(Msg.lyrics_show, "es", "Letra"),
+    MessagePattern(Msg.lyrics_show, "uk", "Текст"),
+    MessagePattern(Msg.lyrics_artwork, "be", "Вокладка"),
+    MessagePattern(Msg.lyrics_artwork, "en", "Cover"),
+    MessagePattern(Msg.lyrics_artwork, "fr", "Pochette"),
+    MessagePattern(Msg.lyrics_artwork, "de", "Cover"),
+    MessagePattern(Msg.lyrics_artwork, "kk", "Мұқаба"),
+    MessagePattern(Msg.lyrics_artwork, "ru", "Обложка"),
+    MessagePattern(Msg.lyrics_artwork, "es", "Portada"),
+    MessagePattern(Msg.lyrics_artwork, "uk", "Обкладинка"),
+    MessagePattern(Msg.lyrics_loading, "be", "Загрузка тэксту…"),
+    MessagePattern(Msg.lyrics_loading, "en", "Loading lyrics…"),
+    MessagePattern(Msg.lyrics_loading, "fr", "Chargement des paroles…"),
+    MessagePattern(Msg.lyrics_loading, "de", "Liedtext wird geladen…"),
+    MessagePattern(Msg.lyrics_loading, "kk", "Мәтін жүктелуде…"),
+    MessagePattern(Msg.lyrics_loading, "ru", "Загрузка текста…"),
+    MessagePattern(Msg.lyrics_loading, "es", "Cargando letra…"),
+    MessagePattern(Msg.lyrics_loading, "uk", "Завантаження тексту…"),
+    MessagePattern(Msg.lyrics_missing, "be", "Тэкст недаступны"),
+    MessagePattern(Msg.lyrics_missing, "en", "Lyrics unavailable"),
+    MessagePattern(Msg.lyrics_missing, "fr", "Paroles indisponibles"),
+    MessagePattern(Msg.lyrics_missing, "de", "Liedtext nicht verfügbar"),
+    MessagePattern(Msg.lyrics_missing, "kk", "Мәтін қолжетімсіз"),
+    MessagePattern(Msg.lyrics_missing, "ru", "Текст недоступен"),
+    MessagePattern(Msg.lyrics_missing, "es", "Letra no disponible"),
+    MessagePattern(Msg.lyrics_missing, "uk", "Текст недоступний"),
+    MessagePattern(Msg.lyrics_failed, "be", "Не ўдалося загрузіць тэкст"),
+    MessagePattern(Msg.lyrics_failed, "en", "Couldn’t load lyrics"),
+    MessagePattern(Msg.lyrics_failed, "fr", "Impossible de charger les paroles"),
+    MessagePattern(Msg.lyrics_failed, "de", "Liedtext konnte nicht geladen werden"),
+    MessagePattern(Msg.lyrics_failed, "kk", "Мәтін жүктелмеді"),
+    MessagePattern(Msg.lyrics_failed, "ru", "Не удалось загрузить текст"),
+    MessagePattern(Msg.lyrics_failed, "es", "No se pudo cargar la letra"),
+    MessagePattern(Msg.lyrics_failed, "uk", "Не вдалося завантажити текст"),
+    MessagePattern(Msg.lyrics_follow, "be", "Да бягучага радка"),
+    MessagePattern(Msg.lyrics_follow, "en", "Jump to current line"),
+    MessagePattern(Msg.lyrics_follow, "fr", "Revenir à la ligne en cours"),
+    MessagePattern(Msg.lyrics_follow, "de", "Zur aktuellen Zeile"),
+    MessagePattern(Msg.lyrics_follow, "kk", "Ағымдағы жолға"),
+    MessagePattern(Msg.lyrics_follow, "ru", "К текущей строке"),
+    MessagePattern(Msg.lyrics_follow, "es", "Ir a la línea actual"),
+    MessagePattern(Msg.lyrics_follow, "uk", "До поточного рядка"),
 )

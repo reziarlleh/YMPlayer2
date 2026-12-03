@@ -855,5 +855,11 @@
     <string name="wave_fallback_return_at_end" formatted="false">"Тректен кейін автоматты түрде"</string>
     <string name="wave_fallback_return_manual" formatted="false">"Қолмен"</string>
     <string name="wave_fallback_active" formatted="false">"@0@ · резерв"</string>
+    <string name="lyrics_show" formatted="false">"Мәтін"</string>
+    <string name="lyrics_artwork" formatted="false">"Мұқаба"</string>
+    <string name="lyrics_loading" formatted="false">"Мәтін жүктелуде…"</string>
+    <string name="lyrics_missing" formatted="false">"Мәтін қолжетімсіз"</string>
+    <string name="lyrics_failed" formatted="false">"Мәтін жүктелмеді"</string>
+    <string name="lyrics_follow" formatted="false">"Ағымдағы жолға"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="other">%d трек</item></plurals>
 </resources>

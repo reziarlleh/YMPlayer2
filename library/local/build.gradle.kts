@@ -10,4 +10,5 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.nio)
     implementation(project(":core"))
     implementation(libs.coroutines.android)
+    testImplementation(libs.junit)
 }

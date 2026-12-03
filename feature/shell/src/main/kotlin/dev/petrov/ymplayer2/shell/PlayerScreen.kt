@@ -2,6 +2,7 @@ package dev.petrov.ymplayer2.shell
 
 import dev.petrov.ymplayer2.localization.*
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -28,10 +29,17 @@ import dev.petrov.ymplayer2.designsystem.*
 import dev.petrov.ymplayer2.designsystem.skin.*
 import kotlinx.coroutines.launch
 
-/** Only artwork is flexible. Transport and actions never live in a scroll container. */
+/** Artwork and lyrics share one viewport. Transport stays outside the lyrics list. */
 @Composable internal fun PlayerScreen(state: PlaybackState, player: PlaybackController, wide: Boolean, short: Boolean, queue: () -> Unit, demo: Boolean = true, folders: () -> Unit = {},
     taste: MusicTaste? = null, signIn: () -> Unit = {}, artist: (ArtistRef) -> Unit = {}, equalizer: (Boolean) -> Unit = {}, playlists: CloudPlaylists? = null, collections: UserCollections? = null, offline: OfflineMusic? = null,
-    accountAction: ((AccountActionKind) -> Unit)? = null) {
+    accountAction: ((AccountActionKind) -> Unit)? = null, lyrics: LyricsProvider? = null) {
+    var lyricsOpen by rememberSaveable(state.profileId) { mutableStateOf(false) }
+    val lyricsTrack = state.current?.takeIf { lyrics != null && it.available }
+    var lyricsAttempt by remember(state.profileId, lyricsTrack?.id) { mutableIntStateOf(0) }
+    val lyricsDisplay = if (lyricsOpen && lyrics != null && lyricsTrack != null)
+        rememberLyrics(lyrics, state.profileId, lyricsTrack, lyricsAttempt) else null
+    val songLyrics = (lyricsDisplay as? LyricsDisplay.Ready)?.lyrics
+    BackHandler(lyricsDisplay != null) { lyricsOpen = false }
     var details by remember(state.current?.id, state.profileId) { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var issue by remember { mutableStateOf(false) }
@@ -159,28 +167,44 @@ import kotlinx.coroutines.launch
         val landscape = maxWidth >= 520.dp && maxWidth > maxHeight * 1.25f
         val compact = maxHeight < 440.dp || LocalDensity.current.fontScale > 1.3f
         val veryShort = maxHeight < 300.dp
-        val heading: @Composable () -> Unit = { TrackHeading(state.current, artist = artist, compact = compact,
-            status = if (sourcePending) tr(Msg.msg_e261fc0388e8) else message ?: if (state.waveLoading) tr(Msg.msg_c989e98d6470) else if (state.buffering) tr(Msg.msg_2f4f45e427e6) else null,
-            error = message != null, showStatus = { issue = true }) }
+        val wideLyrics = songLyrics != null && maxWidth >= 640.dp
+        val heading: @Composable (Boolean) -> Unit = { thumbnail ->
+            Column(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (thumbnail) TrackArtwork(state.current, Modifier.size(56.dp))
+                    Box(Modifier.weight(1f)) {
+                        TrackHeading(state.current, artist = artist, compact = compact || songLyrics != null,
+                            status = if (sourcePending) tr(Msg.msg_e261fc0388e8) else message ?: if (state.waveLoading) tr(Msg.msg_c989e98d6470) else if (state.buffering) tr(Msg.msg_2f4f45e427e6) else null,
+                            error = message != null, showStatus = { issue = true })
+                    }
+                    if (lyricsTrack != null) TextButton({ lyricsOpen = !lyricsOpen }, Modifier.prismFocus().testTag("lyrics_toggle"),
+                        contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text(tr(if (lyricsOpen) Msg.lyrics_artwork else Msg.lyrics_show), maxLines = 1)
+                    }
+                }
+                if (lyricsDisplay != null) LyricsNotice(lyricsDisplay) { lyricsAttempt++ }
+            }
+        }
+        val artwork: @Composable BoxScope.() -> Unit = {
+            if (songLyrics != null) key(state.profileId, lyricsTrack?.id, songLyrics) {
+                PlayerLyrics(songLyrics, state, player, Modifier.fillMaxSize())
+            } else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                TrackArtwork(state.current, Modifier.size(minOf(maxWidth, maxHeight).coerceAtLeast(0.dp)))
+            }
+        }
         if (landscape) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(Modifier.weight(1.3f).fillMaxHeight().testTag("player_controls"), verticalArrangement = Arrangement.SpaceEvenly) {
+            Column(Modifier.weight(if (wideLyrics) 1f else 1.3f).fillMaxHeight().testTag("player_controls"), verticalArrangement = Arrangement.SpaceEvenly) {
                 toolbar(); actions(); PlayerProgress(state, player, inlineTime = veryShort); TransportControls(state, player, compact = veryShort)
             }
-            Column(Modifier.weight(.7f).fillMaxHeight().testTag("player_artwork"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    TrackArtwork(state.current, Modifier.size(minOf(maxWidth, maxHeight).coerceAtLeast(0.dp)))
-                }
-                heading()
+            Column(Modifier.weight(if (wideLyrics) 1f else .7f).fillMaxHeight().testTag("player_artwork"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.weight(1f).fillMaxWidth(), content = artwork)
+                heading(songLyrics != null)
             }
         } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             toolbar()
-            if (!compact) BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TrackArtwork(state.current, Modifier.size(minOf(maxWidth, maxHeight).coerceAtLeast(0.dp)))
-            } else Spacer(Modifier.weight(1f))
-            if (compact) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TrackArtwork(state.current, Modifier.size(56.dp))
-                Box(Modifier.weight(1f)) { heading() }
-            } else heading()
+            if (!compact || songLyrics != null) Box(Modifier.weight(1f).fillMaxWidth(), content = artwork)
+            else Spacer(Modifier.weight(1f))
+            heading(compact || songLyrics != null)
             actions()
             PlayerProgress(state, player)
             TransportControls(state, player, compact = compact)

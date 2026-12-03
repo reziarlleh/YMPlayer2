@@ -855,5 +855,11 @@ Puedes añadir tu propio texto entre las variables. Ejemplo: {number}. {artist} 
     <string name="wave_fallback_return_at_end" formatted="false">"Automáticamente al terminar la pista"</string>
     <string name="wave_fallback_return_manual" formatted="false">"Manualmente"</string>
     <string name="wave_fallback_active" formatted="false">"@0@ · respaldo"</string>
+    <string name="lyrics_show" formatted="false">"Letra"</string>
+    <string name="lyrics_artwork" formatted="false">"Portada"</string>
+    <string name="lyrics_loading" formatted="false">"Cargando letra…"</string>
+    <string name="lyrics_missing" formatted="false">"Letra no disponible"</string>
+    <string name="lyrics_failed" formatted="false">"No se pudo cargar la letra"</string>
+    <string name="lyrics_follow" formatted="false">"Ir a la línea actual"</string>
     <plurals name="track_count"><item quantity="one">%d canción</item><item quantity="many">%d canciones</item><item quantity="other">%d canciones</item></plurals>
 </resources>

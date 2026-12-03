@@ -261,6 +261,8 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
     }
     val collections = dev.petrov.ymplayer2.library.LocalCollections(context, library, viewModelScope)
     val mediaFiles = dev.petrov.ymplayer2.library.LocalFileManager(context, (app as PlayerApplication).library, collections)
+    private val localLyrics = dev.petrov.ymplayer2.library.LocalLyrics(context, library)
+    val lyrics = LyricsProvider { _, track -> if (track.source == Source.YANDEX) null else localLyrics.load(track) }
     val history = dev.petrov.ymplayer2.library.ListeningHistory(context, viewModelScope, "fixture-history.db")
     val launchDiagnostics = java.util.concurrent.CopyOnWriteArrayList<OperationDiagnostic>()
     val waveFallback = WaveFallbackPreferences()
@@ -305,7 +307,7 @@ class OnlineTestActivity : ComponentActivity() {
         dev.petrov.ymplayer2.localization.AppLanguages.initialize(this, "fixture-language", "ru"); enableEdgeToEdge()
         setContent { dev.petrov.ymplayer2.designsystem.InterfaceScale {
             val model: ShellModel = viewModel(factory = viewModelFactory {
-                initializer { ShellModel(harness.library, harness.player, createSavedStateHandle(), collections = harness.collections, accounts = harness.auth, online = harness.online, taste = harness.taste, offline = harness.offline, audioQuality = harness.audioQuality, cloudPlaylists = harness.cloudPlaylists, history = harness.history, radio = harness.radioCatalog) }
+                initializer { ShellModel(harness.library, harness.player, createSavedStateHandle(), collections = harness.collections, accounts = harness.auth, online = harness.online, taste = harness.taste, offline = harness.offline, audioQuality = harness.audioQuality, cloudPlaylists = harness.cloudPlaylists, history = harness.history, radio = harness.radioCatalog, lyrics = harness.lyrics) }
             })
             search = requireNotNull(model.yandexSearch)
             ShellApp(model, "Online fixture", onExit = ::finish, equalizer = { harness.equalizerRequests += it }, internet = harness.internet,

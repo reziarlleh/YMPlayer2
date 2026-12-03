@@ -855,5 +855,11 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="wave_fallback_return_at_end" formatted="false">"Automatisch nach dem Titel"</string>
     <string name="wave_fallback_return_manual" formatted="false">"Manuell"</string>
     <string name="wave_fallback_active" formatted="false">"@0@ · Ersatzquelle"</string>
+    <string name="lyrics_show" formatted="false">"Liedtext"</string>
+    <string name="lyrics_artwork" formatted="false">"Cover"</string>
+    <string name="lyrics_loading" formatted="false">"Liedtext wird geladen…"</string>
+    <string name="lyrics_missing" formatted="false">"Liedtext nicht verfügbar"</string>
+    <string name="lyrics_failed" formatted="false">"Liedtext konnte nicht geladen werden"</string>
+    <string name="lyrics_follow" formatted="false">"Zur aktuellen Zeile"</string>
     <plurals name="track_count"><item quantity="one">%d Titel</item><item quantity="other">%d Titel</item></plurals>
 </resources>

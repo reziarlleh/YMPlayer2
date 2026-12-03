@@ -236,7 +236,7 @@ private val destinations get() = listOf(
                                 holder.SaveableStateProvider("${playback.profileId}:$route") {
                                     when (route) {
                                         "player" -> PlayerViewportFit { PlayerScreen(playback, model.player, widePlayer, short, { navigate("queue") }, demo, { navigate("folders") }, model.taste, { navigate("account") }, openArtist, equalizer, model.cloudPlaylists, model.collections, model.offline,
-                                            accountAction = { requestAccount(AccountAction(it)) }) }
+                                            accountAction = { requestAccount(AccountAction(it)) }, lyrics = model.lyrics) }
                                         "artist" -> model.online?.let { OnlineScreen(it, model.player, false, { navigate("account") }, model.taste, artist = openArtist, standalone = true, closeArtist = closeArtist, playlists = model.cloudPlaylists, exporter = exporter) }
                                         "library" -> LibraryWorkspace(model, playback, mediaFiles, cloudLibrary,
                                             chooseSource = { cloud ->

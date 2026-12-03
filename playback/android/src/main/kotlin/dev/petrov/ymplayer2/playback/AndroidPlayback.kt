@@ -899,6 +899,12 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         }
         player.stop(); publish(); checkpoint()
     }
+    override fun positionMillis(): Long {
+        val player = engine
+        if (player == null || engineBorrowed || android.os.Looper.myLooper() != player.applicationLooper ||
+            waitingId != null || player.currentMediaItem?.mediaId != state.value.current?.id) return super.positionMillis()
+        return player.currentPosition.coerceAtLeast(0L)
+    }
     override fun seek(seconds: Int) = command {
         val duration = state.value.current?.durationSeconds ?: 0
         val position = seconds.coerceIn(0, duration)

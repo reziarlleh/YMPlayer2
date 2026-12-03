@@ -59,6 +59,8 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
         accounts.withSession(profile) { action(it.credentials.accessToken, it.account?.id ?: accountId(it.credentials.accessToken)) }
     }
 
+    internal suspend fun publicLyrics(url: String): String = transport.request(secureUrl(url), null, null)
+
     private suspend fun search(token: String, request: MusicRequest, page: Int): MusicPage {
         val query = request.query.trim().take(200)
         if (query.isEmpty()) return MusicPage(emptyList())

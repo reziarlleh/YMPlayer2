@@ -850,5 +850,11 @@ enum class Msg(val source: String, val english: String, val resource: Int) {
     wave_fallback_return("Возврат к Моей волне", "Return to My Vibe", R.string.wave_fallback_return),
     wave_fallback_return_at_end("Автоматически после трека", "Automatically after the track", R.string.wave_fallback_return_at_end),
     wave_fallback_return_manual("Вручную", "Manually", R.string.wave_fallback_return_manual),
-    wave_fallback_active("@0@ · резерв", "@0@ · fallback", R.string.wave_fallback_active);
+    wave_fallback_active("@0@ · резерв", "@0@ · fallback", R.string.wave_fallback_active),
+    lyrics_show("Текст", "Lyrics", R.string.lyrics_show),
+    lyrics_artwork("Обложка", "Cover", R.string.lyrics_artwork),
+    lyrics_loading("Загрузка текста…", "Loading lyrics…", R.string.lyrics_loading),
+    lyrics_missing("Текст недоступен", "Lyrics unavailable", R.string.lyrics_missing),
+    lyrics_failed("Не удалось загрузить текст", "Couldn’t load lyrics", R.string.lyrics_failed),
+    lyrics_follow("К текущей строке", "Jump to current line", R.string.lyrics_follow);
 }

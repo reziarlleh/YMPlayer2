@@ -855,5 +855,11 @@
     <string name="wave_fallback_return_at_end" formatted="false">"Автоматично після треку"</string>
     <string name="wave_fallback_return_manual" formatted="false">"Вручну"</string>
     <string name="wave_fallback_active" formatted="false">"@0@ · резерв"</string>
+    <string name="lyrics_show" formatted="false">"Текст"</string>
+    <string name="lyrics_artwork" formatted="false">"Обкладинка"</string>
+    <string name="lyrics_loading" formatted="false">"Завантаження тексту…"</string>
+    <string name="lyrics_missing" formatted="false">"Текст недоступний"</string>
+    <string name="lyrics_failed" formatted="false">"Не вдалося завантажити текст"</string>
+    <string name="lyrics_follow" formatted="false">"До поточного рядка"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="few">%d треки</item><item quantity="many">%d треків</item><item quantity="other">%d треку</item></plurals>
 </resources>

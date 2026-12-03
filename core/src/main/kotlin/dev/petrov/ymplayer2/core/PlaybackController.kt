@@ -46,6 +46,7 @@ data class PlaybackState(
 interface PlaybackController {
     val state: StateFlow<PlaybackState>
     val waveSettings: WaveSettings? get() = null
+    fun positionMillis(): Long = state.value.positionSeconds.toLong() * 1000
     /** A page in the current logical order. Implementations may resolve metadata from disk. */
     suspend fun queuePage(offset: Int, limit: Int = 80): CatalogPage<Track> {
         require(offset >= 0 && limit in 1..500 && offset <= Int.MAX_VALUE - limit)

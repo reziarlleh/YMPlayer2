@@ -4,15 +4,19 @@ import android.app.Application
 import android.content.Intent
 import dev.petrov.ymplayer2.library.SafLibrary
 import dev.petrov.ymplayer2.library.LocalCollections
+import dev.petrov.ymplayer2.library.LocalLyrics
 import dev.petrov.ymplayer2.playback.AndroidPlayback
 import dev.petrov.ymplayer2.playback.PlaybackHost
 import dev.petrov.ymplayer2.playback.AudioServiceEvent
 import dev.petrov.ymplayer2.core.AccountAuth
 import dev.petrov.ymplayer2.core.OnlineMusic
 import dev.petrov.ymplayer2.core.MusicTaste
+import dev.petrov.ymplayer2.core.LyricsProvider
+import dev.petrov.ymplayer2.core.Source
 import dev.petrov.ymplayer2.yandex.KeystoreAccountStore
 import dev.petrov.ymplayer2.yandex.YandexDeviceApi
 import dev.petrov.ymplayer2.yandex.YandexMusicApi
+import dev.petrov.ymplayer2.yandex.YandexLyrics
 import dev.petrov.ymplayer2.yandex.YandexTasteApi
 import dev.petrov.ymplayer2.yandex.YandexWaveApi
 import dev.petrov.ymplayer2.core.OfflineMusic
@@ -178,6 +182,16 @@ class PlayerApplication : Application(), PlaybackHost {
     }
     val history by lazy { dev.petrov.ymplayer2.library.ListeningHistory(this, scope) }
     private val musicApi by lazy { YandexMusicApi(accounts, diagnostic = diagnostics::record) }
+    val lyrics by lazy {
+        val local = LocalLyrics(this, library)
+        val yandex = YandexLyrics(musicApi)
+        LyricsProvider { profile, track ->
+            when (track.source) {
+                Source.LOCAL, Source.USB -> local.load(track)
+                Source.YANDEX -> yandex.load(profile, track)
+            }
+        }
+    }
     val online by lazy { OnlineMusic(accounts, musicApi, scope) }
     val cloudPlaylists by lazy { dev.petrov.ymplayer2.core.CloudPlaylists(accounts,
         dev.petrov.ymplayer2.yandex.YandexPlaylistApi(musicApi), scope, online::playlistChanged) }

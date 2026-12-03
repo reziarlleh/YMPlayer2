@@ -13619,5 +13619,101 @@
       "es": "@0@ · respaldo",
       "uk": "@0@ · резерв"
     }
+  },
+  {
+    "key": "lyrics_show",
+    "source": "Текст",
+    "english": "Lyrics",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerScreen.kt"
+    ],
+    "translations": {
+      "be": "Тэкст",
+      "fr": "Paroles",
+      "de": "Liedtext",
+      "kk": "Мәтін",
+      "es": "Letra",
+      "uk": "Текст"
+    }
+  },
+  {
+    "key": "lyrics_artwork",
+    "source": "Обложка",
+    "english": "Cover",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerScreen.kt"
+    ],
+    "translations": {
+      "be": "Вокладка",
+      "fr": "Pochette",
+      "de": "Cover",
+      "kk": "Мұқаба",
+      "es": "Portada",
+      "uk": "Обкладинка"
+    }
+  },
+  {
+    "key": "lyrics_loading",
+    "source": "Загрузка текста…",
+    "english": "Loading lyrics…",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerLyrics.kt"
+    ],
+    "translations": {
+      "be": "Загрузка тэксту…",
+      "fr": "Chargement des paroles…",
+      "de": "Liedtext wird geladen…",
+      "kk": "Мәтін жүктелуде…",
+      "es": "Cargando letra…",
+      "uk": "Завантаження тексту…"
+    }
+  },
+  {
+    "key": "lyrics_missing",
+    "source": "Текст недоступен",
+    "english": "Lyrics unavailable",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerLyrics.kt"
+    ],
+    "translations": {
+      "be": "Тэкст недаступны",
+      "fr": "Paroles indisponibles",
+      "de": "Liedtext nicht verfügbar",
+      "kk": "Мәтін қолжетімсіз",
+      "es": "Letra no disponible",
+      "uk": "Текст недоступний"
+    }
+  },
+  {
+    "key": "lyrics_failed",
+    "source": "Не удалось загрузить текст",
+    "english": "Couldn’t load lyrics",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerLyrics.kt"
+    ],
+    "translations": {
+      "be": "Не ўдалося загрузіць тэкст",
+      "fr": "Impossible de charger les paroles",
+      "de": "Liedtext konnte nicht geladen werden",
+      "kk": "Мәтін жүктелмеді",
+      "es": "No se pudo cargar la letra",
+      "uk": "Не вдалося завантажити текст"
+    }
+  },
+  {
+    "key": "lyrics_follow",
+    "source": "К текущей строке",
+    "english": "Jump to current line",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerLyrics.kt"
+    ],
+    "translations": {
+      "be": "Да бягучага радка",
+      "fr": "Revenir à la ligne en cours",
+      "de": "Zur aktuellen Zeile",
+      "kk": "Ағымдағы жолға",
+      "es": "Ir a la línea actual",
+      "uk": "До поточного рядка"
+    }
   }
 ]
