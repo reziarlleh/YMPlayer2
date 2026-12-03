@@ -1,6 +1,6 @@
 # Багрепорт YMPlayer2
 
-Текущий стабильный выпуск — [2.10.0-build164](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.0-build164).
+Текущий стабильный выпуск — [2.10.1-build168](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.1-build168).
 
 ## Ревизия Build 164 · 2 декабря 2026
 

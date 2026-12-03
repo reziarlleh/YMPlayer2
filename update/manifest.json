@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "packageName": "dev.petrov.ymplayer2",
-  "versionCode": 164,
-  "versionName": "2.10.0-build164",
+  "versionCode": 168,
+  "versionName": "2.10.1-build168",
   "channel": "stable",
   "minSdk": 23,
-  "publishedAt": "2026-11-28T15:51:33.5840158Z",
-  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.0-build164",
-  "releaseNotes": "«Моя волна» принимает первый подходящий трек из выдачи Яндекса. TalkBack открывает плавающую панель через свёрнутую ручку. В версии 2.10.0 также доступны Android Auto, раздельный поиск и массовый выбор в медиатеке Яндекса.",
+  "publishedAt": "2026-12-03T09:20:43.9629194Z",
+  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.1-build168",
+  "releaseNotes": "Android Auto быстрее начинает трек из большой коллекции. Радио листает выбранный список станций. Вернулись лайки для локальных файлов, а избранное сразу доступно из меню плеера.",
   "apk": {
-    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.10.0-build164/YMPlayer-2.10.0-build164.apk",
-    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.10.0-build164/releases/2.10.0-build164/YMPlayer-2.10.0-build164.apk",
-    "sizeBytes": 4973387,
-    "sha256": "9a9c7982f3594fa84c61547be8aa5bb0285f61d76a6beafa573fac29819c9ed0"
+    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.10.1-build168/YMPlayer-2.10.1-build168.apk",
+    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.10.1-build168/releases/2.10.1-build168/YMPlayer-2.10.1-build168.apk",
+    "sizeBytes": 4973352,
+    "sha256": "82c6941e0a5f7470ae55618e6d0b74c0966c4bb0aa6f8515525dbd2c45e81382"
   }
 }
