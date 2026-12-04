@@ -4,7 +4,7 @@
 
 [Сверка документации с Build 162](DOCUMENTATION_AUDIT_2_10_0.md).
 
-Текущий стабильный выпуск — [2.10.1-build168](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.1-build168). [План и проверки 2.10.1](PLAN_2_10_1.md). [Предыдущий выпуск 2.10.0-build164](RELEASE_2_10_0_BUILD164_VERIFICATION.md).
+Текущий стабильный выпуск — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175). [Предыдущий выпуск 2.10.1-build168](PLAN_2_10_1.md).
 
 [План 2.11.0](PLAN_2_11_0.md) · автоматический резерв Волны, восстановление очереди, обложки и тексты песен.
 

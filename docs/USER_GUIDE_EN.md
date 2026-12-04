@@ -1,6 +1,6 @@
 # YMPlayer2 — user guide
 
-Current stable release — [2.10.1-build168](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.1-build168).
+Current stable release — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175).
 
 ## Android Auto from your phone · from 2.10.0
 
@@ -247,7 +247,7 @@ press still resumes the last list you played, including a sixth one.
 track. It has its own row outside the five slots and disappears from the menu
 when you remove the last favorite.
 
-In the 2.11.0 test build, **Music when offline** in the Yandex profile settings is off by default.
+Since 2.11.0, **Music when offline** in the Yandex profile settings is off by default.
 With it enabled, My Vibe plays all its prepared tracks before switching to the
 offline cache or last local list you selected as a fallback. The selected track
 starts at 0:00. If the connection comes back while My Vibe is still playing, the
