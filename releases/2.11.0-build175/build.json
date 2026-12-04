@@ -1,0 +1,11 @@
+{
+  "runtimeAcceptance": "accepted",
+  "minSdk": 23,
+  "sha256": "2dd7bbf421f916c21d91a5ff1996caad1a00be3454a684a9a045a23b9bb70cd3",
+  "builtAtUtc": "2026-12-04T03:30:07.2839168Z",
+  "versionCode": 175,
+  "channel": "stable",
+  "updateChannel": "stable",
+  "applicationId": "dev.petrov.ymplayer2",
+  "versionName": "2.11.0-build175"
+}
