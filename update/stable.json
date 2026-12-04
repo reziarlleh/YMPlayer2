@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "packageName": "dev.petrov.ymplayer2",
-  "versionCode": 168,
-  "versionName": "2.10.1-build168",
+  "versionCode": 175,
+  "versionName": "2.11.0-build175",
   "channel": "stable",
   "minSdk": 23,
-  "publishedAt": "2026-12-03T09:20:43.9629194Z",
-  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.10.1-build168",
-  "releaseNotes": "Android Auto быстрее начинает трек из большой коллекции. Радио листает выбранный список станций. Вернулись лайки для локальных файлов, а избранное сразу доступно из меню плеера.",
+  "publishedAt": "2026-12-04T07:23:48.4242771Z",
+  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175",
+  "releaseNotes": "В плеере появился текст песни с прокруткой по музыке. При потере связи «Моя волна» может перейти на офлайн или локальный список. Когда интернет возвращается, восстанавливается очередь. Обложки готовятся вместе с аудио.",
   "apk": {
-    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.10.1-build168/YMPlayer-2.10.1-build168.apk",
-    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.10.1-build168/releases/2.10.1-build168/YMPlayer-2.10.1-build168.apk",
-    "sizeBytes": 4973352,
-    "sha256": "82c6941e0a5f7470ae55618e6d0b74c0966c4bb0aa6f8515525dbd2c45e81382"
+    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.11.0-build175/YMPlayer-2.11.0-build175.apk",
+    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.0-build175/releases/2.11.0-build175/YMPlayer-2.11.0-build175.apk",
+    "sizeBytes": 5017849,
+    "sha256": "2dd7bbf421f916c21d91a5ff1996caad1a00be3454a684a9a045a23b9bb70cd3"
   }
 }
