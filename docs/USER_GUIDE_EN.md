@@ -2,23 +2,42 @@
 
 Current stable release — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175).
 
-## Android Auto from your phone · from 2.10.0
-
-Install the build on your phone, select a profile and grant access to music folders. Connect the phone to a compatible car and select YMPlayer2 in Android Auto. Browse local and USB folders, playlists, cached favourites, Yandex Music and radio. Clips play as audio. The car uses the active phone profile. Yandex Music, radio and clip audio on the car display require that profile to be signed in.
-
-For a sideloaded APK, open **Android Auto settings** on the phone. Expand the version information and tap it ten times. Confirm developer mode and enable **Unknown sources** under **Developer settings** in the overflow menu. Check **Customize launcher** and reconnect. [Google’s testing instructions](https://developer.android.com/training/cars/testing#unknown-sources).
-
-Android Auto has separate phone and car compatibility requirements. Android 6.0 is the minimum for YMPlayer2 itself. [Android Auto requirements](https://support.google.com/androidauto/answer/6348019).
-
-[Signing and verification](RELEASE_2_10_0_VERIFICATION.md).
-
-YMPlayer2 plays music from your device and USB storage, Yandex Music and music
-videos. It supports separate profiles, offline liked tracks and custom skins.
-You do not need a Yandex account to play your own files.
+YMPlayer2 plays music from your device and USB storage, Yandex Music, internet
+radio and music videos. Version 2.11.0 adds [lyrics](#lyrics) and
+[a fallback for My Vibe when the connection drops](#music-when-offline).
 
 [Download the latest APK](https://github.com/reziarlleh/YMPlayer2/releases/latest) ·
 [Russian guide](USER_GUIDE.md) · [Project home](../README.md) ·
 [4PDA discussion](https://4pda.to/forum/index.php?showtopic=1127108)
+
+## Contents
+
+- [Install and get started](#install-and-get-started)
+- [Android Auto from your phone](#android-auto-from-your-phone)
+- [Find your way around](#find-your-way-around)
+- [Buttons and states](#buttons-and-states)
+- [Lyrics](#lyrics)
+- [Local music, USB and search](#local-music-usb-and-search)
+- [Listening history](#listening-history)
+- [Recently added](#recently-added)
+- [Yandex sign-in and profiles](#yandex-sign-in-and-profiles)
+- [Your collection, recommendations and My Vibe](#your-collection-recommendations-and-my-vibe)
+- [Music when offline](#music-when-offline)
+- [Queue and playlists](#queue-and-playlists)
+- [Select several tracks](#select-several-tracks)
+- [Offline music](#offline-music)
+- [Cache location and MP3 export](#cache-location-and-mp3-export)
+- [Audio quality and equalizer](#audio-quality-and-equalizer)
+- [Internet connection](#internet-connection)
+- [Music videos](#music-videos)
+- [General and profile settings](#general-and-profile-settings)
+- [Language and skins](#language-and-skins)
+- [Interface size](#interface-size)
+- [K4811 sidebar](#k4811-sidebar)
+- [Updates, diagnostics and donations](#updates-diagnostics-and-donations)
+- [Quick troubleshooting](#quick-troubleshooting)
+- [Radio](#radio)
+- [Returning to your session](#returning-to-your-session)
 
 ## Install and get started
 
@@ -37,6 +56,28 @@ TV and car head units; the layout adapts to the screen.
 settings, playlists, cache and update channel. Both applications can be installed
 at the same time. To update 2.x, install the new APK over the existing application;
 uninstalling it first would remove its private data.
+
+<a name="android-auto-from-your-phone--from-2100"></a>
+
+## Android Auto from your phone
+
+Install the APK on your phone, select a profile and grant access to music
+folders. Connect the phone to a compatible car and select **YMPlayer2** in
+Android Auto. Browse local and USB folders, playlists, cached favorites, Yandex
+Music and radio. Clips play as audio. Yandex Music, radio and clip audio on the
+car display use the active phone profile’s Yandex account. Local music is
+available in the built-in Local profile.
+
+If YMPlayer2 is missing from the launcher after installing the APK, open
+**Android Auto settings** on the phone. Expand the version information and tap
+it ten times. Confirm developer mode and enable **Unknown sources** under
+**Developer settings** in the overflow menu. Check **Customize launcher** and
+reconnect. [Google’s instructions](https://developer.android.com/training/cars/testing#unknown-sources).
+
+YMPlayer2 installs on Android 6.0 or later. Google lists Android 11.0 or later
+on the phone and a compatible car display for wired Android Auto. Wireless
+connections have additional requirements, including 5 GHz Wi-Fi.
+[Android Auto requirements](https://support.google.com/androidauto/answer/6348019).
 
 ## Find your way around
 
@@ -57,7 +98,7 @@ the full player.
 seconds to close the interface. Background playback can still be controlled
 from the media notification and media buttons.
 
-<p align="center"><img src="qa/patch-2-1-4/header-tv-release.png" width="800" alt="Android TV layout with a full-width header and navigation below it"></p>
+<p align="center"><img src="user-guide/build175/tv-player.png" width="800" alt="YMPlayer2 on Android TV with the header and left navigation"></p>
 
 *Illustrations below include earlier stable releases with Russian labels. They
 show the layout and controls; the current app supports English.*
@@ -88,11 +129,25 @@ back to the foreground, the profile’s **Playback on app open** setting applies
 **Stop** ends the audio. Some TV launchers send Pause and keep the position.
 
 On Android TV, Left/Right on the progress bar seeks within the track. Up/Down
-moves to another control. Regular lists offer shuffle and repeat;
-Yandex lists with a known source also offer radio continuation. Any active radio
-stream chooses its own sequence and hides these controls.
+moves to another control. Regular lists offer shuffle and repeat.
+Yandex lists with a known source also offer continuation with My Vibe.
+In My Vibe, Yandex chooses the next tracks, so shuffle and repeat are hidden.
 
-<p align="center"><img src="publication/4pda/phone-player.png" width="280" alt="Player with artwork, track information and playback controls"><img src="publication/4pda/phone-library.png" width="280" alt="Library and compact track cards"></p>
+<p align="center"><img src="user-guide/build175/phone-player.png" width="280" alt="Player with artwork, track information and playback controls"><img src="user-guide/build175/phone-library.png" width="280" alt="Local music folder and the separate Yandex Music tab"></p>
+
+## Lyrics
+
+Tap **Lyrics** by the cover. When the lyrics have timestamps, the player
+highlights the current line and scrolls the text with the track. After scrolling
+by hand, tap **Jump to current line** to follow playback again. Scroll plain
+lyrics manually. Tap **Cover** or press Back to return to the usual player view.
+
+The player requests Yandex Music lyrics when you open them. For a file on your
+device or USB storage, lyrics can come from an MP3 tag or a matching `.lrc`
+file. For example, put `Song.lrc` next to `Song.mp3`. If the track has no lyrics,
+the cover stays visible with the **Lyrics unavailable** message.
+
+<p align="center"><img src="user-guide/build175/phone-lyrics.png" width="280" alt="Lyrics with the current line highlighted above the playback controls"></p>
 
 ## Local music, USB and search
 
@@ -112,7 +167,7 @@ folders from the **⋮** menu. Use **Select tracks** to mark files or entire
 folders and uncheck individual songs inside them. Your selection carries across
 folders. Play the selection or add it to a local playlist. **Playlists** includes
 **Local favorites**.
-In 2.10.1, use the heart in the player or the **⋮** menu next to the file to add or remove a track. The dislike button also removes a track from local favorites. Each profile has its own local favorites.
+Use the heart in the player or the **⋮** menu next to the file to add or remove a track. The dislike button also removes a track from local favorites. Each profile has its own local favorites.
 
 The file menu offers copy, move, rename and delete where storage and access
 allow the operation. Removing a connected folder in **Music folders** disconnects
@@ -124,7 +179,9 @@ container, codec and device decoder also matter. AIFF is excluded; APE, WMA,
 DSD and a dedicated ALAC decoder are not included in the supported set. There is
 no bundled FFmpeg decoder package. See the [format details in the Russian guide](USER_GUIDE.md#форматы-локальной-музыки).
 
-In 2.10.0, use **Local files** to search device and USB music or **Yandex Music** to search the online catalogue. Results stay empty until you enter a query. Use **Select tracks** beside the results. In a signed-in Yandex profile, open **Profile settings → Profile offline cache → Cached tracks** for downloaded likes.
+Use **Local files** to search device and USB music or **Yandex Music** to search the online catalogue. Results stay empty until you enter a query. Use **Select tracks** beside the results. In a signed-in Yandex profile, open **Profile settings → Profile offline cache → Cached tracks** for downloaded likes.
+
+<p align="center"><img src="user-guide/build175/phone-search-en.png" width="280" alt="Search with separate Local files and Yandex Music options"></p>
 
 Yandex search requires sign-in. **Top** combines result types. A result labeled **My Vibe by genre** starts that wave and opens the player. Other tabs narrow the results to tracks, artists, albums or playlists. The query remains when you switch sources.
 
@@ -143,9 +200,7 @@ requires the current profile’s account or usable offline download.
 **Clear** asks for confirmation and clears only this profile’s history. It does
 not remove files, offline downloads or playlists.
 
-<p align="center"><img src="qa/2-3-0/phone-history75.png" width="280" alt="English listening history in signed 2.3.0-build75"></p>
-
-*Signed 2.3.0-build75 on the project’s Android 15 emulator, with a local test track.*
+<p align="center"><img src="user-guide/build175/phone-history.png" width="280" alt="Listening history for the current profile"></p>
 
 ## Recently added
 
@@ -156,11 +211,11 @@ play until you reconnect the drive. Music added before this feature remains
 in the regular library: its original date is unknown. Forgetting a folder
 and adding it again counts as a new addition.
 
-<p align="center"><img src="qa/2-3-1/phone-recent76.png" width="280" alt="Recently added after upgrading: older files remain in the regular library"></p>
+<p align="center"><img src="user-guide/build175/phone-recent.png" width="280" alt="Recently added files with a source filter"></p>
 
 ## Yandex sign-in and profiles
 
-1. Open **Profiles**. In2.8.0, select **Add Yandex profile** or choose an existing Yandex profile, then open its account page.
+1. Open **Profiles** and choose **Add Yandex profile** or open the account page for an existing Yandex profile.
 2. Request a sign-in code. Write it down before opening the browser: the next page may not allow pasting it.
 3. Open the Yandex authorization page, enter the code and approve access.
 4. Return to the player and wait for confirmation. If the code expires, request a new one.
@@ -168,7 +223,6 @@ and adding it again counts as a new addition.
 You never enter your Yandex password in the player. 2.x stores its own sign-in;
 it does not read the credentials of 1.x. Each profile has its own account, queue,
 position, history and personal collection. Switching profiles does not mix accounts.
-From2.8.0, profiles represent people: family members or drivers sharing a car.
 A fresh installation has one built-in **Local** profile for device/USB music,
 local playlists and settings. It cannot be renamed or removed and does not sign
 in to Yandex. **Add Yandex profile** opens device-code sign-in. A new profile
@@ -201,12 +255,14 @@ account names without another sign-in, replacing old custom aliases. Account
 names are never translated and remain available after signing out. Local music
 works in every profile.
 
+<p align="center"><img src="user-guide/build175/phone-profiles-en.png" width="280" alt="Profiles with the built-in Local profile and the option to add a Yandex profile"></p>
+
 ## Your collection, recommendations and My Vibe
 
 Choose **Yandex Music** in the library to browse liked tracks, favorite albums,
 favorite artists and playlists. Recommendations show suggested playlists.
 
-In 2.10.0, **Select tracks** opens a bottom bar in the Yandex Music library. Tap a row to toggle its check box. Use **⋮** to select a range, clear the selection, select the loaded tracks, or load the rest of the list and select all tracks. Play the selection, add it to the queue, or close selection with **×**.
+**Select tracks** opens a bottom bar in the Yandex Music library. Tap a row to toggle its check box. Use **⋮** to select a range, clear the selection, select the loaded tracks, or load the rest of the list and select all tracks. Play the selection, add it to the queue, or close selection with **×**.
 
 Songs you uploaded to your playlist on the Yandex Music website also appear
 in the normal track list. Access depends on your account; other users' private
@@ -246,24 +302,6 @@ press still resumes the last list you played, including a sixth one.
 **Local favorites** appears at the top of the menu as soon as you like a local
 track. It has its own row outside the five slots and disappears from the menu
 when you remove the last favorite.
-
-Since 2.11.0, **Music when offline** in the Yandex profile settings is off by default.
-With it enabled, My Vibe plays all its prepared tracks before switching to the
-offline cache or last local list you selected as a fallback. The selected track
-starts at 0:00. If the connection comes back while My Vibe is still playing, the
-player fills the existing queue and keeps the current track and position.
-With automatic return enabled, the player starts preparing a new
-track once the connection has been stable for five seconds. When the audio is
-ready, the new My Vibe starts at the end of the fallback track and fills its queue
-with up to ten tracks. In manual mode, use the My Vibe shortcut to return. Pausing,
-stopping or choosing another source cancels the automatic transition.
-
-In the 2.11.0 player, tap **Lyrics** by the cover. When the lyrics have
-timestamps, the current line is highlighted and the text scrolls with the music.
-After scrolling by hand, tap **Jump to current line** to follow the music again.
-You can scroll plain lyrics manually. Tap **Cover** to return to the usual view.
-For a file on the device or USB, lyrics can come from an MP3 tag or a matching
-`.lrc` file next to the audio.
 
 A Yandex track, artist, album or playlist has **Start … radio** in its More menu.
 The track menu places artist and album radio commands next to their own names.
@@ -314,6 +352,26 @@ returns. Unliking or blocking a track removes its download locally; blocking als
 removes it from Liked tracks. A track like queues a download only when the cache
 is enabled. Artist and album likes do not download their entire catalogs.
 
+## Music when offline
+
+In a Yandex profile, open **Profiles → Profile settings → Music when offline**
+and turn on **Switch automatically**. It is off by default. Pick the offline
+cache, the last local list, or offline music with the last local list as a
+backup if the cache is empty. Choose how to return to My Vibe.
+
+- When the connection drops, My Vibe finishes the tracks it has prepared.
+  When that queue ends, the fallback track starts at 0:00.
+- If the connection returns before the switch, the player fills the existing
+  My Vibe queue and keeps the current track and position.
+- With **Automatically after the track**, the player prepares a new My Vibe
+  track after five seconds of stable connectivity. Once the audio is ready,
+  My Vibe starts at the end of the fallback track and fills its queue with up
+  to ten tracks. With **Manually**, use the **My Vibe** shortcut to return.
+
+Pausing, stopping or choosing another source cancels the pending transition.
+
+<p align="center"><img src="user-guide/build175/tv-wave-fallback-en.png" width="800" alt="Music when offline settings on Android TV"></p>
+
 ## Queue and playlists
 
 Open **Queue** to inspect the current list, remove items or move them. The add
@@ -348,7 +406,7 @@ clears the selection. Changing section, profile, source, filter or search also
 clears it. Your audio files stay untouched. If a local track disappears before
 saving, the whole playlist change is rejected; adjust your selection and retry.
 
-<p align="center"><img src="qa/2-3-2/phone-bulk77.png" width="280" alt="Multi-track selection using local test files"></p>
+<p align="center"><img src="user-guide/build175/phone-bulk.png" width="280" alt="Selecting multiple local tracks with the available actions"></p>
 
 ## Offline music
 
@@ -475,9 +533,7 @@ preview and choose **Choose folder and export**. The template is saved;
 | `{album}` | Album name, if available |
 | `{id}` | Track ID |
 
-<p align="center"><img src="qa/patch261/api35/export-en.png" width="300" alt="MP3 export filename template and help"></p>
-
-*Android 15 emulator, isolated fixture names; the 2.6.1 export interface.*
+<p align="center"><img src="user-guide/build175/export-en.png" width="300" alt="MP3 export settings with filename template help"></p>
 
 Example: `{number}. {artist} - {title}`. The .mp3 extension is automatic.
 Unsupported filename characters are replaced; slashes do not create subfolders.
@@ -567,13 +623,18 @@ buttons also work.
 Returning from touch controls follows the same rule:
 the first OK selects play/pause; the next press operates it.
 
-<p align="center"><img src="qa/patch-2-1-1/clip-tv-progress.png" width="800" alt="TV video controls: playback progress within the current-track panel"></p>
+<p align="center"><img src="user-guide/build175/tv-clips.png" width="800" alt="Android TV video controls with the current and upcoming clip"></p>
 
-*This illustration uses a local test video and sample metadata on TV29.*
+*Android TV clip player with a test video.*
 
-<p><img src="qa/portable281/api35-general-settings.png" width="280" alt="General settings in 2.8.1"><img src="qa/portable281/api35-profile-settings.png" width="280" alt="Profile settings in 2.8.1"></p>
+## General and profile settings
 
-*Signed build145 on an Android15 emulator, using the built-in Local profile.*
+Use the gear for device-wide settings such as audio quality, the offline cache
+switch, updates and diagnostics. Open **Profiles → Profile settings** for
+language, size, theme, skins, playback on app open and the active profile’s
+cache folder. A Yandex profile also has [Music when offline](#music-when-offline).
+
+<p align="center"><img src="user-guide/build175/phone-settings-en.png" width="280" alt="Device-wide settings"><img src="user-guide/build175/phone-profile-en.png" width="280" alt="Settings for the Local profile"></p>
 
 ## Language and skins
 
@@ -598,7 +659,7 @@ Deletion leaves the original downloaded package intact. Skins do not move button
 or change their actions, the launcher/TV logo or the K4811 sidebar’s styling.
 See [skin packages](../skins/README.md) and the [author guide](SKIN_AUTHOR_GUIDE.md).
 
-<p align="center"><img src="publication/4pda/phone-skins.png" width="300" alt="Skins, package import and previews"></p>
+<p align="center"><img src="user-guide/build175/phone-language-en.png" width="280" alt="App language settings for the current profile"><img src="user-guide/build175/phone-skins.png" width="280" alt="Skins, package import and previews"></p>
 
 ## Interface size
 
@@ -618,7 +679,7 @@ to keep the main controls visible. Other pages can scroll. Video controls and
 text use the selected size when opened; the video's aspect ratio is preserved.
 The separate K4811 sidebar keeps its own dimensions.
 
-<p align="center"><img src="qa/interface-scale/signed-api28/editor-130.png" width="260" alt="Interface size:130%"></p>
+<p align="center"><img src="user-guide/build175/phone-scale.png" width="280" alt="Interface size settings with a live preview"></p>
 
 Signed104/API28: interface size at130%.
 
@@ -684,7 +745,7 @@ tokens and live sign-in codes out of public reports.
 the version, GitHub link, donation button and QR code. Scan the QR code with
 your phone when using a TV; it leads to the same donation page as the button.
 
-<p align="center"><img src="qa/patch-2-1-3/about-phone-release.png" width="280" alt="About with version, project link and donation QR code"></p>
+<p align="center"><img src="user-guide/build175/phone-about-en.png" width="280" alt="About with version 2.11.0-build175, project link and donation QR code"></p>
 
 ## Quick troubleshooting
 
@@ -704,9 +765,9 @@ your phone when using a TV; it leads to the same donation page as the button.
 
 ## Radio
 
-**Radio** sits between **Search** and **Clips**. The public catalogue and streams
-work without sign-in. Your station collection uses the Yandex account already
-saved in the current profile; there is no separate Radio sign-in.
+**Radio** sits between **Search** and **Clips**. When you open it from the **Local**
+profile, the player offers to select a Yandex profile or connect an account.
+Your station collection uses that profile's Yandex account.
 
 - **Collection** shows favourite stations followed by the general catalogue.
   The player's heart adds or removes the station, rather than liking the song
@@ -749,15 +810,17 @@ live broadcast. The logo may appear after the text while the image downloads.
 
 [The stable release](https://github.com/reziarlleh/YMPlayer2/releases/latest) updates the existing app and keeps its data.
 
-Signed beta93 on Android9: the station grid with the English interface.
+The previous and next media buttons on a headset, a remote or the system player
+tune stations in the list where you started playback. The radio panel has the
+same buttons. In **Collection**, starting a station from **All stations** sets
+the full catalogue. Starting from **Favourites** sets the favourites list.
+Cities, genres and search results have their own lists. The playback order stays
+the same while you browse another list or leave Radio. Next loads further pages
+as needed. Once a list of two or more stations is fully loaded, the buttons cycle
+through it. After **Stop**, the buttons select a station until you press **Play**
+to start the stream.
 
-![Radio / beta93](qa/radio-catalog-2026-10-07/emulator-5560-signed93-return.png)
-
-[Example of a full station card](qa/radio-catalog-2026-10-07/emulator-5560-signed93-detail.png).
-
-In 2.9.1, the previous and next media buttons on a headset, a remote or the system player tune the neighbouring station. The radio panel also has these buttons. Starting a station from favourites, a city, a genre, search or the full catalogue keeps that list available while you browse elsewhere. Next loads more stations at a page boundary. The first and last stations only offer the direction that has a neighbour. After Stop, the buttons select a station silently until you press Play.
-
-In 2.10.1, the buttons follow the open radio list. In Collection, starting playback from the All stations carousel sets the full catalogue, and starting from Favourites sets the favourites list and cycles through it. Reaching a favourite while going through All stations keeps the full catalogue selected. Choosing a city, genre, or search query sets the list to those results. Changing lists keeps the current station playing. The last selected list remains available when you leave Radio.
+<p align="center"><img src="user-guide/build175/tv-radio.png" width="800" alt="Android TV Radio with playback controls and the station carousel"></p>
 
 ## Returning to your session
 
@@ -777,8 +840,8 @@ A background service starting only for system media controls is not a UI entry.
 
 The following describes **Auto**.
 
-In **2.5.0**, the app remembers the selected section and
-last player. Music and clips return to their saved position: playing content
+The app remembers the selected section and last player. Music and clips
+return to their saved position. Playing content
 resumes, while paused content stays paused. Radio restores the same station
 and its playing/stopped state, using the current live broadcast. Only the last
 source resumes, without another player starting alongside it. Radio also saves
@@ -791,29 +854,25 @@ position to the beginning of the track.
 Dismissing the system media card
 keeps the selected track, paused position and prepared Vibe tracks. Reopening
 the app stays silent. Use Stop in the app or the TV panel to reset the Vibe.
-This behavior is included in the current release.
-
 A background service started only to provide media metadata stays silent and
 does not replace your saved playback mode. A temporary account-storage error
 does not erase the selected track or position; online playback still needs a working sign-in.
 
-In **2.6.6-build132**, the Vibe window and its complete
-audio files survive app restarts: up to ten tracks, including the previous one.
+The Vibe queue survives app restarts together with its prepared audio files
+and previous track.
 Saved playback can continue from these files while the internet reconnects.
 A saved pause keeps the same track and position; background preparation does not
 select another track. New recommendations are requested as you advance.
 Explicit Stop clears the window for a fresh start. Applying changed settings with
 **Start My Vibe** immediately starts a new selection. Selecting **My Vibe** again
 keeps the same queue, track and position, continuing playback or resuming a pause.
-An internet connection is
-needed after the prepared tracks run out. This separate
-Vibe cache does not add songs to your permanent offline collection.
+Once the prepared tracks run out, the player waits for a connection or
+[switches to the fallback source](#music-when-offline) if you enabled that setting.
 
 A temporary network error does not replace the selected song with the next one
 at the beginning. Reconnecting does not undo Pause or Stop. If you need to sign
 in again, the queue is retained for the same account; another account does not
-inherit its Vibe. [Build132](RELEASE_2_6_6_VERIFICATION.md) is a stable release
-available through the app updater.
+inherit its Vibe.
 
 Position is saved once a second and when leaving the screen. An abrupt process
 termination can lose a short final interval; a power loss before the OS writes
@@ -825,8 +884,7 @@ Booting the device or querying media metadata does not start playback. Resume
 happens when you open the app. If you left the clip player and selected another
 section, that section opens; the clip position remains available when you open
 Clips again. An unavailable USB/file, missing login or network failure can prevent
-playback; select an available source or retry. Earlier builds did not save the
-new play/pause flags, but their queues, profiles and selected stations are retained.
+playback. Select an available source or retry.
 
 
 Missing local artist, album and genre tags use labels in the selected UI language.
@@ -835,8 +893,8 @@ media on the next library refresh when the folder or USB drive is available; arc
 
 ---
 
-The cache and settings screens match the stable 2.8.1 release. Earlier screenshot versions and their
-test origins are documented in [the documentation verification note](USER_GUIDE_VERIFICATION.md).
+[The documentation verification note](USER_GUIDE_VERIFICATION.md) records how
+the 2.11.0 screenshots were captured.
 
 
 If temporary audio cannot be saved, check free storage space and storage access.
