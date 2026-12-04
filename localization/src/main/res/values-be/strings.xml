@@ -846,5 +846,14 @@
     <string name="car_clip_audio" formatted="false">"Кліпы · толькі гук"</string>
     <string name="car_track_waves" formatted="false">"Хвалі па трэках"</string>
     <string name="radio_previous_station" formatted="false">"Папярэдняя станцыя"</string>
+    <string name="wave_fallback_title" formatted="false">"Музыка пры страце інтэрнэту"</string>
+    <string name="wave_fallback_enable" formatted="false">"Пераключацца аўтаматычна"</string>
+    <string name="wave_fallback_source" formatted="false">"Рэзервовая крыніца"</string>
+    <string name="wave_fallback_offline_or_local" formatted="false">"Афлайн, калі пуста — апошні лакальны спіс"</string>
+    <string name="wave_fallback_last_local" formatted="false">"Апошні лакальны спіс"</string>
+    <string name="wave_fallback_return" formatted="false">"Вяртанне да Маёй хвалі"</string>
+    <string name="wave_fallback_return_at_end" formatted="false">"Аўтаматычна пасля трэка"</string>
+    <string name="wave_fallback_return_manual" formatted="false">"Уручную"</string>
+    <string name="wave_fallback_active" formatted="false">"@0@ · рэзерв"</string>
     <plurals name="track_count"><item quantity="one">%d трэк</item><item quantity="few">%d трэкі</item><item quantity="many">%d трэкаў</item><item quantity="other">%d трэка</item></plurals>
 </resources>

@@ -21,10 +21,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.FutureTask
 import javax.net.ssl.HttpsURLConnection
 
-private val coverMemory = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
+// A full Wave queue can contain ten distinct 400x400 covers.
+private val coverMemory = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
     override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+}
+private val coverReads = ConcurrentHashMap<String, FutureTask<Bitmap?>>()
+private val waveArtworkIo = Dispatchers.IO.limitedParallelism(3)
+private fun artworkKey(uri: String, revision: String?) = "$uri\u0000${revision.orEmpty()}"
+
+suspend fun prefetchTrackArtwork(context: android.content.Context, track: Track) {
+    val uri = track.artworkUri ?: return
+    withContext(waveArtworkIo) { readPublicArtwork(context, uri, track.artworkRevision) }
 }
 
 @Composable internal fun TrackArtwork(track: Track?, modifier: Modifier = Modifier) {
@@ -38,8 +49,9 @@ private val coverMemory = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
     val context = LocalContext.current
     // Key the entire state: a previous track's cover is never shown during a new read.
     key(uri, revision) {
-        val bitmap by produceState<Bitmap?>(null, uri, revision) {
-            value = if (uri == null) null else withContext(Dispatchers.IO) {
+        val cached = remember { uri?.let { coverMemory.get(artworkKey(it, revision)) } }
+        val bitmap by produceState(cached, uri, revision) {
+            if (value == null && uri != null) value = withContext(Dispatchers.IO) {
                 readPublicArtwork(context, uri, revision)
             }
         }
@@ -50,16 +62,27 @@ private val coverMemory = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
 
 /** Blocking, bounded image read shared by the phone UI and the car artwork provider. */
 fun readPublicArtwork(context: android.content.Context, uri: String, revision: String? = null): Bitmap? {
-    val cacheKey = "$uri\u0000${revision.orEmpty()}"
-    return coverMemory.get(cacheKey) ?: runCatching {
-        val parsed = Uri.parse(uri)
-        when (parsed.scheme) {
-            "file", "content", "android.resource" -> context.contentResolver.openInputStream(parsed)?.use { input ->
-                decodeCover(readCoverBytes(input, 8 * 1024 * 1024))
+    val cacheKey = artworkKey(uri, revision)
+    coverMemory.get(cacheKey)?.let { return it }
+    val read = FutureTask<Bitmap?> {
+        coverMemory.get(cacheKey) ?: runCatching {
+            val parsed = Uri.parse(uri)
+            when (parsed.scheme) {
+                "file", "content", "android.resource" -> context.contentResolver.openInputStream(parsed)?.use { input ->
+                    decodeCover(readCoverBytes(input, 8 * 1024 * 1024))
+                }
+                else -> readOnlineCover(uri)
             }
-            else -> readOnlineCover(uri)
-        }
-    }.getOrNull()?.also { coverMemory.put(cacheKey, it) }
+        }.getOrNull()?.also { coverMemory.put(cacheKey, it) }
+    }
+    val pending = coverReads.putIfAbsent(cacheKey, read)
+    if (pending != null) return runCatching { pending.get() }.getOrNull()
+    return try {
+        read.run()
+        runCatching { read.get() }.getOrNull()
+    } finally {
+        coverReads.remove(cacheKey, read)
+    }
 }
 
 private fun readCoverBytes(input: java.io.InputStream, limit: Int): ByteArray {

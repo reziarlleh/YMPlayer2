@@ -24,9 +24,13 @@ class InternetUiTest {
         compose.mainClock.advanceTimeBy(3500)
         compose.onNodeWithTag("internet_retry").assertDoesNotExist()
         compose.mainClock.advanceTimeBy(2000)
-        compose.onNodeWithTag("internet_retry").assertIsDisplayed()
+        val retry = compose.onNodeWithTag("internet_retry").assertIsDisplayed()
+        val messageBounds = compose.onNodeWithTag("internet_message").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val retryBounds = retry.fetchSemanticsNode().boundsInRoot
+        assertTrue(messageBounds.right <= retryBounds.left)
+        assertEquals(messageBounds.center.y, retryBounds.center.y, 2f)
         val refreshes = f.internet.refreshes
-        compose.onNodeWithTag("internet_retry").performClick()
+        retry.performClick()
         compose.onNodeWithTag("internet_waiting").assertIsDisplayed()
         assertEquals(refreshes + 1, f.internet.refreshes)
         compose.runOnIdle { f.internet.available.value = true }

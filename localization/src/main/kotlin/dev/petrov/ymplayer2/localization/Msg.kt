@@ -841,5 +841,14 @@ enum class Msg(val source: String, val english: String, val resource: Int) {
     car_resume("Продолжить воспроизведение", "Resume playback", R.string.car_resume),
     car_clip_audio("Клипы · только звук", "Clips · audio only", R.string.car_clip_audio),
     car_track_waves("Волны по трекам", "Track radio", R.string.car_track_waves),
-    radio_previous_station("Предыдущая станция", "Previous station", R.string.radio_previous_station);
+    radio_previous_station("Предыдущая станция", "Previous station", R.string.radio_previous_station),
+    wave_fallback_title("Музыка при потере интернета", "Music when offline", R.string.wave_fallback_title),
+    wave_fallback_enable("Переключаться автоматически", "Switch automatically", R.string.wave_fallback_enable),
+    wave_fallback_source("Резервный источник", "Fallback source", R.string.wave_fallback_source),
+    wave_fallback_offline_or_local("Офлайн, если пусто — последний локальный список", "Offline, or the last local list if empty", R.string.wave_fallback_offline_or_local),
+    wave_fallback_last_local("Последний локальный список", "Last local list", R.string.wave_fallback_last_local),
+    wave_fallback_return("Возврат к Моей волне", "Return to My Vibe", R.string.wave_fallback_return),
+    wave_fallback_return_at_end("Автоматически после трека", "Automatically after the track", R.string.wave_fallback_return_at_end),
+    wave_fallback_return_manual("Вручную", "Manually", R.string.wave_fallback_return_manual),
+    wave_fallback_active("@0@ · резерв", "@0@ · fallback", R.string.wave_fallback_active);
 }

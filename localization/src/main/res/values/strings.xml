@@ -846,5 +846,14 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="car_clip_audio" formatted="false">"Clips · audio only"</string>
     <string name="car_track_waves" formatted="false">"Track radio"</string>
     <string name="radio_previous_station" formatted="false">"Previous station"</string>
+    <string name="wave_fallback_title" formatted="false">"Music when offline"</string>
+    <string name="wave_fallback_enable" formatted="false">"Switch automatically"</string>
+    <string name="wave_fallback_source" formatted="false">"Fallback source"</string>
+    <string name="wave_fallback_offline_or_local" formatted="false">"Offline, or the last local list if empty"</string>
+    <string name="wave_fallback_last_local" formatted="false">"Last local list"</string>
+    <string name="wave_fallback_return" formatted="false">"Return to My Vibe"</string>
+    <string name="wave_fallback_return_at_end" formatted="false">"Automatically after the track"</string>
+    <string name="wave_fallback_return_manual" formatted="false">"Manually"</string>
+    <string name="wave_fallback_active" formatted="false">"@0@ · fallback"</string>
     <plurals name="track_count"><item quantity="one">%d track</item><item quantity="other">%d tracks</item></plurals>
 </resources>

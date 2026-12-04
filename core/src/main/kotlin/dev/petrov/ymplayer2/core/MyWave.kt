@@ -81,7 +81,10 @@ class WaveRecovery {
         private set
     var fatal: Boolean = false
         private set
+    var failure: MusicFailure? = null
+        private set
     fun failed(nowMillis: Long, failure: MusicFailure): Boolean {
+        this.failure = failure
         retryAtMillis = null
         fatal = failure in setOf(MusicFailure.SIGN_IN, MusicFailure.ACCESS, MusicFailure.STORAGE)
         if (fatal || attempts >= 3) return false
@@ -90,5 +93,5 @@ class WaveRecovery {
     }
     fun due(nowMillis: Long) = retryAtMillis?.let { nowMillis >= it } == true
     fun consume() { retryAtMillis = null }
-    fun reset() { attempts = 0; retryAtMillis = null; fatal = false }
+    fun reset() { attempts = 0; retryAtMillis = null; fatal = false; failure = null }
 }

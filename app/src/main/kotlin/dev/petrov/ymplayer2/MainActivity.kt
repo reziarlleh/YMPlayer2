@@ -243,6 +243,7 @@ class MainActivity : ComponentActivity() {
                 initialCloudLibrary = graph.navigation.getBoolean("library-online:${activeProfile.profileId}", graph.navigation.getBoolean("online", false)),
                 saveCloudLibrary = { graph.navigation.edit().putBoolean("library-online:${activeProfile.profileId}", it).apply() },
                 playbackStart = graph.playbackStart,
+                waveFallback = graph.waveFallback,
                 initialTheme = appearance.read(), saveTheme = appearance::save,
                 initialRoute = graph.shellRoute(),
                 internet = graph.internet,

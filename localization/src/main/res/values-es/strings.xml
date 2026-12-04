@@ -846,5 +846,14 @@ Puedes añadir tu propio texto entre las variables. Ejemplo: {number}. {artist} 
     <string name="car_clip_audio" formatted="false">"Clips · solo audio"</string>
     <string name="car_track_waves" formatted="false">"Radio por canción"</string>
     <string name="radio_previous_station" formatted="false">"Emisora anterior"</string>
+    <string name="wave_fallback_title" formatted="false">"Música si se pierde la conexión"</string>
+    <string name="wave_fallback_enable" formatted="false">"Cambiar automáticamente"</string>
+    <string name="wave_fallback_source" formatted="false">"Fuente de respaldo"</string>
+    <string name="wave_fallback_offline_or_local" formatted="false">"Sin conexión o la última lista local si no hay pistas"</string>
+    <string name="wave_fallback_last_local" formatted="false">"Última lista local"</string>
+    <string name="wave_fallback_return" formatted="false">"Volver a Mi Onda"</string>
+    <string name="wave_fallback_return_at_end" formatted="false">"Automáticamente al terminar la pista"</string>
+    <string name="wave_fallback_return_manual" formatted="false">"Manualmente"</string>
+    <string name="wave_fallback_active" formatted="false">"@0@ · respaldo"</string>
     <plurals name="track_count"><item quantity="one">%d canción</item><item quantity="many">%d canciones</item><item quantity="other">%d canciones</item></plurals>
 </resources>

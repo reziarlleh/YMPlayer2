@@ -30,6 +30,7 @@ data class PlaybackState(
     /** Requested source while local metadata is being prepared; never a committed queue origin. */
     val pendingSource: PlaybackSource? = null,
     val localLists: LocalListHistory = LocalListHistory(),
+    val waveReserveActive: Boolean = false,
 ) {
     val current: Track? get() = currentTrack ?: queue.getOrNull(index - queueOffset)
     val queueCount: Int get() = queueTotal ?: queue.size

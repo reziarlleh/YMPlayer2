@@ -32,6 +32,31 @@ class MyWavePlaybackTest {
     @After fun stop() { compose.runOnIdle { player.stop() } }
     @Test fun activeWaveShortcutKeepsPlayingTheSameTrackPositionAndQueue() = reselectSavedWave(paused = false)
     @Test fun pausedWaveShortcutResumesTheSameTrackPositionAndQueue() = reselectSavedWave(paused = true)
+    @Test fun lateWaveArtworkStartsDuringAudioPreparationWithoutHoldingTheQueue() {
+        val last = "yandex:10:7"
+        val audio = CompletableDeferred<Unit>()
+        val artworkStarted = CompletableDeferred<Unit>()
+        val artwork = CompletableDeferred<Unit>()
+        compose.runOnIdle {
+            fixture.streamGates = mapOf(last to audio)
+            fixture.waveArtworkUris = mapOf(10 to "https://avatars.yandex.net/fixture/400x400")
+            fixture.waveArtworkLoader = { track ->
+                if (track.id == last) {
+                    artworkStarted.complete(Unit)
+                    artwork.await()
+                }
+            }
+        }
+        start()
+        waitFor { artworkStarted.isCompleted && fixture.resolved.any { it.second == last } }
+        assertTrue(player.state.value.playing)
+        assertFalse(player.state.value.queue.any { it.id == last })
+        audio.complete(Unit)
+        waitFor { player.state.value.queue.size == 10 && last in player.bufferedWaveAudioIds() }
+        assertFalse(artwork.isCompleted)
+        artwork.complete(Unit)
+    }
+
     private fun reselectSavedWave(paused: Boolean) {
         start()
         waitFor { player.state.value.queue.size == 10 && !player.state.value.waveLoading && player.bufferedWaveAudioIds().size == 10 }

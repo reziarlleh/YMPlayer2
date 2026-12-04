@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import dev.petrov.ymplayer2.core.Profile
 import dev.petrov.ymplayer2.core.PlaybackStartMode
+import dev.petrov.ymplayer2.core.WaveFallbackOptions
+import dev.petrov.ymplayer2.core.WaveReserveSource
 import dev.petrov.ymplayer2.designsystem.*
 import dev.petrov.ymplayer2.designsystem.skin.*
 
@@ -43,8 +45,10 @@ import dev.petrov.ymplayer2.designsystem.skin.*
 
 @Composable internal fun ProfileSettingsScreen(profile: Profile, theme: String, setTheme: (String) -> Unit,
     skins: (() -> Unit)?, language: () -> Unit, scale: () -> Unit, cache: (() -> Unit)?,
-    startMode: PlaybackStartMode? = null, setStartMode: (PlaybackStartMode) -> Unit = {}) {
+    startMode: PlaybackStartMode? = null, setStartMode: (PlaybackStartMode) -> Unit = {},
+    fallback: WaveFallbackOptions? = null, setFallback: (WaveFallbackOptions) -> Unit = {}) {
     var startDialog by remember(profile.id) { mutableStateOf(false) }
+    var fallbackDialog by remember(profile.id) { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize().testTag("profile_settings_list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(trMessage("Настройки профиля"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
         item { Text(profileName(profile), style = MaterialTheme.typography.titleMedium) }
@@ -53,6 +57,11 @@ import dev.petrov.ymplayer2.designsystem.skin.*
         if (startMode != null) item {
             OutlinedButton({ startDialog = true }, Modifier.fillMaxWidth().prismFocus().testTag("profile_playback_start")) {
                 Text(tr(Msg.profile_playback_start) + ": " + startModeLabel(startMode))
+            }
+        }
+        if (fallback != null) item {
+            OutlinedButton({ fallbackDialog = true }, Modifier.fillMaxWidth().prismFocus().testTag("profile_wave_fallback")) {
+                Text(tr(Msg.wave_fallback_title))
             }
         }
         item { Text(tr(Msg.msg_1731619efa3a), style = MaterialTheme.typography.titleMedium) }
@@ -77,6 +86,40 @@ import dev.petrov.ymplayer2.designsystem.skin.*
                 }
             }
         }, confirmButton = {})
+    if (fallbackDialog && fallback != null) {
+        WaveFallbackDialog(fallback, setFallback) { fallbackDialog = false }
+    }
+}
+
+@Composable private fun WaveFallbackDialog(options: WaveFallbackOptions, change: (WaveFallbackOptions) -> Unit, close: () -> Unit) {
+    AlertDialog(onDismissRequest = close, title = { Text(tr(Msg.wave_fallback_title)) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr(Msg.wave_fallback_enable), Modifier.weight(1f))
+                Switch(options.enabled, { change(options.copy(enabled = it)) }, Modifier.prismFocus().testTag("wave_fallback_enabled"))
+            }
+            if (options.enabled) {
+                Text(tr(Msg.wave_fallback_source), style = MaterialTheme.typography.titleSmall)
+                WaveReserveSource.entries.forEach { source ->
+                    val label = when (source) {
+                        WaveReserveSource.OFFLINE_OR_LOCAL -> Msg.wave_fallback_offline_or_local
+                        WaveReserveSource.OFFLINE -> Msg.player_source_offline
+                        WaveReserveSource.LOCAL -> Msg.wave_fallback_last_local
+                    }
+                    Choice(tr(label), options.source == source, "wave_fallback_source_${source.name}") {
+                        change(options.copy(source = source))
+                    }
+                }
+                Text(tr(Msg.wave_fallback_return), style = MaterialTheme.typography.titleSmall)
+                Choice(tr(Msg.wave_fallback_return_at_end), options.automaticReturn, "wave_fallback_return_auto") {
+                    change(options.copy(automaticReturn = true))
+                }
+                Choice(tr(Msg.wave_fallback_return_manual), !options.automaticReturn, "wave_fallback_return_manual") {
+                    change(options.copy(automaticReturn = false))
+                }
+            }
+        }
+    }, confirmButton = { TextButton(close, Modifier.prismFocus()) { Text(tr(Msg.msg_a7a4033657e8)) } })
 }
 
 @Composable private fun startModeLabel(mode: PlaybackStartMode) = tr(when (mode) {

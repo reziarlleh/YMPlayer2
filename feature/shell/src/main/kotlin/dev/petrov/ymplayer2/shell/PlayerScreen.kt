@@ -91,7 +91,12 @@ import kotlinx.coroutines.launch
                 ActionIcon(UiIcon.QUEUE, tr(Msg.msg_cb297d129add), queue, Modifier.testTag("player_queue"))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (taste != null) sourceLabel else tr(Msg.msg_a94943f157d5), Modifier.weight(1f).testTag("player_source_label"),
+                val label = when {
+                    state.waveReserveActive -> tr(Msg.wave_fallback_active, sourceLabel)
+                    taste != null -> sourceLabel
+                    else -> tr(Msg.msg_a94943f157d5)
+                }
+                Text(label, Modifier.weight(1f).testTag("player_source_label"),
                     style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (sourcePending) {

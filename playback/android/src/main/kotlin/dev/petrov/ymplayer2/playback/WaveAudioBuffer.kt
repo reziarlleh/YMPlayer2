@@ -64,6 +64,14 @@ internal class WaveAudioBuffer(private val context: Context, private val account
         if (remove.isNotEmpty()) runCatching { writeIndex() }
     }
     fun cancelPending() = synchronized(lock) { generation++; retained = null }
+    fun discard(profile: String, track: String, uri: String) = synchronized(lock) {
+        val key = profile to track
+        val removed = files[key]?.takeIf { Uri.fromFile(it.file).toString() == uri } ?: return@synchronized
+        files.remove(key)
+        removed.file.delete()
+        runCatching { writeIndex() }
+        Unit
+    }
     fun clear(profile: String? = null) = synchronized(lock) {
         generation++
         retained = null
@@ -74,10 +82,11 @@ internal class WaveAudioBuffer(private val context: Context, private val account
         // In-flight temporary files are removed by their worker's finally block.
     }
 
-    suspend fun prepare(profile: String, track: Track, valid: () -> Boolean = { true }, resolve: suspend () -> String) = withContext(Dispatchers.IO) {
+    /** Returns the URI owned by this download, or null when the file already existed. */
+    suspend fun prepare(profile: String, track: Track, valid: () -> Boolean = { true }, resolve: suspend () -> String): String? = withContext(Dispatchers.IO) {
         val ticket = synchronized(lock) { generation }
         val owner = account(profile) ?: throw CancellationException("Wave account is not ready")
-        if (uri(profile, track.id) != null) return@withContext
+        if (uri(profile, track.id) != null) return@withContext null
         val root = synchronized(lock) { directory ?: storage { newDirectory() }.also { directory = it } }
         val temp = storage { File.createTempFile("audio-", ".part", root) }
         var published = false
@@ -120,6 +129,7 @@ internal class WaveAudioBuffer(private val context: Context, private val account
                 }
                 previous?.file?.delete()
                 published = true
+                Uri.fromFile(complete).toString()
             }
         } finally {
             runCatching { source.close() }

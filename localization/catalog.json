@@ -13475,5 +13475,149 @@
       "es": "Emisora anterior",
       "fr": "Station précédente"
     }
+  },
+  {
+    "key": "wave_fallback_title",
+    "source": "Музыка при потере интернета",
+    "english": "Music when offline",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Музыка пры страце інтэрнэту",
+      "fr": "Musique en cas de perte de connexion",
+      "de": "Musik bei Internetausfall",
+      "kk": "Интернет үзілгендегі музыка",
+      "es": "Música si se pierde la conexión",
+      "uk": "Музика при втраті інтернету"
+    }
+  },
+  {
+    "key": "wave_fallback_enable",
+    "source": "Переключаться автоматически",
+    "english": "Switch automatically",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Пераключацца аўтаматычна",
+      "fr": "Basculer automatiquement",
+      "de": "Automatisch wechseln",
+      "kk": "Автоматты түрде ауысу",
+      "es": "Cambiar automáticamente",
+      "uk": "Перемикатися автоматично"
+    }
+  },
+  {
+    "key": "wave_fallback_source",
+    "source": "Резервный источник",
+    "english": "Fallback source",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Рэзервовая крыніца",
+      "fr": "Source de secours",
+      "de": "Ersatzquelle",
+      "kk": "Резервтік дереккөз",
+      "es": "Fuente de respaldo",
+      "uk": "Резервне джерело"
+    }
+  },
+  {
+    "key": "wave_fallback_offline_or_local",
+    "source": "Офлайн, если пусто — последний локальный список",
+    "english": "Offline, or the last local list if empty",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Афлайн, калі пуста — апошні лакальны спіс",
+      "fr": "Hors connexion, ou dernière liste locale si vide",
+      "de": "Offline, bei leerem Cache zur letzten lokalen Liste",
+      "kk": "Офлайн, бос болса — соңғы жергілікті тізім",
+      "es": "Sin conexión o la última lista local si no hay pistas",
+      "uk": "Офлайн, якщо порожньо — останній локальний список"
+    }
+  },
+  {
+    "key": "wave_fallback_last_local",
+    "source": "Последний локальный список",
+    "english": "Last local list",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Апошні лакальны спіс",
+      "fr": "Dernière liste locale",
+      "de": "Letzte lokale Liste",
+      "kk": "Соңғы жергілікті тізім",
+      "es": "Última lista local",
+      "uk": "Останній локальний список"
+    }
+  },
+  {
+    "key": "wave_fallback_return",
+    "source": "Возврат к Моей волне",
+    "english": "Return to My Vibe",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Вяртанне да Маёй хвалі",
+      "fr": "Retour à Ma Vibe",
+      "de": "Zurück zu Meine Welle",
+      "kk": "Менің толқыныма оралу",
+      "es": "Volver a Mi Onda",
+      "uk": "Повернення до Моєї хвилі"
+    }
+  },
+  {
+    "key": "wave_fallback_return_at_end",
+    "source": "Автоматически после трека",
+    "english": "Automatically after the track",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Аўтаматычна пасля трэка",
+      "fr": "Automatiquement après le titre",
+      "de": "Automatisch nach dem Titel",
+      "kk": "Тректен кейін автоматты түрде",
+      "es": "Automáticamente al terminar la pista",
+      "uk": "Автоматично після треку"
+    }
+  },
+  {
+    "key": "wave_fallback_return_manual",
+    "source": "Вручную",
+    "english": "Manually",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Уручную",
+      "fr": "Manuellement",
+      "de": "Manuell",
+      "kk": "Қолмен",
+      "es": "Manualmente",
+      "uk": "Вручну"
+    }
+  },
+  {
+    "key": "wave_fallback_active",
+    "source": "@0@ · резерв",
+    "english": "@0@ · fallback",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/PlayerScreen.kt"
+    ],
+    "translations": {
+      "be": "@0@ · рэзерв",
+      "fr": "@0@ · secours",
+      "de": "@0@ · Ersatzquelle",
+      "kk": "@0@ · резерв",
+      "es": "@0@ · respaldo",
+      "uk": "@0@ · резерв"
+    }
   }
 ]

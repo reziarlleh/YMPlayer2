@@ -846,5 +846,14 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="car_clip_audio" formatted="false">"Clips · nur Audio"</string>
     <string name="car_track_waves" formatted="false">"Titelradio"</string>
     <string name="radio_previous_station" formatted="false">"Vorheriger Sender"</string>
+    <string name="wave_fallback_title" formatted="false">"Musik bei Internetausfall"</string>
+    <string name="wave_fallback_enable" formatted="false">"Automatisch wechseln"</string>
+    <string name="wave_fallback_source" formatted="false">"Ersatzquelle"</string>
+    <string name="wave_fallback_offline_or_local" formatted="false">"Offline, bei leerem Cache zur letzten lokalen Liste"</string>
+    <string name="wave_fallback_last_local" formatted="false">"Letzte lokale Liste"</string>
+    <string name="wave_fallback_return" formatted="false">"Zurück zu Meine Welle"</string>
+    <string name="wave_fallback_return_at_end" formatted="false">"Automatisch nach dem Titel"</string>
+    <string name="wave_fallback_return_manual" formatted="false">"Manuell"</string>
+    <string name="wave_fallback_active" formatted="false">"@0@ · Ersatzquelle"</string>
     <plurals name="track_count"><item quantity="one">%d Titel</item><item quantity="other">%d Titel</item></plurals>
 </resources>

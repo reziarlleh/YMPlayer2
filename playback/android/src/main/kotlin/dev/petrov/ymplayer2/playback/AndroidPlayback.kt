@@ -31,10 +31,23 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private val listened: (String, Track) -> Unit = { _, _ -> },
     private val waveFeedbackResult: (Boolean) -> Unit = {},
     private val diagnostic: (OperationDiagnostic) -> Unit = {},
-    private val networkAvailable: () -> Boolean = { true }) : PlaybackController {
+    private val networkAvailable: () -> Boolean = { true },
+    private val waveFallback: WaveFallbackPreferences = WaveFallbackPreferences(),
+    private val collections: () -> CollectionsState? = { null },
+    private val waveArtwork: suspend (Track) -> Unit = {}) : PlaybackController {
     private val prefs = context.getSharedPreferences("playback", Context.MODE_PRIVATE)
     private val localBookmarks = LocalListBookmarks(context)
     private val launchState = LaunchStateStore(context)
+    private val waveArtworkScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
+    private var reserveNetwork: Boolean? = null
+    private var reserveNetworkSince = 0L
+    private var reserveRetryAt = 0L
+    private var waveReturnAttempts = 0
+    private var waveFallbackJob: Job? = null
+    private var waveFallbackRevision = 0L
+    private data class WaveReturn(val batch: WaveBatch, val quality: AudioQuality, val ownedAudioUri: String?)
+    private var preparedWaveReturn: WaveReturn? = null
+    private var waveReturnArmed = false
     private var removingServiceTask = false
     private var launchRevisionValue = 0L
     /** Fences a launch waiting for account restoration against newer transport/source commands. */
@@ -93,6 +106,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
 
     private fun borrowEngine(output: PlaybackOutput) {
+        cancelWaveFallback()
         supersedeLaunchResume()
         cancelCatalogPages()
         cancelPendingSource(recover = false)
@@ -400,6 +414,12 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (engine !== player || engineBorrowed) return
+                if (!updating && !restoring && playbackState == Player.STATE_ENDED && state.value.waveReserveActive &&
+                    waveFallback.options(state.value.profileId).automaticReturn && musicWantsPlay() &&
+                    (player.playWhenReady || waveReturnArmed)) {
+                    if (waveReturnArmed) finishWaveReturn(player, atNaturalEnd = true)
+                    return
+                }
                 if (!engineBorrowed && !updating && playbackState == Player.STATE_ENDED && player.playWhenReady && !waitingForCatalogPage(1) &&
                     state.value.continueWave && !state.value.wave) {
                     player.currentMediaItem?.mediaId?.let { completedListItem = state.value.profileId to it }
@@ -412,8 +432,13 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 if (engine !== player || engineBorrowed) return
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM && waveReturnArmed) {
+                    finishWaveReturn(player, atNaturalEnd = false)
+                    return
+                }
                 if (!playWhenReady && !player.playWhenReady && reason in setOf(Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS,
                         Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)) {
+                    cancelWaveFallback()
                     supersedeLaunchResume()
                     freezeWaveSelection()
                     // Media3 also reports a reason change for false -> false after an explicit Stop.
@@ -522,7 +547,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                 delay(500)
                 // Until metadata arrives the engine may still describe the outgoing profile.
                 if (!engineBorrowed && ready && !restoring) {
-                    publish(); engine?.let(::recordAudible); maintainWave(); maintainIndexedOrder()
+                    publish(); engine?.let(::recordAudible); maintainWaveFallback(); maintainWave(); maintainIndexedOrder()
                     if (state.value.playing && lastSavedSecond != state.value.positionSeconds) checkpoint()
                 }
             }
@@ -545,6 +570,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         else if (pendingInterfacePlay != (state.value.profileId to launchRevision)) supersedeLaunchResume()
         cancelPendingSource(recover = false)
         cancelCatalogPages()
+        cancelWaveFallbackWork()
+        reserveNetwork = null
         lastAudible = null
         if (ready && !restoring) { publish(); checkpoint() }
         recordSession(DiagnosticOperation.SESSION_RELEASE, SessionStateReason.SERVICE_RELEASE)
@@ -585,7 +612,9 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
 
     private fun command(playing: Boolean? = null, requestedSource: PlaybackSource? = null, launchResume: Boolean = false,
-        stopped: Boolean = false, intentReason: SessionStateReason = SessionStateReason.COMMAND, action: () -> Unit) {
+        stopped: Boolean = false, intentReason: SessionStateReason = SessionStateReason.COMMAND,
+        keepWaveFallback: Boolean = false, action: () -> Unit) {
+        if (!launchResume && !keepWaveFallback && (playing != null || requestedSource != null)) cancelWaveFallback()
         if (!launchResume && (playing != null || requestedSource != null)) supersedeLaunchResume()
         val launchTicket = launchResumeGeneration
         cancelPendingSource(recover = requestedSource == null)
@@ -837,7 +866,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         // Execute the action shown by the UI, using the same paths as MediaSession.
         // In particular Play must not become Pause because a failed EOF still has waveResume=true.
         if (state.value.playing) pauseSession(SessionStateReason.COMMAND)
-        else command(playing = true) { playSession() }
+        else command(playing = true, keepWaveFallback = true) { playSession() }
     }
     override fun stop() = stopSession(SessionStateReason.COMMAND)
     /** Player.stop releases playback resources, not the playlist or its selected position.
@@ -957,6 +986,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
     override fun switchProfile(profileId: String) = command {
         if (profileId == state.value.profileId || library.profiles.none { it.id == profileId }) return@command
+        cancelWaveFallback()
         supersedeLaunchResume()
         engine?.pause(); publish(); checkpoint()
         cancelWave()
@@ -1183,7 +1213,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
 
     private suspend fun playResolvedQueue(trackIds: List<String>, startId: String?, origin: PlaybackOrigin = PlaybackOrigin(PlaybackSource.LIST),
-        point: LocalListPosition? = null, savedRefs: List<PlaybackReference>? = null, pages: CatalogQueuePages? = null): Boolean {
+        point: LocalListPosition? = null, savedRefs: List<PlaybackReference>? = null, pages: CatalogQueuePages? = null,
+        reserve: Boolean = false, canCommit: () -> Boolean = { true }): Boolean {
         if (library is IndexedLocalLibrary) {
             val refs = savedRefs ?: referencesFor(trackIds)
             if (refs.isEmpty()) return false
@@ -1192,9 +1223,10 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             // source/bookmark remains intact until a playable item is found.
             suspend fun resolveSelected(ref: PlaybackReference) = resolveReferences(listOf(ref), origin.source).single()
             val preferred = order.reference(startId)?.let { resolveSelected(it) }
-            if (point != null && preferred?.available == false) return false
+            if (!reserve && point != null && preferred?.available == false) return false
             val selected = preferred?.takeIf(Track::available)
                 ?: order.adjacent(null, 1, point?.shuffle ?: state.value.shuffle, RepeatMode.OFF, ::resolveSelected) ?: return false
+            if (!canCommit()) return false
             cancelWave()
             activeOfflineOwner = null
             setListOrigin(origin.withLocalTarget(refs), point)
@@ -1205,7 +1237,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         }
         val known = knownTracks(state.value.profileId).associateBy(Track::id) + localTracksByIds(state.value.profileId, trackIds)
         val queue = trackIds.distinct().mapNotNull { known[it]?.takeIf(Track::available) }
-        if (queue.isEmpty() || point != null && point.trackId in trackIds && queue.none { it.id == point.trackId }) return false
+        if (queue.isEmpty() || !reserve && point != null && point.trackId in trackIds && queue.none { it.id == point.trackId } ||
+            !canCommit()) return false
         cancelWave()
         activeOfflineOwner = null
         setListOrigin(origin.withLocalTarget(savedRefs ?: queue.map(PlaybackReference::from)), point)
@@ -1231,20 +1264,31 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         else if (!restoreMyWaveBookmark(request)) startWave(request, PlaybackSource.MY_WAVE)
     }
     override fun playWave(request: WaveRequest) = command(playing = true) { startWave(request, PlaybackSource.OBJECT_WAVE) }
-    private fun startWave(request: WaveRequest, source: PlaybackSource) {
+    private fun startWave(request: WaveRequest, source: PlaybackSource, prepared: WaveBatch? = null) {
         if (waveApi == null || !remoteEnabled(state.value.profileId)) return
         val savedHistory = if (source == PlaybackSource.MY_WAVE) prefs.getString(myWaveHistoryKey(), "[]") else null
-        cancelWave(discardAudio = true); followLibrary = false; referenceOrder = null; activeWaveRequest = request
+        cancelWave(discardAudio = prepared == null); followLibrary = false; referenceOrder = null; activeWaveRequest = request
         waveAccountId = online?.accounts?.state?.value?.account?.id
         if (source == PlaybackSource.MY_WAVE) myWaveBookmarkKey()?.let { prefs.edit().remove(it).apply() }
         savedHistory?.let { runCatching { JSONArray(it) }.getOrNull()?.let { rows ->
             waveHistory.restore((0 until rows.length()).map { rows.optString(it) })
         } }
-        mutable.value = state.value.copy(repeatMode = RepeatMode.OFF, shuffle = false, continueWave = false,
+        mutable.value = state.value.copy(wave = true, repeatMode = RepeatMode.OFF, shuffle = false, continueWave = false,
             origin = PlaybackOrigin(source, request.title, request))
         engine?.repeatMode = Player.REPEAT_MODE_OFF; engine?.shuffleModeEnabled = false
+        if (prepared != null) {
+            val first = prepared.tracks.single()
+            waveAudio.retain(state.value.profileId, setOf(first.track.id))
+            waveBatch = prepared
+            waveItems[first.track.id] = first
+            waveHistory.remember(first.track.tasteTarget().key)
+            feedback(first.track.id, WaveFeedback.RADIO_STARTED)
+            preloadWaveArtwork(first.track)
+            load(listOf(first.track), 0, 0, resume = true)
+            fetchWave()
+            return
+        }
         load(emptyList(), 0, 0)
-        mutable.value = state.value.copy(wave = true)
         waveAdvance = true; waveResume = true
         fetchWave()
     }
@@ -1284,13 +1328,24 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
 
     private fun offlineKey(owner: OfflineOwner) = "${owner.profileId}:${owner.accountId}"
     /** Only local metadata is awaited. Actual selected audio still passes OfflineStore.audio checks. */
-    private suspend fun restoreOfflineQueue(profile: String, resume: Boolean, current: JSONObject? = null) {
-        val cache = offline ?: run { selectEmptyOfflineQueue(profile); return }
-        val tracks = cache.readyTracks(profile).filter { it.available && it.offline }
-        if (state.value.profileId != profile) return
+    private suspend fun restoreOfflineQueue(profile: String, resume: Boolean, current: JSONObject? = null,
+        reserve: Boolean = false, canCommit: () -> Boolean = { true }): Boolean {
+        val cache = offline
+        if (cache == null || reserve && !cache.state.value.enabled) {
+            if (!reserve) selectEmptyOfflineQueue(profile)
+            return false
+        }
+        // Automatic reserve uses the ready snapshot. An account/cache still loading
+        // must allow the local alternative (or another attempt) without holding commands.
+        val cached = if (reserve) cache.tracks(profile).takeIf { cache.state.value.ready }.orEmpty() else cache.readyTracks(profile)
+        val tracks = cached.filter { it.available && it.offline }
+        if (state.value.profileId != profile || !canCommit()) return false
         val owner = cache.state.value.owner?.takeIf { it.profileId == profile }
-        if (!cache.state.value.enabled || owner == null) { selectEmptyOfflineQueue(profile); return }
-        if (state.value.profileId != profile || tracks.any { cache.cachedTrack(profile, it.id) == null }) return
+        if (!cache.state.value.enabled || owner == null) {
+            if (!reserve) selectEmptyOfflineQueue(profile)
+            return false
+        }
+        if (reserve && tracks.isEmpty() || tracks.any { cache.cachedTrack(profile, it.id) == null }) return false
         val key = offlineKey(owner)
         val bookmark = runCatching { JSONObject(prefs.getString("offlineState:$key", "")!!) }.getOrNull()
         val saved = current?.takeIf { it.optString("offlineAccount", owner.accountId) == owner.accountId }
@@ -1301,7 +1356,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         val retained = order.mapTo(hashSetOf(), Track::id)
         val queue = order + tracks.filterNot { it.id in retained }
         val selected = queue.firstOrNull { it.id == saved?.optString("current") } ?: queue.firstOrNull()
-        val position = if (selected?.id == saved?.optString("current")) saved?.optInt("position", 0) ?: 0 else 0
+        val position = if (!reserve && selected?.id == saved?.optString("current")) saved?.optInt("position", 0) ?: 0 else 0
         val repeat = saved?.optString("repeat")?.takeIf(String::isNotBlank)
             ?: bookmark?.optString("repeat")?.takeIf(String::isNotBlank)
             ?: if (saved != null && saved === current) prefs.getString("repeat:$profile", "OFF") else "OFF"
@@ -1320,6 +1375,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             load(queue, queue.indexOfFirst { it.id == selected?.id }.coerceAtLeast(0), position)
             if (selected != null) { engine?.prepare(); if (resume) engine?.play() }
         }
+        return true
     }
 
     /** A headless media client can select Offline without an account or enabled cache.
@@ -1369,7 +1425,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         // The launch path rechecks both revision and durable intent after every async boundary.
         resumeOnLaunch(launchRevision)
     }
-    internal fun sessionPlay() = command(playing = true, intentReason = SessionStateReason.CONTROLLER) { playSession() }
+    internal fun sessionPlay() = command(playing = true, intentReason = SessionStateReason.CONTROLLER, keepWaveFallback = true) { playSession() }
     /** Observe a facade request before it changes durable intent; never changes playback itself. */
     internal fun recordControllerCommand(command: SessionTransportCommand, origin: SessionCommandOrigin, packageName: String?) {
         recordSessionRequest(DiagnosticOperation.SESSION_COMMAND, origin, packageName, command = command)
@@ -1485,6 +1541,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
 
     private fun maintainIndexedOrder() {
         val player = engine ?: return
+        if (state.value.waveReserveActive && player.playbackState == Player.STATE_ENDED) completedListItem = null
         if (!state.value.continueWave || state.value.wave || completedListItem?.first != state.value.profileId ||
             completedListItem?.second != player.currentMediaItem?.mediaId) completedListItem = null
         if (waitingForCatalogPage(1) && player.playbackState == Player.STATE_ENDED) return
@@ -1514,9 +1571,236 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         if (automaticWaveAdvance) waveAdvance = false
         automaticWaveAdvance = false
     }
+
+    private fun musicWantsPlay(profile: String = state.value.profileId): Boolean =
+        launchState.read(profile).let { it.output == PlaybackOutput.MUSIC && it.playing && !it.stopped }
+
+    private fun waveReserveKey(origin: PlaybackOrigin): String? = when (origin.source) {
+        PlaybackSource.OFFLINE -> "offline"
+        PlaybackSource.LIST, PlaybackSource.LOCAL_FAVORITES -> origin.localList?.key
+        else -> null
+    }
+
+    private fun reserveAccount(profile: String): String? =
+        online?.accounts?.state?.value?.takeIf { it.profileId == profile }?.account?.id
+
+    private fun saveWaveReserve(profile: String, account: String) {
+        val source = waveReserveKey(state.value.origin) ?: return
+        prefs.edit().putString("waveReserve:$profile", JSONObject().put("source", source).put("account", account).toString()).apply()
+        mutable.value = state.value.copy(waveReserveActive = true)
+        checkpoint()
+    }
+
+    private fun restoredReserveAccount(profile: String, origin: PlaybackOrigin): String? {
+        val source = waveReserveKey(origin) ?: return null
+        return runCatching {
+            val record = JSONObject(prefs.getString("waveReserve:$profile", null) ?: return null)
+            record.optString("account").takeIf { it.isNotBlank() && record.optString("source") == source }
+        }.getOrNull()
+    }
+
+    private fun cancelWaveFallbackWork() {
+        waveFallbackRevision++
+        waveFallbackJob?.cancel(); waveFallbackJob = null
+        preparedWaveReturn?.let { pending ->
+            pending.ownedAudioUri?.let { waveAudio.discard(state.value.profileId, pending.batch.tracks.single().track.id, it) }
+        }
+        preparedWaveReturn = null
+        if (waveReturnArmed) {
+            waveReturnArmed = false
+            engine?.setPauseAtEndOfMediaItems(false)
+        }
+    }
+
+    private fun cancelWaveFallback() {
+        cancelWaveFallbackWork()
+        val current = state.value
+        if (current.waveReserveActive || prefs.contains("waveReserve:${current.profileId}")) {
+            prefs.edit().remove("waveReserve:${current.profileId}").apply()
+            mutable.value = current.copy(waveReserveActive = false)
+        }
+        reserveRetryAt = 0L
+        waveReturnAttempts = 0
+    }
+
+    private fun maintainWaveFallback() {
+        val player = engine ?: return
+        val current = state.value
+        val profile = current.profileId
+        val options = waveFallback.options(profile)
+        val now = android.os.SystemClock.elapsedRealtime()
+        val onlineNow = networkAvailable()
+        if (reserveNetwork != onlineNow) {
+            if (reserveNetwork == false && onlineNow && current.wave && current.origin.source == PlaybackSource.MY_WAVE) {
+                // Restart only the interrupted fetch. Keep the current item, prepared audio and Yandex cursor.
+                cancelWaveFetch()
+                if (waveRecovery.failure == MusicFailure.NETWORK || current.waveIssue == MusicFailure.NETWORK.message()) {
+                    waveRecovery.reset()
+                    mutable.value = state.value.copy(waveIssue = null)
+                }
+                logicalQueue.forEach(::preloadWaveArtwork)
+            }
+            reserveNetwork = onlineNow
+            reserveNetworkSince = now
+            reserveRetryAt = 0L
+            waveReturnAttempts = 0
+            cancelWaveFallbackWork()
+        }
+        if (!options.enabled) {
+            if (current.waveReserveActive) {
+                cancelWaveFallback()
+                if (player.playbackState == Player.STATE_ENDED) writeMusicIntent(false, reason = SessionStateReason.LIST_ENDED)
+            }
+            if (current.origin.source == PlaybackSource.MY_WAVE && current.waveIssue == MusicFailure.NETWORK.message())
+                mutable.value = state.value.copy(waveIssue = null)
+            return
+        }
+        val account = reserveAccount(profile)
+        val phase = online?.accounts?.state?.value?.takeIf { it.profileId == profile }?.phase
+        val signedOut = phase == AuthPhase.SIGNED_OUT || phase == AuthPhase.GUEST || phase == AuthPhase.UNCONFIGURED
+        if (current.waveReserveActive && (signedOut || account != null && account != restoredReserveAccount(profile, current.origin))) {
+            cancelWaveFallback()
+            return
+        }
+        if (!options.automaticReturn && (waveFallbackJob?.isActive == true || waveReturnArmed || preparedWaveReturn != null))
+            cancelWaveFallbackWork()
+        if (account == null || !musicWantsPlay(profile) || player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE ||
+            current.pendingSource != null || waveFallbackJob?.isActive == true || now < reserveRetryAt) return
+        if (current.origin.source == PlaybackSource.MY_WAVE && current.current != null &&
+            player.playbackState == Player.STATE_ENDED && (player.playWhenReady || waveAdvance && waveResume) &&
+            !onlineNow && now - reserveNetworkSince >= 5_000) {
+            startWaveReserve(profile, account, options, player)
+        } else if (current.waveReserveActive && options.automaticReturn && onlineNow && now - reserveNetworkSince >= 5_000 &&
+            waveReturnAttempts < 3 && player.playWhenReady && (player.isPlaying || player.playbackState == Player.STATE_ENDED)) {
+            if (preparedWaveReturn == null) prepareWaveReturn(profile, account)
+            else armWaveReturn(player)
+        }
+    }
+
+    private fun startWaveReserve(profile: String, account: String, options: WaveFallbackOptions, player: ExoPlayer) {
+        val revision = waveFallbackRevision
+        fun valid() = revision == waveFallbackRevision && engine === player && !engineBorrowed &&
+            state.value.profileId == profile && state.value.origin.source == PlaybackSource.MY_WAVE &&
+            reserveAccount(profile) == account && waveFallback.options(profile) == options && !networkAvailable() &&
+            musicWantsPlay(profile) && player.playbackState == Player.STATE_ENDED
+        reserveRetryAt = android.os.SystemClock.elapsedRealtime() + 10_000
+        // The prepared audio is exhausted. A stalled request for the remote tail
+        // no longer owns the UI, and can be started afresh on reconnect.
+        cancelWaveFetch()
+        // Keep local selection and manual commands serialised through the existing disk gate.
+        startDiskWork {
+            val useOffline = options.source != WaveReserveSource.LOCAL &&
+                restoreOfflineQueue(profile, resume = true, reserve = true, canCommit = ::valid)
+            val useLocal = !useOffline && options.source != WaveReserveSource.OFFLINE && valid() && playLocalReserve(profile, ::valid)
+            if ((useOffline || useLocal) && revision == waveFallbackRevision && state.value.profileId == profile) {
+                saveWaveReserve(profile, account)
+                supersedeLaunchResume()
+            } else if (valid() && state.value.waveIssue == null) {
+                mutable.value = state.value.copy(waveIssue = MusicFailure.NETWORK.message())
+            }
+        }
+    }
+
+    private suspend fun playLocalReserve(profile: String, canCommit: () -> Boolean): Boolean {
+        val lists = collections()?.takeIf { it.ready }?.profile(profile)
+        val target = localBookmarks.history(profile).recent.firstOrNull { it != LocalListTarget.favorites || !lists?.favorites.isNullOrEmpty() }
+            ?: LocalListTarget.favorites.takeIf { !lists?.favorites.isNullOrEmpty() } ?: return false
+        val refs = when {
+            target == LocalListTarget.favorites -> lists?.favorites?.map(::PlaybackReference).orEmpty()
+            target.playlistId != null -> lists?.playlists?.find { it.id == target.playlistId }?.tracks?.map(::PlaybackReference).orEmpty()
+            else -> withContext(Dispatchers.IO) { localBookmarks.references(profile, target) }
+        }
+        if (refs.isEmpty()) return false
+        val point = localBookmarks.position(profile, target)?.copy(seconds = 0)
+        return playResolvedQueue(refs.map(PlaybackReference::id), point?.trackId, target.origin(), point, refs,
+            reserve = true, canCommit = canCommit)
+    }
+
+    private fun waveReturnAllowed(profile: String, account: String): Boolean {
+        val current = state.value
+        val options = waveFallback.options(profile)
+        return current.profileId == profile && current.waveReserveActive && !engineBorrowed && musicWantsPlay(profile) &&
+            options.enabled && options.automaticReturn && networkAvailable() && reserveAccount(profile) == account &&
+            restoredReserveAccount(profile, current.origin) == account
+    }
+
+    private fun prepareWaveReturn(profile: String, account: String) {
+        val api = waveApi ?: return
+        val music = online ?: return
+        val request = waveSettings?.request(profile) ?: WaveRequest()
+        val quality = streamQuality()
+        val revision = waveFallbackRevision
+        fun valid() = revision == waveFallbackRevision && waveReturnAllowed(profile, account) &&
+            request == (waveSettings?.request(profile) ?: WaveRequest()) && streamQuality() == quality
+        val history = WaveHistory().apply {
+            runCatching { JSONArray(prefs.getString(myWaveHistoryKey(), "[]")!!) }.getOrNull()?.let { rows ->
+                restore((0 until rows.length()).map { rows.optString(it) })
+            }
+        }
+        waveReturnAttempts++
+        waveFallbackJob = scope.launch {
+            var downloaded: Pair<String, String>? = null
+            try {
+                val batch = withTimeoutOrNull(30_000) {
+                    taste?.requireRecommendationFilters(profile)
+                    val next = WaveLoader(api, diagnostic).load(profile, null, history.personalWaveExclusions(emptySet()), request) {
+                        taste?.state?.value?.allows(it) != false
+                    }
+                    val track = next.tracks.single().track
+                    preloadWaveArtwork(track)
+                    val uri = waveAudio.prepare(profile, track, valid = ::valid) { music.api.stream(profile, track.id, quality) }
+                    downloaded = uri?.let { track.id to it }
+                    next
+                }
+                if (batch != null && valid()) {
+                    preparedWaveReturn = WaveReturn(batch, quality, downloaded?.second)
+                    downloaded = null
+                    engine?.let(::armWaveReturn)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (valid()) diagnostic(wavePreparationDiagnostic(error))
+            } finally {
+                downloaded?.let { (id, uri) -> waveAudio.discard(profile, id, uri) }
+                if (revision == waveFallbackRevision) reserveRetryAt =
+                    if (preparedWaveReturn == null) android.os.SystemClock.elapsedRealtime() + 10_000 else 0L
+            }
+        }
+    }
+
+    private fun armWaveReturn(player: ExoPlayer) {
+        if (player.playbackState == Player.STATE_ENDED && player.playWhenReady) finishWaveReturn(player, atNaturalEnd = true)
+        else if (player.isPlaying && !waveReturnArmed) {
+            waveReturnArmed = true
+            player.setPauseAtEndOfMediaItems(true)
+        }
+    }
+
+    private fun finishWaveReturn(player: ExoPlayer, atNaturalEnd: Boolean) {
+        val profile = state.value.profileId
+        val account = reserveAccount(profile)
+        val prepared = preparedWaveReturn
+        val batch = prepared?.batch
+        val request = waveSettings?.request(profile) ?: WaveRequest()
+        val track = batch?.tracks?.singleOrNull()?.track
+        val playable = account != null && batch != null && track != null && prepared.quality == streamQuality() && waveReturnAllowed(profile, account) &&
+            player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE && batch.request == request &&
+            taste?.state?.value?.allows(track) != false && waveAudio.uri(profile, track.id) != null
+        if (playable) {
+            publish(); checkpoint()
+            preparedWaveReturn = null // The new Wave now owns this completed file.
+            cancelWaveFallback()
+            startWave(request, PlaybackSource.MY_WAVE, prepared = batch)
+        } else {
+            cancelWaveFallbackWork()
+            if (!atNaturalEnd && musicWantsPlay(profile)) player.play()
+        }
+    }
     private fun cancelWaveWork(discardAudio: Boolean = true) {
         launchPreparePaused = false
         completedListItem = null
+        waveArtworkScope.coroutineContext.cancelChildren()
         waveGeneration++; waveJob?.cancel(); waveJob = null
         waveCurrentAudioJob?.cancel(); waveCurrentAudioJob = null; waveCurrentAudioId = null; waveCurrentAudioQuality = null
         waveTrackErrorJob?.cancel(); waveTrackErrorJob = null
@@ -1525,6 +1809,12 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         failedWaveTracks = 0; wavePausePending = false
         waveAdvance = false; automaticWaveAdvance = false; waveResume = false; waveStarted = null
         mutable.value = state.value.copy(waveLoading = false, waveIssue = null)
+    }
+
+    private fun cancelWaveFetch() {
+        if (waveJob?.isActive == true) waveGeneration++
+        waveJob?.cancel(); waveJob = null
+        if (state.value.waveLoading) mutable.value = state.value.copy(waveLoading = false)
     }
     private fun cancelWave(discardAudio: Boolean = false, keepLocalList: Boolean = false) {
         // A source change suspends a wave; it is not the user's explicit Stop.
@@ -1572,7 +1862,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         if (waveCurrentAudioId != null && logicalQueue.none { it.id == waveCurrentAudioId }) {
             waveCurrentAudioJob?.cancel(); waveCurrentAudioJob = null; waveCurrentAudioId = null
         }
-        if (state.value.waveLoading) return
+        if (state.value.waveLoading || state.value.origin.source == PlaybackSource.MY_WAVE &&
+            waveFallback.options(state.value.profileId).enabled && !networkAvailable()) return
         val needed = waveAdvance && waveResume || player.isPlaying &&
             (WaveQueueWindow.needsMore(logicalQueue, state.value.current?.id) || !player.hasNextMediaItem() ||
                 state.value.current?.id?.let { waveAudio.uri(state.value.profileId, it) == null } == true ||
@@ -1645,6 +1936,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                     val quality = streamQuality()
                     try {
                         waveAudio.retain(profile, logicalQueue.mapTo(hashSetOf(), Track::id) + item.track.id)
+                        preloadWaveArtwork(item.track)
                         if (state.value.current != null) waveAudio.prepare(profile, item.track,
                             valid = { valid() && quality == streamQuality() }) {
                             online!!.api.stream(profile, item.track.id, quality)
@@ -1709,6 +2001,14 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                 // the playing wave. The next maintenance pass retries its retained metadata.
                 if (ticket == waveGeneration) mutable.value = state.value.copy(waveLoading = false)
             }
+        }
+    }
+    private fun preloadWaveArtwork(track: Track) {
+        if (track.artworkUri == null || !networkAvailable()) return
+        waveArtworkScope.launch {
+            try { waveArtwork(track) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Artwork remains optional for a playable track. */ }
         }
     }
     private fun cacheCurrentWaveAudio(profile: String, ticket: Long, account: String?) {
@@ -2013,7 +2313,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             runCatching { PlaybackSource.valueOf(it.getString("source")) }.getOrDefault(PlaybackSource.DEVICE),
             it.optString("title"), it.optJSONObject("wave")?.let { wave -> runCatching { wave.readWaveRequest() }.getOrNull() },
             it.optJSONObject("localList")?.let { list -> runCatching { list.localListTarget() }.getOrNull() }) } ?: PlaybackOrigin()
-        mutable.value = state.value.copy(origin = origin)
+        mutable.value = state.value.copy(origin = origin, waveReserveActive = waveFallback.options(validProfile).enabled &&
+            restoredReserveAccount(validProfile, origin) != null)
             .withRepeat(runCatching { RepeatMode.valueOf(prefs.getString("repeat:$validProfile", "OFF")!!) }.getOrDefault(RepeatMode.OFF))
             .withShuffle(prefs.getBoolean("shuffle:$validProfile", false))
             .withContinuation(json?.optBoolean("continueWave", false) == true)
@@ -2108,7 +2409,10 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         // All prepared candidates are already in the heard/queued filter. Keeping
         // only the old three-item window would silently lose the other seven.
         val restoredQueue = if (state.value.wave) WaveQueueWindow.retain(queue, queue.getOrNull(index)?.id) else queue
-        if (state.value.wave) waveAudio.retain(validProfile, restoredQueue.mapTo(hashSetOf(), Track::id))
+        if (state.value.wave) {
+            waveAudio.retain(validProfile, restoredQueue.mapTo(hashSetOf(), Track::id))
+            restoredQueue.forEach(::preloadWaveArtwork)
+        }
         load(restoredQueue, if (state.value.wave) index - (index - 1).coerceAtLeast(0) else index, position)
     }
 

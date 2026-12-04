@@ -846,5 +846,14 @@
     <string name="car_clip_audio" formatted="false">"Клиптер · тек дыбыс"</string>
     <string name="car_track_waves" formatted="false">"Тректер бойынша толқындар"</string>
     <string name="radio_previous_station" formatted="false">"Алдыңғы станция"</string>
+    <string name="wave_fallback_title" formatted="false">"Интернет үзілгендегі музыка"</string>
+    <string name="wave_fallback_enable" formatted="false">"Автоматты түрде ауысу"</string>
+    <string name="wave_fallback_source" formatted="false">"Резервтік дереккөз"</string>
+    <string name="wave_fallback_offline_or_local" formatted="false">"Офлайн, бос болса — соңғы жергілікті тізім"</string>
+    <string name="wave_fallback_last_local" formatted="false">"Соңғы жергілікті тізім"</string>
+    <string name="wave_fallback_return" formatted="false">"Менің толқыныма оралу"</string>
+    <string name="wave_fallback_return_at_end" formatted="false">"Тректен кейін автоматты түрде"</string>
+    <string name="wave_fallback_return_manual" formatted="false">"Қолмен"</string>
+    <string name="wave_fallback_active" formatted="false">"@0@ · резерв"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="other">%d трек</item></plurals>
 </resources>

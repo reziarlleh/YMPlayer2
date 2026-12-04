@@ -247,6 +247,17 @@ press still resumes the last list you played, including a sixth one.
 track. It has its own row outside the five slots and disappears from the menu
 when you remove the last favorite.
 
+In 2.11.0, **Music when offline** in the Yandex profile settings is off by default.
+With it enabled, My Vibe plays all its prepared tracks before switching to the
+offline cache or last local list you selected as a fallback. The selected track
+starts at 0:00. If the connection comes back while My Vibe is still playing, the
+player fills the existing queue and keeps the current track and position.
+With automatic return enabled, the player starts preparing a new
+track once the connection has been stable for five seconds. When the audio is
+ready, the new My Vibe starts at the end of the fallback track and fills its queue
+with up to ten tracks. In manual mode, use the My Vibe shortcut to return. Pausing,
+stopping or choosing another source cancels the automatic transition.
+
 A Yandex track, artist, album or playlist has **Start … radio** in its More menu.
 The track menu places artist and album radio commands next to their own names.
 The chosen source is kept for subsequent recommendations and restoration.

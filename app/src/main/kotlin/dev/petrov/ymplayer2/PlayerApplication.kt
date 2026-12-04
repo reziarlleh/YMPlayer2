@@ -48,6 +48,7 @@ class PlayerApplication : Application(), PlaybackHost {
         playback.startCarClips { engine, changed -> CarClipPlayback(this, profile, engine, changed) }
     }
     val playbackStart by lazy { loadPlaybackStartSettings(this) }
+    val waveFallback by lazy { loadWaveFallbackSettings(this) }
     private val uiEntries = dev.petrov.ymplayer2.core.PlaybackUiEntries()
     private var interfacePlayJob: Job? = null
     /** One entry across the main/video Activities, excluding configuration handoffs. */
@@ -208,7 +209,9 @@ class PlayerApplication : Application(), PlaybackHost {
         streamQuality = { audioQuality.state.value.stream }, listened = history::record,
         waveFeedbackResult = { success -> scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             diagnostics.record(if (success) DiagnosticEvent.WAVE_FEEDBACK_SENT else DiagnosticEvent.WAVE_FEEDBACK_FAILED)
-        } }, diagnostic = diagnostics::record, networkAvailable = { internet.available.value }) }
+        } }, diagnostic = diagnostics::record, networkAvailable = { internet.available.value },
+        waveFallback = waveFallback, collections = { collections.state.value },
+        waveArtwork = { dev.petrov.ymplayer2.shell.prefetchTrackArtwork(this, it) }) }
     private val radioApi by lazy { dev.petrov.ymplayer2.yandex.YandexRadioApi(accounts) }
     override val radio by lazy { dev.petrov.ymplayer2.playback.AndroidRadio(this, playback, radioApi, scope, diagnostics::record) }
     val radioCatalog by lazy { dev.petrov.ymplayer2.core.RadioController(accounts, radioApi, radio, scope,
@@ -264,6 +267,7 @@ class PlayerApplication : Application(), PlaybackHost {
         history.clear(id)
         accounts.forgetProfile(id)
         playbackStart.remove(id)
+        waveFallback.remove(id)
         withContext(Dispatchers.IO) {
             listOf("playback", "local-list-queues", "local-list-progress", "launch-state", "radio", "radio-navigation", "clip-checkpoints",
                 "wave-settings", "appearance", "app-language", "skins", "yandex-devices").forEach { name ->

@@ -202,7 +202,10 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
         dev.petrov.ymplayer2.offline.AudioExporter(context, auth, online.api, offline, cacheLocation, viewModelScope)
     }
     var waveDelayMillis = 100L
+    var waveInitialId = 1
     var waveRequestGates: Map<Int, CompletableDeferred<Unit>> = emptyMap()
+    var waveArtworkUris: Map<Int, String> = emptyMap()
+    var waveArtworkLoader: suspend (Track) -> Unit = {}
     var waveFailure: MusicFailure? = null
     var waveFailuresRemaining = 0
     val waveRequests = mutableListOf<Int>()
@@ -219,17 +222,18 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
             delay(waveDelayMillis); waveRequestGates[id]?.await(); waveFailure?.let { throw MusicException(it) }
             if (waveFailuresRemaining > 0) { waveFailuresRemaining--; throw MusicException(MusicFailure.NETWORK) }
             val session = if (waveRecoveryNeedsDrainedCursor) "" else "session"
-            return WaveBatch(listOf(WaveTrack(onlineTrack(id), "batch$id", sessionId = session)), session, id.toString())
+            val track = onlineTrack(id).copy(artworkUri = waveArtworkUris[id])
+            return WaveBatch(listOf(WaveTrack(track, "batch$id", sessionId = session)), session, id.toString())
         }
         private suspend fun repeatedHistory(request: WaveRequest): WaveBatch = batch(4).copy(
             tracks = listOf(1, 2, 3, 1, 2).map { WaveTrack(onlineTrack(it), "repeated4") }, request = request)
         private suspend fun historyReply(request: WaveRequest): WaveBatch = batch(waveHistoryReply.last()).let { tail ->
             tail.copy(tracks = waveHistoryReply.map { WaveTrack(onlineTrack(it), "history", sessionId = tail.sessionId) }, request = request)
         }
-        override suspend fun start(profileId: String) = batch(1)
+        override suspend fun start(profileId: String) = batch(waveInitialId)
         override suspend fun start(profileId: String, request: WaveRequest): WaveBatch {
             waveSelections += request
-            return batch(1).copy(request = request)
+            return batch(waveInitialId).copy(request = request)
         }
         override suspend fun next(profileId: String, previous: WaveBatch): WaveBatch {
             if (waveHistoryReply.isNotEmpty()) return historyReply(previous.request)
@@ -259,8 +263,10 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
     val mediaFiles = dev.petrov.ymplayer2.library.LocalFileManager(context, (app as PlayerApplication).library, collections)
     val history = dev.petrov.ymplayer2.library.ListeningHistory(context, viewModelScope, "fixture-history.db")
     val launchDiagnostics = java.util.concurrent.CopyOnWriteArrayList<OperationDiagnostic>()
+    val waveFallback = WaveFallbackPreferences()
     val player = AndroidPlayback(context, library, viewModelScope, online, taste, waveApi, offline, streamQuality = { audioQuality.state.value.stream }, listened = history::record,
-        diagnostic = { launchDiagnostics += it }, networkAvailable = { internet.available.value })
+        diagnostic = { launchDiagnostics += it }, networkAvailable = { internet.available.value },
+        waveFallback = waveFallback, collections = { collections.state.value }, waveArtwork = { waveArtworkLoader(it) })
     val radioApi = RadioFixtureApi { fixtureTracks().first().uri!! }
     val radio = dev.petrov.ymplayer2.playback.AndroidRadio(context, player, radioApi, viewModelScope)
     val radioCatalog = RadioController(auth, radioApi, radio, viewModelScope)
@@ -303,7 +309,8 @@ class OnlineTestActivity : ComponentActivity() {
             })
             search = requireNotNull(model.yandexSearch)
             ShellApp(model, "Online fixture", onExit = ::finish, equalizer = { harness.equalizerRequests += it }, internet = harness.internet,
-                cacheLocation = harness.cacheLocation, exporter = harness.audioExporter, mediaFiles = harness.mediaFiles)
+                cacheLocation = harness.cacheLocation, exporter = harness.audioExporter, mediaFiles = harness.mediaFiles,
+                waveFallback = harness.waveFallback)
         } }
     }
 }
