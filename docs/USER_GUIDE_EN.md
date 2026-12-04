@@ -247,7 +247,7 @@ press still resumes the last list you played, including a sixth one.
 track. It has its own row outside the five slots and disappears from the menu
 when you remove the last favorite.
 
-In 2.11.0, **Music when offline** in the Yandex profile settings is off by default.
+In the 2.11.0 test build, **Music when offline** in the Yandex profile settings is off by default.
 With it enabled, My Vibe plays all its prepared tracks before switching to the
 offline cache or last local list you selected as a fallback. The selected track
 starts at 0:00. If the connection comes back while My Vibe is still playing, the
@@ -257,6 +257,13 @@ track once the connection has been stable for five seconds. When the audio is
 ready, the new My Vibe starts at the end of the fallback track and fills its queue
 with up to ten tracks. In manual mode, use the My Vibe shortcut to return. Pausing,
 stopping or choosing another source cancels the automatic transition.
+
+In the 2.11.0 player, tap **Lyrics** by the cover. When the lyrics have
+timestamps, the current line is highlighted and the text scrolls with the music.
+After scrolling by hand, tap **Jump to current line** to follow the music again.
+You can scroll plain lyrics manually. Tap **Cover** to return to the usual view.
+For a file on the device or USB, lyrics can come from an MP3 tag or a matching
+`.lrc` file next to the audio.
 
 A Yandex track, artist, album or playlist has **Start … radio** in its More menu.
 The track menu places artist and album radio commands next to their own names.
