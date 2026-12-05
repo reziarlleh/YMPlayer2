@@ -5,4 +5,5 @@
         <item name="android:colorAccent">#D77A50</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
+    <style name="MainActivityTheme" parent="AppTheme" />
 </resources>

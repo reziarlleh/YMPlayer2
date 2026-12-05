@@ -245,7 +245,7 @@ private fun RadioStation.identity() = "$slug:${streamSlug.orEmpty()}"
     val color = station?.logoColor?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: MaterialTheme.colorScheme.surfaceVariant
     Box(modifier.clip(MaterialTheme.shapes.medium).background(color), contentAlignment = Alignment.Center) {
         PublicArtwork(station?.logoUri, station?.name.orEmpty(), Modifier.fillMaxSize().padding(4.dp), ContentScale.Fit, "radio_artwork") {
-            SkinIcon(UiIcon.RADIO, null, Modifier.size(40.dp))
+            SkinIcon(UiIcon.ARTWORK, null, Modifier.fillMaxSize().padding(4.dp), tint = Color.Unspecified)
         }
     }
 }

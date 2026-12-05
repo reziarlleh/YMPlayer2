@@ -1,65 +1,129 @@
-"""Export the approved r5 mark without masks, for SVG, Compose and Android.
-
-Run with Python + shapely; render PNGs with render-brand.cjs + sharp.
-The historical approved SVG remains in docs/design/2026-10-01-brand-directions.
-"""
+"""Export the copper treatment from the approved monochrome YM outline."""
 from pathlib import Path
-import math
-from shapely.geometry import Polygon, LineString
-from shapely.ops import unary_union
-from shapely.affinity import affine_transform
+import re
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'docs/design/brand'
-OUT.mkdir(parents=True, exist_ok=True)
-COPPER, BG = '#D77A50', '#191715'
-y = Polygon([(5,18),(23,18),(40,42),(58,18),(75,18),(48,54),(48,84),(31,84),(31,54)])
-m = Polygon([(48,54),(75,18),(95,18),(95,84),(78,84),(78,42),(63,62)])
-cuts = unary_union([LineString([(5.5,110),(95.5,-10)]).buffer(1.4, cap_style='flat'),
-                    LineString([(50,60),(102.5,-10)]).buffer(1.4, cap_style='flat')])
-mark = affine_transform(unary_union([y,m]).difference(cuts), [1,-math.tan(math.radians(7)),0,1,4,0])
-def ring(coords):
-    return 'M' + 'L'.join(f'{x:.5f},{y:.5f}' for x,y in list(coords)[:-1]) + 'Z'
-path = ''.join(ring(p.exterior.coords) + ''.join(ring(h.coords) for h in p.interiors) for p in mark.geoms)
-def svg(body, w, h): return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg>\n'
-def glyph(color): return f'<path fill="{color}" fill-rule="evenodd" d="{path}"/>'
-(OUT / 'ym-logo.svg').write_text(svg(glyph(COPPER),100,100), encoding='utf-8')
-(OUT / 'ym-logo-mono.svg').write_text(svg(glyph('white'),100,100), encoding='utf-8')
-# Approved wide logos and TV banners are canonical outlined SVG sources.
-# Preserve their exact geometry; rendering needs no installed system font.
-for name in ['ym-wordmark-white.svg', 'ym-wordmark-black.svg', 'tv-banner.svg', 'tv-banner-light.svg']:
-    if not (OUT / name).is_file():
-        raise FileNotFoundError(f'Missing approved brand source: {name}')
-(OUT / 'launcher-preview.svg').write_text(svg(f'<rect width="108" height="108" rx="24" fill="{BG}"/><g transform="translate(20 18) scale(.72)">{glyph(COPPER)}</g>',108,108),encoding='utf-8')
+BRAND = ROOT / "docs/design/brand"
+RES = ROOT / "app/src/main/res"
+DESIGN = ROOT / "designsystem/src/main"
+ANDROID = "http://schemas.android.com/apk/res/android"
+AAPT = "http://schemas.android.com/aapt"
+SVG = "http://www.w3.org/2000/svg"
+BACKGROUND = "#191715"
 
-res = ROOT / 'app/src/main/res'
+OUTLINE = ElementTree.parse(BRAND / "ym-logo-mono.svg").find(f"{{{SVG}}}path").attrib["d"]
+CUT_FACE = re.findall(r"M[^Z]+Z", OUTLINE)[2]
+FACE_STOPS = [(0, "#F6B387"), (0.52, "#D77A50"), (1, "#B25332")]
+CUT_STOPS = [(0, "#FFD0A7"), (0.46, "#F4A171"), (1, "#CA663E")]
+FACE_LINE = (14, 18, 93, 83)
+CUT_LINE = (80, 18, 49, 56)
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+
+
+def svg(body, size):
+    return f'<svg xmlns="{SVG}" width="{size}" height="{size}" viewBox="0 0 {size} {size}">{body}</svg>'
+
+
+def svg_gradient(name, line, stops):
+    x1, y1, x2, y2 = line
+    items = "".join(f'<stop offset="{offset}" stop-color="{color}"/>' for offset, color in stops)
+    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" '
+            f'x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{items}</linearGradient>')
+
+
+GRADIENTS = ("<defs>" + svg_gradient("ym-face", FACE_LINE, FACE_STOPS)
+             + svg_gradient("ym-cut", CUT_LINE, CUT_STOPS) + "</defs>")
+
+
+def svg_glyph():
+    return (f'<path fill="url(#ym-face)" fill-rule="evenodd" d="{OUTLINE}"/>'
+            f'<path fill="url(#ym-cut)" d="{CUT_FACE}"/>')
+
+
 def vector(body, size=108):
-    return f'<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" android:viewportWidth="{size}" android:viewportHeight="{size}">\n{body}\n</vector>\n'
-foreground = f'<group android:translateX="20" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72"><path android:fillType="evenOdd" android:fillColor="{COPPER}" android:pathData="{path}"/></group>'
-(res / 'drawable/ic_launcher_foreground.xml').write_text(vector(foreground),encoding='utf-8')
-(res / 'drawable/ic_launcher.xml').write_text(vector(f'<path android:fillColor="{BG}" android:pathData="M0,0H108V108H0Z"/>{foreground}'),encoding='utf-8')
-for qualifier, body in [('mipmap-anydpi','<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/ic_launcher"/>'),
-                        ('mipmap-anydpi-v26',f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>')]:
-    (res / qualifier).mkdir(exist_ok=True)
-    (res / qualifier / 'ic_launcher.xml').write_text(body+'\n',encoding='utf-8')
-(res / 'values/brand.xml').write_text(f'<resources><color name="brand_background">{BG}</color></resources>\n',encoding='utf-8')
-kt = ROOT / 'designsystem/src/main/kotlin/dev/petrov/ymplayer2/designsystem/skin/YmBrandLogo.kt'
-kt.write_text('''package dev.petrov.ymplayer2.designsystem.skin
+    return (f'<vector xmlns:android="{ANDROID}" xmlns:aapt="{AAPT}" '
+            f'android:width="{size}dp" android:height="{size}dp" '
+            f'android:viewportWidth="{size}" android:viewportHeight="{size}">\n'
+            f'{body}\n</vector>')
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.unit.dp
 
-// Generated by tools/build-brand.py from the approved r5 silhouette.
-private const val YM_PATH = "'''+path+'''"
+def android_gradient(path, line, stops, indent):
+    x1, y1, x2, y2 = line
+    inner = indent + "    "
+    items = "\n".join(
+        f'{inner}        <item android:offset="{offset}" android:color="{color}" />'
+        for offset, color in stops
+    )
+    return (f'{indent}<path android:fillType="evenOdd" android:pathData="{path}">\n'
+            f'{inner}<aapt:attr name="android:fillColor">\n'
+            f'{inner}    <gradient android:startX="{x1}" android:startY="{y1}" '
+            f'android:endX="{x2}" android:endY="{y2}" android:type="linear">\n'
+            f'{items}\n{inner}    </gradient>\n{inner}</aapt:attr>\n{indent}</path>')
 
-internal fun ymBrandLogo(color: Color): ImageVector =
-    ImageVector.Builder("YMPlayer", 100.dp, 100.dp, 100f, 100f).apply {
-        addPath(PathParser().parsePathString(YM_PATH).toNodes(),
-            fill = SolidColor(color), pathFillType = PathFillType.EvenOdd)
-    }.build()
-''',encoding='utf-8')
-print('Generated approved r5 contours; approved wide SVG sources preserved')
+
+def vector_glyph(indent):
+    return "\n".join((android_gradient(OUTLINE, FACE_LINE, FACE_STOPS, indent),
+                      android_gradient(CUT_FACE, CUT_LINE, CUT_STOPS, indent)))
+
+
+write(BRAND / "ym-logo.svg", svg(GRADIENTS + svg_glyph(), 100))
+write(BRAND / "launcher-preview.svg", svg(
+    GRADIENTS + f'<rect width="108" height="108" rx="24" fill="{BACKGROUND}"/>'
+    f'<g transform="translate(20 18) scale(.72)">{svg_glyph()}</g>', 108))
+write(RES / "drawable/ic_launcher_foreground.xml", vector(
+    '    <group android:translateX="20" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">\n'
+    + vector_glyph("        ") + "\n    </group>"
+))
+# Android notifications use the alpha mask of this resource.
+write(RES / "drawable/ic_launcher.xml", vector(
+    f'    <path android:fillType="evenOdd" android:fillColor="#FFFFFF" android:pathData="{OUTLINE}" />', 100
+))
+
+# The moving reflection is clipped to the polished metal between the two cuts.
+shine = android_gradient("M-25,0H25V100H-25Z", (-25, 0, 25, 0),
+                         [(0, "#00FFFFFF"), (0.5, "#B3FFF0C9"), (1, "#00FFFFFF")], "            ")
+write(RES / "drawable-v31/ym_launch_icon.xml", vector(
+    '    <group android:translateX="26" android:translateY="26" android:scaleX="0.55" android:scaleY="0.55">\n'
+    + vector_glyph("        ") + "\n"
+    + f'        <clip-path android:pathData="{CUT_FACE}" />\n'
+    + '        <group android:name="reflection" android:translateX="20">\n'
+    + shine + "\n        </group>\n    </group>"
+))
+
+# Keep the outlined Player2 lettering on the common baseline.
+for name in ("ym-wordmark-white", "ym-wordmark-black", "tv-banner", "tv-banner-light"):
+    file = BRAND / f"{name}.svg"
+    text = re.sub(r'<defs>.*?</defs>', "", file.read_text(encoding="utf-8"), count=1)
+    mark = r'<g id="ym-copper".*?</g>|<path transform="translate\(-6\.78988 -18\.0\)"[^>]*/>'
+    text, count = re.subn(mark, f'<g id="ym-copper" transform="translate(-6.78988 -18.0)">{svg_glyph()}</g>', text)
+    assert count == 1, file
+    end = text.index(">") + 1
+    write(file, text[:end] + GRADIENTS + text[end:])
+
+for suffix in ("white", "black"):
+    file = DESIGN / f"res/drawable/ym_wide_{suffix}.xml"
+    text = file.read_text(encoding="utf-8")
+    if "xmlns:aapt" not in text:
+        text = text.replace(f'xmlns:android="{ANDROID}"', f'xmlns:android="{ANDROID}" xmlns:aapt="{AAPT}"')
+    group = r'(<group android:translateX="-6\.78988" android:translateY="-18">).*?(        </group>)'
+    text, count = re.subn(group, lambda match: match[1] + "\n" + vector_glyph("            ") + "\n" + match[2],
+                          text, count=1, flags=re.S)
+    assert count == 1, file
+    write(file, text)
+
+kt = DESIGN / "kotlin/dev/petrov/ymplayer2/designsystem/skin/YmBrandLogo.kt"
+template = kt.read_text(encoding="utf-8")
+constants = (f'private const val YM_PATH = "{OUTLINE}"\n'
+             f'private const val CUT_FACE = "{CUT_FACE}"')
+template = re.sub(r'private const val YM_PATH = "[^"]*"(?:\n+private const val CUT_FACE = "[^"]*")?', constants, template)
+for name, stops in (("faceStops", FACE_STOPS), ("cutStops", CUT_STOPS)):
+    colors = ", ".join(f'{offset:g}f to Color(0xFF{color[1:]})' for offset, color in stops)
+    template = re.sub(rf'private val {name} = arrayOf\([^\n]*\)',
+                      f'private val {name} = arrayOf({colors})', template)
+write(kt, template)
+print("Generated the copper artwork from the approved YM silhouette.")

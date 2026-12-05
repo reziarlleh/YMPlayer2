@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Edit/replace vectors here; feature screens use roles, never these assets. */
@@ -55,6 +54,6 @@ val PrismIcons: Map<UiIcon, ImageVector> = mapOf(
     UiIcon.PLAYLIST to Icons.AutoMirrored.Filled.QueueMusic,
     UiIcon.OFFLINE to Icons.Default.OfflinePin,
     UiIcon.ADD to Icons.Default.Add,
-    UiIcon.BRAND to ymBrandLogo(Color.White),
-    UiIcon.ARTWORK to ymBrandLogo(Color(0xFFD77A50)),
+    UiIcon.BRAND to ymBrandLogo(monochrome = true),
+    UiIcon.ARTWORK to ymBrandLogo(),
 )
