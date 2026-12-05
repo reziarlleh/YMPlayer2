@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "packageName": "dev.petrov.ymplayer2",
-  "versionCode": 175,
-  "versionName": "2.11.0-build175",
+  "versionCode": 177,
+  "versionName": "2.11.1-build177",
   "channel": "stable",
   "minSdk": 23,
-  "publishedAt": "2026-12-04T07:23:48.4242771Z",
-  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175",
-  "releaseNotes": "В плеере появился текст песни с прокруткой по музыке. При потере связи «Моя волна» может перейти на офлайн или локальный список. Когда интернет возвращается, восстанавливается очередь. Обложки готовятся вместе с аудио.",
+  "publishedAt": "2026-12-05T03:55:36.8572856Z",
+  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177",
+  "releaseNotes": "Обновлён логотип YMPlayer2, экран запуска и оформление пустых обложек.",
   "apk": {
-    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.11.0-build175/YMPlayer-2.11.0-build175.apk",
-    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.0-build175/releases/2.11.0-build175/YMPlayer-2.11.0-build175.apk",
-    "sizeBytes": 5017849,
-    "sha256": "2dd7bbf421f916c21d91a5ff1996caad1a00be3454a684a9a045a23b9bb70cd3"
+    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.11.1-build177/YMPlayer-2.11.1-build177.apk",
+    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.1-build177/releases/2.11.1-build177/YMPlayer-2.11.1-build177.apk",
+    "sizeBytes": 5096358,
+    "sha256": "7098198d558284fac5c8d72d5295cfe9f644a5d278938b2374b6d44fa6929585"
   }
 }

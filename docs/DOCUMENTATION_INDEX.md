@@ -1,10 +1,11 @@
 # Документация YMPlayer2
 
-Текущий стабильный выпуск — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175). [Предыдущий выпуск 2.10.1-build168](PLAN_2_10_1.md).
+Текущий стабильный выпуск — [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177). [Предыдущий выпуск 2.11.0-build175](PLAN_2_11_0.md).
 
 [Руководство пользователя](USER_GUIDE.md) · [English user guide](USER_GUIDE_EN.md).
 [Тексты песен](USER_GUIDE.md#тексты-песен) · [музыка при потере интернета](USER_GUIDE.md#музыка-при-потере-интернета) · [подключение Android Auto](USER_GUIDE.md#android-auto-со-смартфона).
 
+[План 2.11.1](PLAN_2_11_1.md) · медная монограмма, пустые обложки, экран запуска и публикация.
 [План 2.11.0](PLAN_2_11_0.md) · автоматический резерв Волны, восстановление очереди, обложки и тексты песен.
 
 [Внедрение Android Auto в 2.10.0](ANDROID_AUTO_2_10_0.md) · [сверка документации Build 162 от 27 ноября](DOCUMENTATION_AUDIT_2_10_0.md).

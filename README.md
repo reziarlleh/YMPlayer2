@@ -12,11 +12,11 @@ YMPlayer2 — самостоятельное приложение. Для раб
   <img src="docs/design/brand/tv-banner.png" width="640" alt="YMPlayer2">
 </p>
 
-**[Скачать APK — 2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/latest)** ·
+**[Скачать APK — 2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/latest)** ·
 [Что нового](CHANGELOG.md) ·
 [Обсуждение и APK на 4PDA](https://4pda.to/forum/index.php?showtopic=1127108)
 
-[Резервная загрузка APK](https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.0-build175/releases/2.11.0-build175/YMPlayer-2.11.0-build175.apk) ·
+[Резервная загрузка APK](https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.1-build177/releases/2.11.1-build177/YMPlayer-2.11.1-build177.apk) ·
 [Руководство пользователя](docs/USER_GUIDE.md) · [English user guide](docs/USER_GUIDE_EN.md).
 
 Требуется **Android 6.0 или новее**. Обновление поверх установленной версии 2.x сохраняет

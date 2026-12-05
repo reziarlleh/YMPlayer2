@@ -1,0 +1,14 @@
+{
+  "sdk": 23,
+  "before": {
+    "versionName": "2.11.0-build175",
+    "firstInstallTime": "2026-11-17 07:39:48",
+    "versionCode": "175 targetSdk=36"
+  },
+  "after": {
+    "versionName": "2.11.1-build177",
+    "firstInstallTime": "2026-11-17 07:39:48",
+    "versionCode": "177 targetSdk=36"
+  },
+  "start": "Starting: Intent { cmp=dev.petrov.ymplayer2/.MainActivity }\r\r\nStatus: ok\r\r\nActivity: dev.petrov.ymplayer2/.MainActivity\r\r\nThisTime: 2163\r\r\nTotalTime: 2163\r\r\nWaitTime: 2179\r\r\nComplete\r\r\n"
+}

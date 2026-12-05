@@ -1,6 +1,6 @@
 # YMPlayer2 — user guide
 
-Current stable release — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175).
+Current stable release — [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177).
 
 YMPlayer2 plays music from your device and USB storage, Yandex Music, internet
 radio and music videos. Version 2.11.0 adds [lyrics](#lyrics) and
@@ -98,6 +98,8 @@ the full player.
 seconds to close the interface. Background playback can still be controlled
 from the media notification and media buttons.
 
+When artwork is missing, the player shows the copper YM logo on the selected skin’s background.
+
 <p align="center"><img src="user-guide/build175/tv-player.png" width="800" alt="YMPlayer2 on Android TV with the header and left navigation"></p>
 
 *Illustrations below include earlier stable releases with Russian labels. They
@@ -133,7 +135,7 @@ moves to another control. Regular lists offer shuffle and repeat.
 Yandex lists with a known source also offer continuation with My Vibe.
 In My Vibe, Yandex chooses the next tracks, so shuffle and repeat are hidden.
 
-<p align="center"><img src="user-guide/build175/phone-player.png" width="280" alt="Player with artwork, track information and playback controls"><img src="user-guide/build175/phone-library.png" width="280" alt="Local music folder and the separate Yandex Music tab"></p>
+<p align="center"><img src="user-guide/build177/phone-player.png" width="280" alt="Player with the copper logo, placeholder artwork and playback controls"><img src="user-guide/build175/phone-library.png" width="280" alt="Local music folder and the separate Yandex Music tab"></p>
 
 ## Lyrics
 
@@ -745,7 +747,7 @@ tokens and live sign-in codes out of public reports.
 the version, GitHub link, donation button and QR code. Scan the QR code with
 your phone when using a TV; it leads to the same donation page as the button.
 
-<p align="center"><img src="user-guide/build175/phone-about-en.png" width="280" alt="About with version 2.11.0-build175, project link and donation QR code"></p>
+<p align="center"><img src="user-guide/build177/phone-about.png" width="280" alt="About with version 2.11.1-build177, project link and donation QR code"></p>
 
 ## Quick troubleshooting
 

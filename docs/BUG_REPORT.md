@@ -1,6 +1,6 @@
 # Багрепорт YMPlayer2
 
-Текущий стабильный выпуск — [2.11.0-build175](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.0-build175).
+Текущий стабильный выпуск — [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177).
 
 ## Исправление в 2.11.0
 

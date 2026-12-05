@@ -1,0 +1,6 @@
+{
+  "playing": "state=PlaybackState {state=3, position=51377, buffered position=116500, speed=1.0, updated=730899, actions=7339979, custom actions=[], active item id=0, error=null}",
+  "version": "2.11.1-build177",
+  "paused": "state=PlaybackState {state=2, position=53928, buffered position=116500, speed=0.0, updated=733509, actions=7339981, custom actions=[], active item id=0, error=null}",
+  "sdk": 23
+}
