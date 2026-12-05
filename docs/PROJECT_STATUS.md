@@ -1,6 +1,6 @@
 # Текущий статус YMPlayer2
 
-Стабильный выпуск [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177) для Android 6.0 и новее получил оформление «Медный срез». Новый знак используется в шапке плеера, иконке, баннере Android TV и на месте пустой обложки. [План и проверки](PLAN_2_11_1.md).
+Стабильный выпуск [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177) для Android 6.0 и новее опубликован 5 декабря 2026 года. Новый знак «Медный срез» используется в шапке плеера, иконке, баннере Android TV и на месте пустой обложки. [План и проверки](PLAN_2_11_1.md) · [сообщение на 4PDA](https://4pda.to/forum/index.php?showtopic=1127108&view=findpost&p=146358966).
 
 [Руководство пользователя](USER_GUIDE.md) · [English user guide](USER_GUIDE_EN.md) · [сверка и снимки Build 177](USER_GUIDE_VERIFICATION.md).
 
