@@ -861,5 +861,14 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="lyrics_missing" formatted="false">"Lyrics unavailable"</string>
     <string name="lyrics_failed" formatted="false">"Couldn’t load lyrics"</string>
     <string name="lyrics_follow" formatted="false">"Jump to current line"</string>
+    <string name="skin_backdrop" formatted="false">"Background"</string>
+    <string name="skin_default_bg" formatted="false">"Skin default"</string>
+    <string name="skin_plain" formatted="false">"Solid"</string>
+    <string name="skin_aurora" formatted="false">"Aurora"</string>
+    <string name="skin_waves" formatted="false">"Waves"</string>
+    <string name="skin_weave" formatted="false">"Fabric"</string>
+    <string name="skin_grid" formatted="false">"Grid"</string>
+    <string name="skin_used" formatted="false">"Another profile uses this skin."</string>
+    <string name="skin_invalid_bg" formatted="false">"Invalid skin background"</string>
     <plurals name="track_count"><item quantity="one">%d track</item><item quantity="other">%d tracks</item></plurals>
 </resources>

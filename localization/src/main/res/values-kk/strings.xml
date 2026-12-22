@@ -861,5 +861,14 @@
     <string name="lyrics_missing" formatted="false">"Мәтін қолжетімсіз"</string>
     <string name="lyrics_failed" formatted="false">"Мәтін жүктелмеді"</string>
     <string name="lyrics_follow" formatted="false">"Ағымдағы жолға"</string>
+    <string name="skin_backdrop" formatted="false">"Фон"</string>
+    <string name="skin_default_bg" formatted="false">"Скиннен"</string>
+    <string name="skin_plain" formatted="false">"Бір түсті"</string>
+    <string name="skin_aurora" formatted="false">"Шұғыла"</string>
+    <string name="skin_waves" formatted="false">"Толқындар"</string>
+    <string name="skin_weave" formatted="false">"Мата"</string>
+    <string name="skin_grid" formatted="false">"Тор"</string>
+    <string name="skin_used" formatted="false">"Бұл скин басқа профильде таңдалған."</string>
+    <string name="skin_invalid_bg" formatted="false">"Скин фоны жарамсыз"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="other">%d трек</item></plurals>
 </resources>

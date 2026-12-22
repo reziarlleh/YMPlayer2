@@ -28,16 +28,14 @@ class InterfaceScaleTest {
         val activity = compose.activity
         val originalWidth = compose.onNodeWithTag("profiles").fetchSemanticsNode().boundsInRoot.width
         editor()
-        val previewWidth = compose.onNodeWithTag("scale_preview_play").performScrollTo().fetchSemanticsNode().boundsInRoot.width
+        val slider = compose.onNodeWithTag("scale_slider").fetchSemanticsNode().boundsInRoot
         val editorWidth = compose.onNodeWithTag("scale_reset").performScrollTo().fetchSemanticsNode().boundsInRoot.width
         compose.onNodeWithTag("scale_slider").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(150f) }
         compose.onNodeWithTag("scale_value").assertTextEquals("150%")
-        assertEquals(150, preferences.read())
+        assertEquals(100, preferences.read())
         assertSame(activity, compose.activity)
-        val largeWidth = compose.onNodeWithTag("scale_preview_play").performScrollTo().fetchSemanticsNode().boundsInRoot.width
-        assertEquals(previewWidth * 1.5f, largeWidth, 2f)
-        assertEquals("Editor navigation stays usable at every scale", originalWidth,
-            compose.onNodeWithTag("profiles").fetchSemanticsNode().boundsInRoot.width, 2f)
+        assertEquals(slider, compose.onNodeWithTag("scale_slider").fetchSemanticsNode().boundsInRoot)
+        assertEquals(originalWidth * 1.5f, compose.onNodeWithTag("profiles").fetchSemanticsNode().boundsInRoot.width, 2f)
         assertEquals("Scale editor must not move under a dragging finger", editorWidth,
             compose.onNodeWithTag("scale_reset").performScrollTo().fetchSemanticsNode().boundsInRoot.width, 2f)
         compose.onNodeWithTag("scale_reset").performScrollTo().performClick()
@@ -47,6 +45,8 @@ class InterfaceScaleTest {
     @Test fun persistedScaleSurvivesRecreationAndBackReturnsToSettings() {
         editor()
         repeat(3) { compose.onNodeWithTag("scale_increase").performClick() }
+        compose.onNodeWithTag("scale_apply").performClick()
+        compose.onNodeWithTag("settings_scale").performScrollTo().performClick()
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("scale_value").assertTextEquals("130%")
         assertEquals(130, preferences.read())
@@ -62,7 +62,10 @@ class InterfaceScaleTest {
         compose.onNodeWithTag("scale_value").assertTextEquals("110%")
         slider.performKeyInput { pressKey(Key.DirectionDown) }
         slider.assertIsNotFocused()
-        assertEquals(110, preferences.read())
+        assertEquals(100, preferences.read())
+        compose.onNodeWithTag("scale_cancel").performClick()
+        compose.onNodeWithTag("settings_scale").performScrollTo().performClick()
+        compose.onNodeWithTag("scale_value").assertTextEquals("100%")
     }
     @Test fun controlsRemainInsideViewportAcrossScaleRange() {
         compose.onNodeWithTag("player_play").performClick()

@@ -168,14 +168,20 @@ private val destinations get() = listOf(
             else -> navigate("player")
         }
     }
-    // Keep the scale editor, including its navigation, stable during a drag.
-    // Its explicit preview uses the selected size; every other page uses it directly.
-    CompositionLocalProvider(
-        LocalDensity provides (if (route == "interface_scale") LocalUnscaledDensity.current ?: density else density),
-        androidx.compose.ui.platform.LocalConfiguration provides (if (route == "interface_scale") LocalUnscaledConfiguration.current
-            ?: androidx.compose.ui.platform.LocalConfiguration.current else androidx.compose.ui.platform.LocalConfiguration.current)) {
-    PrismTheme(theme, skin) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
+    val scale = LocalInterfaceScale.current
+    val skinState = skins?.state?.collectAsStateWithLifecycle()?.value
+    val editingSkin = route == "skins"
+    val editingScale = route == "interface_scale"
+    DisposableEffect(editingSkin, editingScale, playback.profileId) {
+        onDispose {
+            if (editingSkin) skins?.cancelPreview()
+            if (editingScale) scale?.cancel?.invoke()
+        }
+    }
+    val visibleSkin = if (editingSkin) skinState?.displayed ?: skin else skin
+    val backdrop = if (editingSkin) skinState?.backdrop else skinState?.background
+    PrismTheme(theme, visibleSkin) {
+        BoxWithConstraints(Modifier.fillMaxSize().skinBackground(backdrop ?: visibleSkin.backdrop, MaterialTheme.colorScheme).safeDrawingPadding()) {
             val rail = maxWidth >= 600.dp || (LocalUnscaledConfiguration.current?.screenWidthDp ?: maxWidth.value.toInt()) >= 480 && maxWidth > maxHeight * 1.3f
             val widePlayer = maxWidth >= 960.dp && maxHeight >= 500.dp
             val short = maxHeight < 480.dp
@@ -183,7 +189,8 @@ private val destinations get() = listOf(
             val typingInShortWindow = short && WindowInsets.ime.getBottom(density) > 0
             val imeVisible = WindowInsets.ime.getBottom(density) > 0
             SideEffect { diagnosticScreen(route, imeVisible, maxWidth.value.toInt(), maxHeight.value.toInt()) }
-            Column(Modifier.fillMaxSize().testTag("shell_layout")) {
+            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).fillMaxWidth().testTag("shell_layout")) {
                 if (!typingInShortWindow) Row(Modifier.fillMaxWidth().testTag("shell_header").padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (route != "player") ActionIcon(UiIcon.BACK, tr(Msg.msg_1a9fb1f3cf8e), { dispatcher?.onBackPressed() }, Modifier.testTag("navigate_up"))
                     Column(Modifier.weight(1f).heightIn(min = 48.dp).prismFocus().clickable(onClickLabel = tr(Msg.msg_eca626bab07b), role = Role.Button) { aboutOpen = true }.testTag("about_logo").padding(vertical = 6.dp)) {
@@ -235,7 +242,7 @@ private val destinations get() = listOf(
                                 // Each route/profile owns its scroll, filters, detail and text field state.
                                 holder.SaveableStateProvider("${playback.profileId}:$route") {
                                     when (route) {
-                                        "player" -> PlayerViewportFit { PlayerScreen(playback, model.player, widePlayer, short, { navigate("queue") }, demo, { navigate("folders") }, model.taste, { navigate("account") }, openArtist, equalizer, model.cloudPlaylists, model.collections, model.offline,
+                                        "player", "interface_scale" -> PlayerViewportFit { PlayerScreen(playback, model.player, widePlayer, short, { navigate("queue") }, demo, { navigate("folders") }, model.taste, { navigate("account") }, openArtist, equalizer, model.cloudPlaylists, model.collections, model.offline,
                                             accountAction = { requestAccount(AccountAction(it)) }, lyrics = model.lyrics) }
                                         "artist" -> model.online?.let { OnlineScreen(it, model.player, false, { navigate("account") }, model.taste, artist = openArtist, standalone = true, closeArtist = closeArtist, playlists = model.cloudPlaylists, exporter = exporter) }
                                         "library" -> LibraryWorkspace(model, playback, mediaFiles, cloudLibrary,
@@ -284,7 +291,6 @@ private val destinations get() = listOf(
                                         }
                                         "settings" -> SettingsScreen(version, demoCatalogState, { demoCatalogState = it }, demo, model.offline?.let { { navigate("offline_settings") } }, model.audioQuality?.let { { navigate("quality") } }, diagnostics?.let { { navigate("diagnostics") } }, sideBar?.let { { navigate("sidebar") } }, updates?.let { { navigate("updates") } }, about = { aboutOpen = true })
                                         "language" -> LanguageScreen()
-                                        "interface_scale" -> InterfaceScaleScreen()
                                         "skins" -> skins?.let { SkinsScreen(it, importSkin) }
                                         "diagnostics" -> diagnostics?.let { DiagnosticsScreen(it) }
                                         "sidebar" -> sideBar?.let { SideBarScreen(it) }
@@ -311,6 +317,8 @@ private val destinations get() = listOf(
                     }
                 }
             }
+            if (editingScale) InterfaceScaleScreen { navigate("profile_settings") }
+            }
             model.cloudPlaylists?.let { CloudPlaylistDialog(it) }
             if (exitAt != null) Snackbar(Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + if (rail) 0.dp else with(density) { bottomBarHeight.toDp() }).testTag("exit_hint")) {
                 Text(tr(Msg.msg_5779b6589ef5))
@@ -326,7 +334,7 @@ private val destinations get() = listOf(
             val offer = updateState.offer
             if (updateState.prompt && offer != null) UpdatePrompt(updates, offer)
         }
-    } }
+    }
 }
 
 @Composable private fun MiniPlayer(state: PlaybackState, player: PlaybackController, open: () -> Unit, queue: () -> Unit) {

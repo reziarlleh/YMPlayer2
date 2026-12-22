@@ -856,5 +856,14 @@ enum class Msg(val source: String, val english: String, val resource: Int) {
     lyrics_loading("Загрузка текста…", "Loading lyrics…", R.string.lyrics_loading),
     lyrics_missing("Текст недоступен", "Lyrics unavailable", R.string.lyrics_missing),
     lyrics_failed("Не удалось загрузить текст", "Couldn’t load lyrics", R.string.lyrics_failed),
-    lyrics_follow("К текущей строке", "Jump to current line", R.string.lyrics_follow);
+    lyrics_follow("К текущей строке", "Jump to current line", R.string.lyrics_follow),
+    skin_backdrop("Фон", "Background", R.string.skin_backdrop),
+    skin_default_bg("Из скина", "Skin default", R.string.skin_default_bg),
+    skin_plain("Однотонный", "Solid", R.string.skin_plain),
+    skin_aurora("Сияние", "Aurora", R.string.skin_aurora),
+    skin_waves("Волны", "Waves", R.string.skin_waves),
+    skin_weave("Ткань", "Fabric", R.string.skin_weave),
+    skin_grid("Сетка", "Grid", R.string.skin_grid),
+    skin_used("Этот скин выбран в другом профиле.", "Another profile uses this skin.", R.string.skin_used),
+    skin_invalid_bg("Недопустимый фон скина", "Invalid skin background", R.string.skin_invalid_bg);
 }

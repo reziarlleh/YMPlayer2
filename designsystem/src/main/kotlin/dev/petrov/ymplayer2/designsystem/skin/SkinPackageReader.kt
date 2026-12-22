@@ -55,7 +55,7 @@ object SkinPackageReader {
         val manifestBytes = files["manifest.json"] ?: fail("В корне нет manifest.json")
         checkSkin(manifestBytes.size <= 65536, "Manifest слишком большой")
         val manifest = json(manifestBytes)
-        keys(manifest, setOf("schemaVersion", "id", "name", "author", "description", "dark", "light", "icons", "artwork"))
+        keys(manifest, setOf("schemaVersion", "id", "name", "author", "description", "dark", "light", "icons", "artwork", "background"))
         checkSkin(manifest.opt("schemaVersion") == 1, "Версия формата скина не поддерживается")
         val id = string(manifest, "id", 64)
         checkSkin(id != "prism" && id.matches(Regex("[a-z0-9][a-z0-9._-]{0,63}")), "Недопустимый ID скина")
@@ -82,7 +82,10 @@ object SkinPackageReader {
             ArtworkPalette((0 until colors.length()).map { index -> color(colors.get(index)) }, color(it.get("end")))
         } ?: PrismSkin.artwork
         SkinPackage(PrismSkin.copy(id = id, name = name, dark = palette(objectOrNull(manifest, "dark"), PrismSkin.dark),
-            light = palette(objectOrNull(manifest, "light"), PrismSkin.light), icons = icons, artwork = artwork), author, description, bytes.copyOf())
+            light = palette(objectOrNull(manifest, "light"), PrismSkin.light), icons = icons, artwork = artwork,
+            backdrop = if (!manifest.has("background")) Backdrop.PLAIN else
+                Backdrop.entries.firstOrNull { it.name.lowercase() == string(manifest, "background", 24) }
+                    ?: fail("Недопустимый фон скина")), author, description, bytes.copyOf())
     } catch (e: SkinPackageException) { throw e } catch (_: Exception) { fail("Не удалось прочитать пакет скина: проверьте ZIP и JSON") }
 
     private fun vector(json: JSONObject, name: String): ImageVector {

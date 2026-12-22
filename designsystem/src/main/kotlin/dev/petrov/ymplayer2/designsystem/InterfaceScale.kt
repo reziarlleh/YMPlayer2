@@ -39,8 +39,8 @@ class InterfaceScalePreferences(context: Context) {
     }
 }
 
-data class InterfaceScaleState(val percent: Int, val save: (Int, Boolean) -> Unit,
-    val finish: () -> Unit, val adjust: (Int) -> Unit)
+data class InterfaceScaleState(val percent: Int, val preview: (Int) -> Unit,
+    val applyPreview: () -> Unit, val cancel: () -> Unit)
 val LocalInterfaceScale = staticCompositionLocalOf<InterfaceScaleState?> { null }
 val LocalUnscaledDensity = staticCompositionLocalOf<Density?> { null }
 val LocalUnscaledConfiguration = staticCompositionLocalOf<Configuration?> { null }
@@ -48,9 +48,11 @@ val LocalUnscaledConfiguration = staticCompositionLocalOf<Configuration?> { null
 @Composable fun InterfaceScale(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context.applicationContext) { InterfaceScalePreferences(context) }
-    var percent by remember(preferences) { mutableIntStateOf(preferences.read()) }
+    var saved by remember(preferences) { mutableIntStateOf(preferences.read()) }
+    var draft by remember(preferences) { mutableStateOf<Int?>(null) }
+    val percent = draft ?: saved
     DisposableEffect(preferences) {
-        val close = preferences.observe { percent = preferences.read() }
+        val close = preferences.observe { saved = preferences.read(); draft = null }
         onDispose(close)
     }
     val density = LocalDensity.current
@@ -65,6 +67,8 @@ val LocalUnscaledConfiguration = staticCompositionLocalOf<Configuration?> { null
     } }
     CompositionLocalProvider(LocalDensity provides scaledDensity, LocalConfiguration provides scaledConfiguration,
         LocalUnscaledDensity provides density, LocalUnscaledConfiguration provides configuration,
-        LocalInterfaceScale provides InterfaceScaleState(percent, preferences::save,
-            { preferences.save(preferences.read()) }, { delta -> preferences.save(preferences.read() + delta) }), content = content)
+        LocalInterfaceScale provides InterfaceScaleState(percent,
+            { draft = InterfaceScalePreferences.normalize(it) },
+            { draft?.let { preferences.save(it); saved = it }; draft = null },
+            { draft = null }), content = content)
 }

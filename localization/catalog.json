@@ -13715,5 +13715,149 @@
       "es": "Ir a la línea actual",
       "uk": "До поточного рядка"
     }
+  },
+  {
+    "key": "skin_backdrop",
+    "source": "Фон",
+    "english": "Background",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Фон",
+      "fr": "Fond",
+      "de": "Hintergrund",
+      "kk": "Фон",
+      "es": "Fondo",
+      "uk": "Тло"
+    }
+  },
+  {
+    "key": "skin_default_bg",
+    "source": "Из скина",
+    "english": "Skin default",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Са скіна",
+      "fr": "Du thème",
+      "de": "Vom Skin",
+      "kk": "Скиннен",
+      "es": "Del tema",
+      "uk": "Зі скіна"
+    }
+  },
+  {
+    "key": "skin_plain",
+    "source": "Однотонный",
+    "english": "Solid",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Аднатонны",
+      "fr": "Uni",
+      "de": "Einfarbig",
+      "kk": "Бір түсті",
+      "es": "Liso",
+      "uk": "Однотонне"
+    }
+  },
+  {
+    "key": "skin_aurora",
+    "source": "Сияние",
+    "english": "Aurora",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Ззянне",
+      "fr": "Aurore",
+      "de": "Polarlicht",
+      "kk": "Шұғыла",
+      "es": "Aurora",
+      "uk": "Сяйво"
+    }
+  },
+  {
+    "key": "skin_waves",
+    "source": "Волны",
+    "english": "Waves",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Хвалі",
+      "fr": "Vagues",
+      "de": "Wellen",
+      "kk": "Толқындар",
+      "es": "Ondas",
+      "uk": "Хвилі"
+    }
+  },
+  {
+    "key": "skin_weave",
+    "source": "Ткань",
+    "english": "Fabric",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Тканіна",
+      "fr": "Tissu",
+      "de": "Gewebe",
+      "kk": "Мата",
+      "es": "Tejido",
+      "uk": "Тканина"
+    }
+  },
+  {
+    "key": "skin_grid",
+    "source": "Сетка",
+    "english": "Grid",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Сетка",
+      "fr": "Grille",
+      "de": "Raster",
+      "kk": "Тор",
+      "es": "Cuadrícula",
+      "uk": "Сітка"
+    }
+  },
+  {
+    "key": "skin_used",
+    "source": "Этот скин выбран в другом профиле.",
+    "english": "Another profile uses this skin.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Гэты скін выбраны ў іншым профілі.",
+      "fr": "Un autre profil utilise ce thème.",
+      "de": "Ein anderes Profil verwendet diesen Skin.",
+      "kk": "Бұл скин басқа профильде таңдалған.",
+      "es": "Otro perfil utiliza este tema.",
+      "uk": "Цей скін вибрано в іншому профілі."
+    }
+  },
+  {
+    "key": "skin_invalid_bg",
+    "source": "Недопустимый фон скина",
+    "english": "Invalid skin background",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SkinsScreen.kt"
+    ],
+    "translations": {
+      "be": "Недапушчальны фон скіна",
+      "fr": "Fond du thème incorrect",
+      "de": "Ungültiger Skin-Hintergrund",
+      "kk": "Скин фоны жарамсыз",
+      "es": "Fondo del tema no válido",
+      "uk": "Неприпустиме тло скіна"
+    }
   }
 ]

@@ -1,0 +1,11 @@
+{
+  "minSdk": 23,
+  "builtAtUtc": "2026-12-22T17:02:29.2929621Z",
+  "versionName": "2.11.2-build178",
+  "updateChannel": "stable",
+  "channel": "stable",
+  "sha256": "dcf3c59289379b2c23c888330d0796538d4b557b140ae5c73f71f79794a45237",
+  "applicationId": "dev.petrov.ymplayer2",
+  "runtimeAcceptance": "pending",
+  "versionCode": 178
+}

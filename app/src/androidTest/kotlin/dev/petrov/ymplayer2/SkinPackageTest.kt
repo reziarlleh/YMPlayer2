@@ -33,6 +33,11 @@ class SkinPackageTest {
         try { SkinPackageReader.readBytes(bytes); fail("Package must be rejected") }
         catch (expected: SkinPackageException) { assertFalse(expected.message.isNullOrBlank()) }
     }
+    @Test fun backgroundSupportsOnlyKnownPresets() {
+        val data = archive(manifest().put("background", "waves"))
+        assertEquals(Backdrop.WAVES, SkinPackageReader.readBytes(data).skin.backdrop)
+        rejected(archive(manifest().put("background", "unknown")))
+    }
     @Test fun partialPaletteAndVectorInheritOtherRoles() {
         val m = manifest().put("dark", JSONObject().put("primary", "#7FABC5"))
             .put("icons", JSONObject().put("PLAY", "icons/play.json"))
@@ -87,7 +92,7 @@ class SkinPackageTest {
         try {
             val repo = SkinRepository(context, scope, store)
             withTimeout(10000) { repo.state.first { it.ready } }
-            assertEquals(4, repo.state.value.choices.size)
+            assertEquals(8, repo.state.value.choices.size)
             repo.inspect(Uri.fromFile(source)).join()
             assertEquals("prism", repo.state.value.active.id)
             assertEquals("custom", repo.state.value.preview?.skin?.id)

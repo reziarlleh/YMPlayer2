@@ -1,6 +1,6 @@
 # YMPlayer2 — user guide
 
-Current stable release — [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177).
+Current stable release — [2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178).
 
 YMPlayer2 plays music from your device and USB storage, Yandex Music, internet
 radio and music videos. Version 2.11.0 adds [lyrics](#lyrics) and
@@ -647,12 +647,25 @@ name. Changing language keeps playback running and leaves your music, playlist
 and skin names unchanged.
 From2.8.0 the language choice is saved separately for each user.
 
+### Skins and backgrounds in 2.11.2
+
+Under **Profiles → Profile settings → Skins**, tap a card to preview the colors
+throughout the screen, including the header and navigation. Jade (Нефрит), Iris
+(Ирис), Ruby (Рубин) and Amber (Янтарь) join the four existing skins.
+
+Scroll the **Background** row sideways to see **Skin default**, **Solid**,
+**Aurora**, **Waves**, **Fabric** and **Grid**. Each card previews its own background.
+You can also change just the background of your current skin. **Apply** saves both
+choices for this profile. **Cancel** or leaving without applying restores the previous
+appearance. Before deleting or replacing an imported skin, switch every profile using it to another skin.
+
+<p align="center"><img src="user-guide/build178/phone-skins-en.png" width="280" alt="YMPlayer2 · skins · Build 178"></p>
+
 In **Profiles → Profile settings**, **Appearance** chooses Dark, Light or System. The choice is saved immediately
 and survives app termination. System follows Android’s current light or dark theme. **Skins** chooses the palette and
 supported icon artwork. Built-in Oxide (Оксид), Harbor (Гавань), Olive (Олива)
 and Silver (Серебро) skins have both
-dark and light palettes. Preview a skin, check both modes, then apply it or cancel.
-Changing modes inside a preview only changes the preview.
+dark and light palettes.
 
 For a custom skin, download a **.ymskin** package and import the whole file; do
 not unpack it. Review the preview before applying. An invalid package does not
@@ -661,29 +674,23 @@ Deletion leaves the original downloaded package intact. Skins do not move button
 or change their actions, the launcher/TV logo or the K4811 sidebar’s styling.
 See [skin packages](../skins/README.md) and the [author guide](SKIN_AUTHOR_GUIDE.md).
 
-<p align="center"><img src="user-guide/build175/phone-language-en.png" width="280" alt="App language settings for the current profile"><img src="user-guide/build175/phone-skins.png" width="280" alt="Skins, package import and previews"></p>
+<p align="center"><img src="user-guide/build175/phone-language-en.png" width="280" alt="App language settings for the current profile"></p>
 
 ## Interface size
 
-Open **Profiles → Profile settings → Interface size**. Use the slider or **− / +** to adjust text,
-buttons and spacing from **50 to 200%** in **10%** steps. The default is 100%;
-**Reset to 100%** restores it. On a remote, Left/Right adjust the slider and
-Up/Down move focus to other controls.
+Open **Profiles → Profile settings → Interface size**.
+Drag the slider or tap **− / +**. The player and navigation resize immediately
+while the controls stay in place. **100%** resets the preview. **Apply** saves
+the size for this profile. **Cancel** or leaving without applying restores the previous size.
 
-The preview updates immediately. The editor keeps its size so the slider stays
-under your finger. Leaving the editor applies the selected size to other pages
-without restarting the app or interrupting music. From2.8.0 each user has their
-own saved scale. It survives app restarts and is independent of their theme and skin. Android's display
-resolution and font-size settings are unchanged.
+<p align="center"><img src="user-guide/build178/phone-scale-en.png" width="280" alt="YMPlayer2 · scale · Build 178"></p>
+
+The range is 50–200% in 10% steps. On a remote, Left and Right adjust the slider. Up and Down move focus. Android display settings stay unchanged.
 
 The main player does not scroll. On a tight screen its enlargement is limited
 to keep the main controls visible. Other pages can scroll. Video controls and
 text use the selected size when opened; the video's aspect ratio is preserved.
 The separate K4811 sidebar keeps its own dimensions.
-
-<p align="center"><img src="user-guide/build175/phone-scale.png" width="280" alt="Interface size settings with a live preview"></p>
-
-Signed104/API28: interface size at130%.
 
 ## K4811 sidebar
 

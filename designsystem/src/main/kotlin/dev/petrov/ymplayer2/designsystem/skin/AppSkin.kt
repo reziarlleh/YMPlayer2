@@ -32,6 +32,7 @@ data class AppSkin(
     val typography: Typography = Typography(),
     val shapes: Shapes = Shapes(),
     val contractVersion: Int = 1,
+    val backdrop: Backdrop = Backdrop.PLAIN,
 ) {
     fun icon(role: UiIcon): ImageVector = icons[role] ?: PrismIcons.getValue(role)
 }

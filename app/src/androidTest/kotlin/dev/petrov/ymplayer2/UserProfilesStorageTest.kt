@@ -161,6 +161,38 @@ class UserProfilesStorageTest {
         assertEquals(80, scale.read())
     }
 
+    @Test fun liveProfileWinsOverStalePreferencesAndKeepsItsOwnBackdrop() = fixture { context ->
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val profile = kotlinx.coroutines.flow.MutableStateFlow("local")
+        fun open() = SkinRepository(context, scope, currentProfile = { profile.value }, profileChanges = profile)
+        suspend fun switch(repo: SkinRepository, id: String) = withTimeout(10000) {
+            profile.value = id
+            repo.state.first { it.ready && it.profileId == id && !it.busy }
+        }
+        try {
+            val repo = open()
+            val grid = dev.petrov.ymplayer2.designsystem.skin.Backdrop.GRID
+            val choices = mapOf("local" to "olive", "wife" to "ym2.jade", "driver" to "harbor")
+            for ((id, skin) in choices) {
+                assertEquals("prism", switch(repo, id).active.id)
+                repo.preview(skin).join()
+                if (id == "wife") repo.previewBackground(grid).join()
+                repo.applyPreview().join()
+            }
+            repo.preview("silver").join()
+            assertNull(switch(repo, "wife").preview)
+            repo.previewBackground(null).join()
+            repo.cancelPreview().join()
+            assertEquals(grid, repo.state.value.backdrop)
+            val restored = open()
+            for ((id, skin) in choices) {
+                val state = switch(restored, id)
+                assertEquals(skin, state.active.id)
+                assertEquals(if (id == "wife") grid else null, state.background)
+            }
+        } finally { scope.coroutineContext[Job]!!.cancelAndJoin() }
+    }
+
     @Test fun selectingAnotherUserRestoresTheirSkinWithoutChangingTheFirstUser() = fixture { context ->
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val active = context.getSharedPreferences("playback", Context.MODE_PRIVATE)

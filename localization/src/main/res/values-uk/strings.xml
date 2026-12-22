@@ -861,5 +861,14 @@
     <string name="lyrics_missing" formatted="false">"Текст недоступний"</string>
     <string name="lyrics_failed" formatted="false">"Не вдалося завантажити текст"</string>
     <string name="lyrics_follow" formatted="false">"До поточного рядка"</string>
+    <string name="skin_backdrop" formatted="false">"Тло"</string>
+    <string name="skin_default_bg" formatted="false">"Зі скіна"</string>
+    <string name="skin_plain" formatted="false">"Однотонне"</string>
+    <string name="skin_aurora" formatted="false">"Сяйво"</string>
+    <string name="skin_waves" formatted="false">"Хвилі"</string>
+    <string name="skin_weave" formatted="false">"Тканина"</string>
+    <string name="skin_grid" formatted="false">"Сітка"</string>
+    <string name="skin_used" formatted="false">"Цей скін вибрано в іншому профілі."</string>
+    <string name="skin_invalid_bg" formatted="false">"Неприпустиме тло скіна"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="few">%d треки</item><item quantity="many">%d треків</item><item quantity="other">%d треку</item></plurals>
 </resources>

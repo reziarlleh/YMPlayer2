@@ -861,5 +861,14 @@ Puedes añadir tu propio texto entre las variables. Ejemplo: {number}. {artist} 
     <string name="lyrics_missing" formatted="false">"Letra no disponible"</string>
     <string name="lyrics_failed" formatted="false">"No se pudo cargar la letra"</string>
     <string name="lyrics_follow" formatted="false">"Ir a la línea actual"</string>
+    <string name="skin_backdrop" formatted="false">"Fondo"</string>
+    <string name="skin_default_bg" formatted="false">"Del tema"</string>
+    <string name="skin_plain" formatted="false">"Liso"</string>
+    <string name="skin_aurora" formatted="false">"Aurora"</string>
+    <string name="skin_waves" formatted="false">"Ondas"</string>
+    <string name="skin_weave" formatted="false">"Tejido"</string>
+    <string name="skin_grid" formatted="false">"Cuadrícula"</string>
+    <string name="skin_used" formatted="false">"Otro perfil utiliza este tema."</string>
+    <string name="skin_invalid_bg" formatted="false">"Fondo del tema no válido"</string>
     <plurals name="track_count"><item quantity="one">%d canción</item><item quantity="many">%d canciones</item><item quantity="other">%d canciones</item></plurals>
 </resources>

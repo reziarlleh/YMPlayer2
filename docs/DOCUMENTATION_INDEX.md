@@ -1,6 +1,8 @@
 # Документация YMPlayer2
 
-Текущий стабильный выпуск — [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177). [Предыдущий выпуск 2.11.0-build175](PLAN_2_11_0.md).
+Текущий стабильный выпуск — [2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178). [Предыдущий выпуск 2.11.1-build177](PLAN_2_11_1.md).
+
+[Оформление профиля в 2.11.2](PLAN_2_11_2.md) · восемь скинов, отдельный фон и предпросмотр масштаба на плеере.
 
 [Руководство пользователя](USER_GUIDE.md) · [English user guide](USER_GUIDE_EN.md).
 [Тексты песен](USER_GUIDE.md#тексты-песен) · [музыка при потере интернета](USER_GUIDE.md#музыка-при-потере-интернета) · [подключение Android Auto](USER_GUIDE.md#android-auto-со-смартфона).

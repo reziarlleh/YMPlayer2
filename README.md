@@ -12,11 +12,11 @@ YMPlayer2 — самостоятельное приложение. Для раб
   <img src="docs/design/brand/tv-banner.png" width="640" alt="YMPlayer2">
 </p>
 
-**[Скачать APK — 2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/latest)** ·
+**[Скачать APK — 2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/latest)** ·
 [Что нового](CHANGELOG.md) ·
 [Обсуждение и APK на 4PDA](https://4pda.to/forum/index.php?showtopic=1127108)
 
-[Резервная загрузка APK](https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.1-build177/releases/2.11.1-build177/YMPlayer-2.11.1-build177.apk) ·
+[Резервная загрузка APK](https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.2-build178/releases/2.11.2-build178/YMPlayer-2.11.2-build178.apk) ·
 [Руководство пользователя](docs/USER_GUIDE.md) · [English user guide](docs/USER_GUIDE_EN.md).
 
 Требуется **Android 6.0 или новее**. Обновление поверх установленной версии 2.x сохраняет
@@ -82,6 +82,8 @@ YMPlayer2 — самостоятельное приложение. Для раб
   и следующем клипе.
 - **Оформление.** Светлая и тёмная темы, готовые скины и импорт собственного оформления.
   Ручной масштаб текста, кнопок и отступов от 50 до 200% с шагом 10%.
+  В 2.11.2 для каждого профиля можно выбрать одну из восьми палитр и отдельный фон.
+  Цвета и масштаб видны сразу. «Применить» сохраняет выбор, «Отмена» возвращает прежний вид.
 - **Боковая панель для K4811.** Настраиваемые кнопки громкости, плеера,
   навигации, сна и перезагрузки.
 - **Обновления.** Проверка при запуске и вручную, резервный источник загрузки APK.

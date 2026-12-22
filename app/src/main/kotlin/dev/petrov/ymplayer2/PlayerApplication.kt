@@ -24,6 +24,7 @@ import dev.petrov.ymplayer2.offline.LikedFileStore
 import dev.petrov.ymplayer2.yandex.YandexLikedMusicApi
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.withResumed
 
 class PlayerApplication : Application(), PlaybackHost {
@@ -40,7 +41,8 @@ class PlayerApplication : Application(), PlaybackHost {
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val diagnostics: DiagnosticsJournal by lazy { DiagnosticsJournal(this) }
-    val skins by lazy { dev.petrov.ymplayer2.designsystem.skin.SkinRepository(this, scope) }
+    val skins by lazy { dev.petrov.ymplayer2.designsystem.skin.SkinRepository(this, scope,
+        currentProfile = { playback.state.value.profileId }, profileChanges = playback.state.map { it.profileId }) }
     val launchState by lazy { dev.petrov.ymplayer2.playback.LaunchStateStore(this) }
     val clipCheckpoints by lazy { dev.petrov.ymplayer2.clips.ClipCheckpointStore(this) }
     internal val carArtwork by lazy { CarArtwork(this) }

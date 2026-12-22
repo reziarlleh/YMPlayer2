@@ -861,5 +861,14 @@ Vous pouvez ajouter du texte entre les variables. Exemple: {number}. {artist} - 
     <string name="lyrics_missing" formatted="false">"Paroles indisponibles"</string>
     <string name="lyrics_failed" formatted="false">"Impossible de charger les paroles"</string>
     <string name="lyrics_follow" formatted="false">"Revenir à la ligne en cours"</string>
+    <string name="skin_backdrop" formatted="false">"Fond"</string>
+    <string name="skin_default_bg" formatted="false">"Du thème"</string>
+    <string name="skin_plain" formatted="false">"Uni"</string>
+    <string name="skin_aurora" formatted="false">"Aurore"</string>
+    <string name="skin_waves" formatted="false">"Vagues"</string>
+    <string name="skin_weave" formatted="false">"Tissu"</string>
+    <string name="skin_grid" formatted="false">"Grille"</string>
+    <string name="skin_used" formatted="false">"Un autre profil utilise ce thème."</string>
+    <string name="skin_invalid_bg" formatted="false">"Fond du thème incorrect"</string>
     <plurals name="track_count"><item quantity="one">%d titre</item><item quantity="many">%d titres</item><item quantity="other">%d titres</item></plurals>
 </resources>

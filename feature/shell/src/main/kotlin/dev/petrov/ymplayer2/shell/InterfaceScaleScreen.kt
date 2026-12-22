@@ -11,47 +11,33 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Density
 import dev.petrov.ymplayer2.designsystem.*
 import dev.petrov.ymplayer2.localization.trMessage
 import kotlin.math.roundToInt
 
-@Composable internal fun InterfaceScaleScreen() {
-    val scale = LocalInterfaceScale.current
-    val percent = scale?.percent ?: 100
-    // Keep the editor stable under the finger; only the preview uses the selected scale here.
+@Composable internal fun InterfaceScaleScreen(close: () -> Unit) {
+    val scale = LocalInterfaceScale.current ?: return
+    val percent = scale.percent
+    // Only the controls stay stationary while the real player changes under the slider.
     CompositionLocalProvider(LocalDensity provides (LocalUnscaledDensity.current ?: LocalDensity.current),
         LocalConfiguration provides (LocalUnscaledConfiguration.current ?: LocalConfiguration.current)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("scale_editor"),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(trMessage("Масштаб интерфейса"), style = MaterialTheme.typography.headlineSmall)
-            Text(trMessage("Меняются текст, кнопки и отступы. Изменения видны сразу и сохраняются для следующих запусков."))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton({ scale?.adjust?.invoke(-10) }, Modifier.prismFocus().testTag("scale_decrease"),
-                    enabled = scale != null && percent > InterfaceScalePreferences.MIN) { Text("−") }
-                Text("$percent%", Modifier.weight(1f).testTag("scale_value"), style = MaterialTheme.typography.titleLarge)
-                OutlinedButton({ scale?.adjust?.invoke(10) }, Modifier.prismFocus().testTag("scale_increase"),
-                    enabled = scale != null && percent < InterfaceScalePreferences.MAX) { Text("+") }
-            }
-            Slider(percent.toFloat(), { scale?.save?.invoke(it.roundToInt(), false) },
-                Modifier.fillMaxWidth().prismFocus().horizontalSliderNavigation { direction -> scale?.adjust?.invoke(direction * 10) }.testTag("scale_slider"),
-                valueRange = 50f..200f, steps = 14, enabled = scale != null,
-                onValueChangeFinished = { scale?.finish?.invoke() })
-            OutlinedButton({ scale?.save?.invoke(100, true) }, Modifier.fillMaxWidth().prismFocus().testTag("scale_reset")) {
-                Text(trMessage("Сбросить к 100%"))
-            }
-            Text(trMessage("Предпросмотр"), style = MaterialTheme.typography.titleMedium)
-            val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density * percent / 100f, base.fontScale)) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(trMessage("Плеер"), style = MaterialTheme.typography.titleLarge)
-                    FilledIconButton({}, Modifier.size(64.dp).testTag("scale_preview_play"),
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                        SkinIcon(dev.petrov.ymplayer2.designsystem.skin.UiIcon.PLAY,
-                            trMessage("Воспроизвести"), Modifier.size(36.dp))
-                    }
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp).testTag("scale_editor")) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton({ scale.preview(percent - 10) }, Modifier.prismFocus().testTag("scale_decrease"),
+                        enabled = percent > InterfaceScalePreferences.MIN) { Text("−") }
+                    Slider(percent.toFloat(), { scale.preview(it.roundToInt()) },
+                        Modifier.weight(1f).prismFocus().horizontalSliderNavigation { scale.preview(percent + it * 10) }
+                            .testTag("scale_slider"), valueRange = 50f..200f, steps = 14)
+                    TextButton({ scale.preview(percent + 10) }, Modifier.prismFocus().testTag("scale_increase"),
+                        enabled = percent < InterfaceScalePreferences.MAX) { Text("+") }
+                    Text("$percent%", Modifier.width(68.dp).testTag("scale_value"), maxLines = 1)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton({ scale.preview(100) }, Modifier.prismFocus().testTag("scale_reset")) { Text("100%") }
+                    TextButton({ scale.cancel(); close() }, Modifier.prismFocus().testTag("scale_cancel")) { Text(trMessage("Отмена")) }
+                    Button({ scale.applyPreview(); close() }, Modifier.prismFocus().testTag("scale_apply")) { Text(trMessage("Применить")) }
                 }
             }
         }

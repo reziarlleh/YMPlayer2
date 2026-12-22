@@ -861,5 +861,14 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="lyrics_missing" formatted="false">"Liedtext nicht verfügbar"</string>
     <string name="lyrics_failed" formatted="false">"Liedtext konnte nicht geladen werden"</string>
     <string name="lyrics_follow" formatted="false">"Zur aktuellen Zeile"</string>
+    <string name="skin_backdrop" formatted="false">"Hintergrund"</string>
+    <string name="skin_default_bg" formatted="false">"Vom Skin"</string>
+    <string name="skin_plain" formatted="false">"Einfarbig"</string>
+    <string name="skin_aurora" formatted="false">"Polarlicht"</string>
+    <string name="skin_waves" formatted="false">"Wellen"</string>
+    <string name="skin_weave" formatted="false">"Gewebe"</string>
+    <string name="skin_grid" formatted="false">"Raster"</string>
+    <string name="skin_used" formatted="false">"Ein anderes Profil verwendet diesen Skin."</string>
+    <string name="skin_invalid_bg" formatted="false">"Ungültiger Skin-Hintergrund"</string>
     <plurals name="track_count"><item quantity="one">%d Titel</item><item quantity="other">%d Titel</item></plurals>
 </resources>
