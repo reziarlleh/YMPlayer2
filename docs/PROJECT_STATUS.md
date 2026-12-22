@@ -1,6 +1,6 @@
 # Текущий статус YMPlayer2
 
-Стабильный выпуск [2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178) для Android 6.0 и новее. В нём появились независимый фон профиля, четыре новых палитры и предпросмотр масштаба на плеере. [Проверки](PLAN_2_11_2.md).
+Стабильный выпуск [2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178) для Android 6.0 и новее. В нём появились независимый фон профиля, четыре новых палитры и предпросмотр масштаба на плеере. [Проверки](PLAN_2_11_2.md) · [сообщение №142 с APK](https://4pda.to/forum/index.php?showtopic=1127108&view=findpost&p=146629293).
 
 Предыдущий выпуск [2.11.1-build177](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177) для Android 6.0 и новее опубликован 5 декабря 2026 года. Новый знак «Медный срез» используется в шапке плеера, иконке, баннере Android TV и на месте пустой обложки. [План и проверки](PLAN_2_11_1.md) · [сообщение на 4PDA](https://4pda.to/forum/index.php?showtopic=1127108&view=findpost&p=146358966).
 
