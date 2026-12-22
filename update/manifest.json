@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "packageName": "dev.petrov.ymplayer2",
-  "versionCode": 177,
-  "versionName": "2.11.1-build177",
+  "versionCode": 178,
+  "versionName": "2.11.2-build178",
   "channel": "stable",
   "minSdk": 23,
-  "publishedAt": "2026-12-05T03:55:36.8572856Z",
-  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.1-build177",
-  "releaseNotes": "Обновлён логотип YMPlayer2, экран запуска и оформление пустых обложек.",
+  "publishedAt": "2026-12-22T17:18:19.9367239Z",
+  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178",
+  "releaseNotes": "Исправлен выбор скина для каждого профиля. Добавлены четыре скина, отдельные фоны и предпросмотр оформления и масштаба на плеере.",
   "apk": {
-    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.11.1-build177/YMPlayer-2.11.1-build177.apk",
-    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.1-build177/releases/2.11.1-build177/YMPlayer-2.11.1-build177.apk",
-    "sizeBytes": 5096358,
-    "sha256": "7098198d558284fac5c8d72d5295cfe9f644a5d278938b2374b6d44fa6929585"
+    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.11.2-build178/YMPlayer-2.11.2-build178.apk",
+    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.11.2-build178/releases/2.11.2-build178/YMPlayer-2.11.2-build178.apk",
+    "sizeBytes": 5118827,
+    "sha256": "dcf3c59289379b2c23c888330d0796538d4b557b140ae5c73f71f79794a45237"
   }
 }
