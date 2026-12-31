@@ -54,6 +54,10 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
         val text = transport.request("https://api.music.yandex.net$path", token, form).trim()
         if (text.startsWith('{') && JSONObject(text).has("error")) throw MusicException(MusicFailure.ACCESS)
     }
+    internal suspend fun acknowledge(token: String, path: String, json: JSONObject) {
+        val text = transport.json("https://api.music.yandex.net$path", token, json.toString()).trim()
+        if (text.startsWith('{') && JSONObject(text).has("error")) throw MusicException(MusicFailure.RESPONSE)
+    }
     private suspend fun accountId(token: String): String = numeric((api(token, "/account/status") as JSONObject).getJSONObject("account").getString("uid"))
     internal suspend fun <T> account(profile: String, action: suspend (String, String) -> T): T = safe {
         accounts.withSession(profile) { action(it.credentials.accessToken, it.account?.id ?: accountId(it.credentials.accessToken)) }
@@ -121,9 +125,11 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
             MusicKind.ARTISTS, MusicKind.ALBUMS -> {
                 val type = kind.name.lowercase()
                 val rows = api(token, "/users/$owner/likes/$type?rich=true&with-timestamps=true") as JSONArray
-                MusicPage(rows.objects().drop(page * PAGE_SIZE).take(PAGE_SIZE).mapNotNull {
-                    entry(it.optJSONObject(type.removeSuffix("s")) ?: it, kind)
-                }, next(page, rows.length()))
+                // Books are album likes in the account API. Filter before slicing the music collection.
+                val items = rows.objects().map { it.optJSONObject(type.removeSuffix("s")) ?: it }
+                    .filterNot { kind == MusicKind.ALBUMS && it.isBook() }
+                MusicPage(items.drop(page * PAGE_SIZE).take(PAGE_SIZE).mapNotNull { entry(it, kind) },
+                    next(page, items.size))
             }
         }
     }
@@ -155,6 +161,7 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
     private suspend fun details(token: String, entity: MusicEntity, page: Int, section: MusicKind): MusicPage = when (entity.kind) {
         MusicKind.ALBUMS -> {
             val album = api(token, "/albums/${numeric(entity.id)}/with-tracks") as JSONObject
+            if (album.isBook()) throw MusicException(MusicFailure.UNAVAILABLE)
             val rows = JSONArray()
             val volumes = album.optJSONArray("volumes") ?: JSONArray()
             for (i in 0 until volumes.length()) volumes.optJSONArray(i)?.objects()?.forEach { rows.put(it) }
@@ -230,6 +237,7 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
 
     private fun entry(item: JSONObject, kind: MusicKind, owner: String? = null): MusicEntry? {
         if (kind == MusicKind.TRACKS) return trackEntry(item.optJSONObject("track") ?: item)
+        if (kind == MusicKind.ALBUMS && item.isBookResult()) return null
         val id = item.optString(if (kind == MusicKind.PLAYLISTS) "kind" else "id")
         if (!id.matches(NUMERIC)) return null
         val title = item.optString(if (kind == MusicKind.ARTISTS) "name" else "title").take(500)
@@ -245,6 +253,12 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
     }
 
     internal fun trackEntry(item: JSONObject, fallbackAlbum: JSONObject? = null): MusicEntry? {
+        if (item.isBookResult()) return null
+        return decodeTrack(item, fallbackAlbum)?.let(::asEntry)
+    }
+
+    /** Decode shared media metadata before assigning it to a chapter or a music entry. */
+    internal fun decodeTrack(item: JSONObject, fallbackAlbum: JSONObject?): Track? {
         val rawId = item.optString("id")
         if (!validYandexTrackId(rawId)) return null
         val album = item.optJSONArray("albums")?.optJSONObject(0) ?: fallbackAlbum
@@ -253,14 +267,13 @@ class YandexMusicApi(private val accounts: AccountAuth, private val transport: M
         val title = item.optString("title").ifBlank { item.optString("filename") }.ifBlank { rawId }.take(500)
         val cover = item.optString("coverUri").ifBlank { album?.optString("coverUri").orEmpty() }
         val artwork = cover.takeIf { it.isNotBlank() }?.let { runCatching { secureUrl(it.replace("%%", "400x400")) }.getOrNull() }
-        val track = Track("yandex:$rawId" + albumId?.let { ":$it" }.orEmpty(), title,
+        return Track("yandex:$rawId" + albumId?.let { ":$it" }.orEmpty(), title,
             artists(item).ifBlank { album?.let(::artists).orEmpty() },
             album?.optString("title").orEmpty().ifBlank { metadata?.optString("album").orEmpty() }.take(500),
             Source.YANDEX, (item.optLong("durationMs", item.optLong("duration", 0)) / 1000).coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
             offline = false, available = item.optBoolean("available", item.optString("state").let { it.isBlank() || it == "playable" }),
             genre = album?.optString("genre").orEmpty().ifBlank { metadata?.optString("genre").orEmpty() }, folder = "Яндекс Музыка", artworkUri = artwork,
             artists = artistRefs(item).ifEmpty { album?.let(::artistRefs).orEmpty() }, albumId = albumId)
-        return asEntry(track)
     }
 
     private fun asEntry(track: Track) = MusicEntry(track.id, track.title, track.artist, track = track)

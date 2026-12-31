@@ -23,6 +23,21 @@ class AccountActionContinuationTest {
     private fun noSavedAccount() = runBlocking { withContext(Dispatchers.Main.immediate) {
         fixture.sessions.clear(); fixture.users.remove("family")
     } }
+    @Test fun booksWaitForAccountAndOpenIndependentlyOfMusicSearch() {
+        compose.onNodeWithTag("nav_books").performClick()
+        compose.onNodeWithTag("account_choice_cancel").performClick()
+        assertEquals("local", fixture.player.state.value.profileId)
+        assertTrue(fixture.books.requests.isEmpty())
+        compose.onNodeWithTag("nav_books").performClick()
+        compose.onNodeWithTag("account_choice_family").performClick()
+        waitFor { fixture.books.requests.isNotEmpty() }
+        compose.onNodeWithTag("books_search").assertIsDisplayed()
+        compose.onNodeWithTag("nav_books").assertIsSelected()
+        compose.onNodeWithTag("online_query").assertDoesNotExist()
+        assertEquals("family", fixture.player.state.value.profileId)
+        assertEquals(listOf("" to 0), fixture.books.requests)
+        assertFalse(fixture.player.state.value.playing)
+    }
     @Test fun choosingAnAccountOpensClipsOnceAcrossProfileRootAndRotation() {
         compose.onNodeWithTag("nav_clips").performClick()
         compose.onNodeWithTag("account_choice_family").performClick()

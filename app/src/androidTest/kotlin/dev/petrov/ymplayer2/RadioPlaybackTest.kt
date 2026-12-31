@@ -232,6 +232,11 @@ class RadioPlaybackTest {
         compose.onNodeWithTag("radio_station_description").assertTextEquals("Описание тестовой радиостанции")
         assertEquals(requests, f.radioApi.requests)
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("exit_hint").assertExists()
+        compose.onNodeWithTag("nav_radio").assertIsSelected()
+        compose.onNodeWithTag("radio_tab_ALL").assertIsSelected()
         compose.onNodeWithTag("radio_station_detail").assertDoesNotExist()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("radio_station_one").fetchSemanticsNodes().any { it.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Focused) { false } } }
         compose.onNodeWithTag("radio_station_one").assertIsFocused()

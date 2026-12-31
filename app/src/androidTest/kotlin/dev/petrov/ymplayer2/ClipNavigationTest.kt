@@ -39,7 +39,14 @@ class ClipNavigationTest {
         main = instrument.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
     }
     @Before fun prepare() {
-        instrument.runOnMainSync { app.radio.release(); app.playback.stop() }
+        instrument.runOnMainSync { app.radio.release(); app.playback.stop(); app.playback.connect() }
+        waitFor("Playback ready") { app.playback.state.value.connected && app.library.state.value.ready }
+        // A local-only profile correctly opens the account chooser instead of ClipActivity.
+        val name = "Fixture road"
+        val profile = app.library.profiles.firstOrNull { it.name == name && it.canSignIn }
+            ?: kotlinx.coroutines.runBlocking { app.users.create(name) }
+        instrument.runOnMainSync { app.playback.switchProfile(profile.id) }
+        waitFor("Clip profile active") { app.playback.state.value.profileId == profile.id }
         app.navigation.edit().clear().putString("route", "player").commit()
         app.launchState.write(app.playback.state.value.profileId, PlaybackOutput.MUSIC, false)
         launchMain()
@@ -87,6 +94,51 @@ class ClipNavigationTest {
         compose.onNodeWithTag("settings_list").assertIsDisplayed()
         assertEquals("settings", app.navigation.getString("route", null))
     }
+    @Test fun settingsKeepTheirActualParentAfterRelaunch() {
+        compose.onNodeWithTag("nav_search").performClick()
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("settings_list").assertIsDisplayed()
+        instrument.runOnMainSync { main!!.finish() }
+        waitFor("Original Main closed") { main!!.isDestroyed }
+        launchMain()
+        compose.onNodeWithTag("settings_list").assertIsDisplayed()
+        instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.onNodeWithTag("nav_search").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        assertEquals("search", app.shellRoute())
+    }
+    @Test fun backFromClipsReturnsToBooksAndTwoMoreBackPressesPreserveBooksOnRelaunch() {
+        instrument.runOnMainSync { main!!.finish() }
+        waitFor("First Main destroyed") { main!!.isDestroyed }
+        // A restored clip session does not require a live account or a video stream.
+        app.navigation.edit().putString("route", "clips").putString("clips_return_route", "books").commit()
+        app.launchState.write(app.playback.state.value.profileId, PlaybackOutput.CLIPS, false)
+        launchMain()
+        waitFor("Restored ClipActivity resumed") { clip() != null }
+        val video = clip()!!
+        fun back() = instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        back()
+        assertReturned(video, "books")
+        // Exercise Activity dispatch through the actual window, including the matching UP.
+        instrument.runOnMainSync {
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) {
+                val event = android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)
+                assertTrue(main!!.window.callback.dispatchKeyEvent(event))
+            }
+        }
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        back()
+        compose.onNodeWithTag("exit_hint").assertExists()
+        compose.onNodeWithTag("nav_books").assertIsSelected()
+        back()
+        waitFor("Closed on the second root press") { main!!.isDestroyed }
+        assertEquals("books", app.shellRoute())
+        launchMain()
+        compose.onNodeWithTag("nav_books").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        assertNull(clip())
+    }
+
     @Test fun restoredClipSessionReturnsToStoredSectionAndDoesNotReopenAfterClose() {
         instrument.runOnMainSync { main!!.finish() }
         waitFor("First Main destroyed") { main!!.isDestroyed }

@@ -15,6 +15,7 @@ class YandexTasteApi(private val music: YandexMusicApi) : MusicTasteApi {
         val result = music.api(token, "/users/$uid/$collection/${type}s?if-modified-since-revision=0&rich=true&with-timestamps=true")
         val rows = if (kind == TasteKind.TRACK) (result as JSONObject).getJSONObject("library").getJSONArray("tracks") else result as JSONArray
         return rows.objects().mapNotNull { row ->
+            if (kind == TasteKind.ALBUM && row.isBookResult()) return@mapNotNull null
             (row.optJSONObject(type) ?: row).optString("id").takeIf {
                 if (kind == TasteKind.TRACK) validYandexTrackKey(it) else it.matches(Regex("[0-9]+"))
             }?.substringBefore(':')

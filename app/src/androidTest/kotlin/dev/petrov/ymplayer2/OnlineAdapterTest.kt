@@ -27,6 +27,259 @@ class OnlineAdapterTest {
     }
     private fun track(id: Int, available: Boolean = true) = """{"id":$id,"title":"Track $id","durationMs":61000,"available":$available,"artists":[{"id":5,"name":"Artist"}],"albums":[{"id":7,"title":"Album","coverUri":"avatars.yandex.net/get-music/fixture/%%"}]}"""
 
+    @Test fun compactBookLandingChapterHistoryAndLikesAreSeparate() = runBlocking {
+        val owner = BookOwner("owner", "123")
+        val edition = """{"id":71,"type":"audiobook","metaType":"podcast","title":"Book","trackCount":12}"""
+        val short = """{"id":71,"albumType":"audiobook","title":"Book"}"""
+        val chapter = """{"id":16,"title":"Part 6","durationMs":61000,"albums":[$edition]}"""
+        var current = """{"album":$short,"track":$chapter}"""
+        val posts = mutableListOf<JSONObject>()
+        val music = YandexMusicApi(auth(this), object : MusicTransport {
+            override suspend fun request(url: String, token: String?, form: List<Pair<String, String>>?): String {
+                assertNull(form)
+                return when (url.substringAfter("api.music.yandex.net")) {
+                    "/landing-blocks/non-music/continue-listen?type=ALL" ->
+                        """{"result":{"lastPlayed":{"type":"album","data":$current}}}"""
+                    "/non-music/bookshelf/recently-played?page=0&pageSize=20" ->
+                        """{"result":{"typeForFrom":"bookshelf-recently-played","pager":{"page":0,"perPage":1,"total":1},
+                            "entities":[{"type":"album","album":$edition,"track":$chapter}]}}"""
+                    "/non-music/bookshelf/liked?page=0&pageSize=50" ->
+                        """{"result":{"typeForFrom":"bookshelf-liked","pager":{"page":0,"perPage":1,"total":1},
+                            "entities":[{"album":{"id":72,"type":"audiobook","title":"Other"}}]}}"""
+                    else -> error(url)
+                }
+            }
+            override suspend fun json(url: String, token: String, body: String): String {
+                assertTrue(url.startsWith("https://api.music.yandex.net/plays?clientNow="))
+                assertEquals("fixture-token", token)
+                posts += JSONObject(body).getJSONArray("plays").getJSONObject(0)
+                return ""
+            }
+        })
+        val books = YandexAudiobooks(music)
+        val sync = YandexBookListening(music, books)
+        val landing = sync.lastBook(owner)!!
+        assertEquals("16", landing.trackId)
+        assertEquals(12, landing.book.chapterCount)
+        current = """{"album":$short,"track":{"id":16}}"""
+        assertEquals("71", sync.lastBook(owner)!!.book.id)
+        current = """{"album":{"id":9,"albumType":"podcast","title":"Other"},"track":$chapter}"""
+        assertNull(sync.lastBook(owner))
+        val history = books.recentlyPlayed(owner, 0)
+        assertNull(history.nextPage)
+        assertEquals(RecentBook(landing.book, "yandex:16:71", "Part 6", 61), history.items.single())
+        assertEquals("72", books.shelf(owner).single().id)
+        assertTrue(posts.isEmpty())
+        val point = BookChapterPoint("16", 13, 61, false, 15000, play = BookPlaybackEvent("71", "listen", 3000, 1, 12, true))
+        sync.report(owner, point)
+        val play = posts.single()
+        assertEquals("16", play.getString("trackId"))
+        assertEquals("71", play.getString("albumId"))
+        assertEquals(12, play.getInt("totalPlayedSeconds"))
+        assertEquals(13, play.getInt("endPositionSeconds"))
+        assertTrue(play.getBoolean("pause"))
+    }
+
+    @Test fun bookProgressKeepsCursorRawIdsAndSeparateManualCommands() = runBlocking {
+        val owner = BookOwner("owner", "123")
+        val posts = mutableListOf<String>()
+        val cursor = "2026-12-28T23:25:19.200Z"
+        var landing: String? = null
+        val requests = mutableListOf<String>()
+        val transport = object : MusicTransport {
+            override suspend fun json(url: String, token: String, body: String): String {
+                assertEquals("https://api.music.yandex.net/streams/progress/sync", url)
+                assertEquals("fixture-token", token)
+                val data = JSONObject(body)
+                assertEquals(0, data.getJSONArray("trackStreams").length())
+                requests += data.getString("lastSyncTimestamp")
+                return """{"result":{"lastSyncTimestamp":"$cursor","trackStreams":[
+                    {"trackId":"146774807","positionSec":3282.0,"trackLengthSec":3282.29,"finished":true,"timestamp":"2026-12-28T19:00:12Z"},
+                    {"trackId":146774808,"finished":true,"timestamp":"2026-12-28T23:00:00+0300"},
+                    {"trackId":"146774809:40003345","positionSec":1395.4,"trackLengthSec":3554.54,"finished":false,"timestamp":"2026-12-28T23:25:19.200Z"}]}}"""
+            }
+            override suspend fun request(url: String, token: String?, form: List<Pair<String, String>>?): String {
+                assertEquals("fixture-token", token)
+                if (url.endsWith("/landing-blocks/non-music/continue-listen?type=ALL")) {
+                    assertNull(form)
+                    return landing ?: """{"result":{"lastPlayed":{"data":{"track":{"id":146774809},
+                        "album":{"id":40003345,"type":"audiobook","title":"Book"}}}}}"""
+                }
+                assertTrue(url.startsWith("https://api.music.yandex.net/streams/progress/"))
+                assertNotNull(form)
+                posts += url.substringAfter("/progress/")
+                return """{"result":"ok"}"""
+            }
+        }
+        val music = YandexMusicApi(auth(this), transport)
+        val api = YandexBookListening(music, YandexAudiobooks(music))
+        val page = api.sync(owner, null)
+        assertEquals(listOf("146774807", "146774808", "146774809"), page.points.map { it.id })
+        assertEquals(java.time.Instant.parse("2026-12-28T20:00:00Z").toEpochMilli(), page.points[1].updatedAt)
+        assertTrue(page.points.take(2).all { it.finished })
+        val current = page.points.last()
+        assertEquals("146774809", current.id)
+        assertEquals(1395, current.seconds)
+        assertEquals("40003345", api.lastBook(owner)!!.book.id)
+        landing = """{"result":{"bookshelf":{"bookCount":3}}}"""
+        assertNull(api.lastBook(owner))
+        landing = """{"result":{"lastPlayed":{"data":{"album":{"id":9,"type":"podcast","title":"Talk"}}}}}"""
+        assertNull(api.lastBook(owner))
+        api.sync(owner, page.cursor)
+        assertEquals(listOf("1970-01-01T00:00:00.000Z", cursor), requests)
+        assertTrue(posts.isEmpty())
+        api.write(owner, current.copy(pending = ChapterEdit.POSITION))
+        api.write(owner, current.copy(pending = ChapterEdit.FINISHED))
+        api.write(owner, current.copy(pending = ChapterEdit.UNFINISHED))
+        assertEquals("save-current?trackId=146774809&positionSec=1395&trackLengthSec=3554&finished=false&timestamp=2026-12-28T23%3A25%3A19.200Z", posts[0])
+        assertEquals("mark-finished?trackId=146774809", posts[1])
+        assertEquals("mark-unfinished?trackId=146774809", posts[2])
+        try {
+            api.write(owner.copy(accountId = "999"), current.copy(pending = ChapterEdit.POSITION))
+            fail("Wrong account accepted")
+        } catch (e: MusicException) { assertEquals(MusicFailure.SIGN_IN, e.failure) }
+        assertEquals(3, posts.size)
+    }
+
+    @Test fun booksUseServerFilterAndNeverLeakIntoMusicSearch() = runBlocking {
+        val book = """{"id":99,"type":"audiobook","title":"Story","artists":[{"name":"Reader"}],"trackCount":2,"coverUri":"avatars.yandex.net/test/%%"}"""
+        val tale = """{"id":100,"type":"fairy-tale","title":"Tale"}"""
+        val podcast = """{"id":98,"type":"podcast","title":"Talk"}"""
+        val chapter = """{"id":123,"type":"audiobook","title":"Part I","albums":[$book]}"""
+        val api = YandexMusicApi(auth(this), MusicTransport { url, token, form ->
+            assertEquals("fixture-token", token)
+            assertNull(form)
+            when {
+                "filter=book" in url -> {
+                    assertTrue(url.endsWith("type=podcast&filter=book&page=1&pageSize=40&text=hello+%26+world"))
+                    """{"result":{"lastPage":false,"results":[
+                        {"type":"podcast","podcast":$book},{"type":"podcast_episode","podcast_episode":$chapter},
+                        {"type":"podcast","podcast":$podcast},{"type":"podcast","podcast":$tale},
+                        {"type":"podcast","podcast":{"type":"audiobook","id":"../path","title":"Rejected"}},
+                        {"type":"track","track":${track(1)}}]}}"""
+                }
+                "/instant/mixed" in url -> """{"result":{"results":[{"type":"album","album":$book},{"type":"track","track":$chapter},{"type":"track","track":${track(1)}}]}}"""
+                "type=track" in url -> """{"result":{"tracks":{"results":[$chapter,${track(1)}]}}}"""
+                else -> """{"result":{"albums":{"results":[$book,$tale,{"id":42,"title":"Music"}]}}}"""
+            }
+        })
+        val page = YandexAudiobooks(api).books(BookOwner("owner", "123"), "hello & world", 1)
+        assertEquals(listOf("99", "100"), page.books.map { it.id })
+        assertEquals(2, page.nextPage)
+        assertEquals("Reader", page.books.first().credits)
+        assertEquals("https://avatars.yandex.net/test/400x400", page.books.first().artwork)
+        assertEquals("Music", api.page("owner", MusicRequest("q", MusicKind.ALBUMS), 0).entries.single().title)
+        assertEquals("yandex:1:7", api.page("owner", MusicRequest("q"), 0).entries.single().id)
+        assertEquals("yandex:1:7", api.page("owner", MusicRequest("q", topSearch = true), 0).entries.single().id)
+    }
+
+    @Test fun mixedAlbumLikesStayOutOfMusicAndAChapterIsNotAPlayableSong() = runBlocking {
+        val book = """{"id":99,"type":"audiobook","title":"Book"}"""
+        val songAlbum = """{"id":7,"type":"album","title":"Music"}"""
+        val chapter = """{"id":123,"title":"Chapter","albums":[$book]}"""
+        val favoriteBooks = (1..50).joinToString(",") { """{"album":{"id":${it+100},"type":"audiobook","title":"Shelf $it"}}""" }
+        val music = YandexMusicApi(auth(this), MusicTransport { url, _, form ->
+            assertNull(form)
+            when {
+                "/likes/albums?" in url -> """{"result":[$favoriteBooks,{"album":$book},{"album":$songAlbum}]}"""
+                "/artists/5/direct-albums" in url -> """{"result":{"albums":[$book,$songAlbum]}}"""
+                "/artists/5/brief-info" in url -> """{"result":{"popularTracks":[$chapter,${track(1)}]}}"""
+                "/albums/99/with-tracks" in url -> """{"result":{"id":99,"type":"audiobook","title":"Book","volumes":[[$chapter]]}}"""
+                "/non-music/bookshelf/liked?" in url -> """{"result":{"pager":{"page":0,"perPage":1,"total":1},"entities":[{"type":"album","album":$book}]}}"""
+                else -> error("Unexpected request $url")
+            }
+        })
+        val albums = music.page("owner", MusicRequest(kind = MusicKind.ALBUMS, collection = true), 0)
+        assertEquals("7", albums.entries.single().entity!!.id)
+        assertNull(albums.nextPage)
+        assertEquals(setOf("7"), YandexTasteApi(music).taste("owner", TasteKind.ALBUM).liked)
+        val artist = MusicEntity("5", "Artist", MusicKind.ARTISTS)
+        assertEquals("7", music.page("owner", MusicRequest(entity = artist, kind = MusicKind.ALBUMS), 0).entries.single().entity!!.id)
+        assertEquals("yandex:1:7", music.page("owner", MusicRequest(entity = artist), 0).entries.single().id)
+        val oldLink = MusicRequest(entity = MusicEntity("99", "Book", MusicKind.ALBUMS))
+        assertEquals(MusicFailure.UNAVAILABLE,
+            (runCatching { music.page("owner", oldLink, 0) }.exceptionOrNull() as MusicException).failure)
+        val books = YandexAudiobooks(music)
+        val owner = BookOwner("owner", "123")
+        assertEquals("99", books.shelf(owner).single().id)
+        assertEquals("yandex:123:99", books.chapters(owner, "99").chapters.single().id)
+    }
+
+    @Test fun bookPagesPreserveVolumesAndChapterAccessAndCheckEdition() = runBlocking {
+        val owner = BookOwner("owner", "123")
+        val pages = mutableListOf<String>()
+        val api = YandexAudiobooks(YandexMusicApi(auth(this), MusicTransport { url, _, _ ->
+            pages += url
+            val page = if ("page=0" in url) 0 else 1
+            val tracks = if (page == 0) """[[${track(8)}],[${track(2, false)}]]""" else """[[${track(9)}]]"""
+            """{"result":{"id":123,"type":"audiobook","title":"Edition","availableForOptions":["bookmate"],
+                "pager":{"page":$page,"perPage":2,"total":3},"volumes":$tracks}}"""
+        }))
+        val details = api.chapters(owner, "123")
+        assertEquals(listOf("yandex:8:123", "yandex:2:123", "yandex:9:123"), details.chapters.map(Track::id))
+        assertEquals("Edition", details.chapters.first().album)
+        assertFalse(details.chapters[1].available)
+        assertTrue(details.needsBookOption)
+        assertEquals(2, pages.size)
+        assertTrue(pages.last().endsWith("/albums/123/with-tracks?page=1&page-size=100"))
+        assertEquals(MusicFailure.SIGN_IN, (runCatching { api.chapters(owner.copy(accountId = "other"), "123") }.exceptionOrNull() as MusicException).failure)
+        assertEquals(MusicFailure.RESPONSE, (runCatching { api.chapters(owner, "12/34") }.exceptionOrNull() as MusicException).failure)
+        assertEquals(2, pages.size)
+        assertEquals(MusicFailure.RESPONSE, (runCatching { api.chapters(owner, "999") }.exceptionOrNull() as MusicException).failure)
+    }
+
+    @Test fun bookShelfPaginatesActualEditionsAndRejectsIncompleteUpdates() = runBlocking {
+        val owner = BookOwner("owner", "123")
+        val one = """{"id":9,"type":"audiobook","title":"One","trackCount":3,"likesCount":7}"""
+        val two = """{"id":10,"type":"fairy-tale","title":"Two"}"""
+        val requests = mutableListOf<String>()
+        var response: String? = null
+        val client = YandexAudiobooks(YandexMusicApi(auth(this), MusicTransport { url, token, form ->
+            assertEquals("fixture-token", token)
+            requests += url
+            when {
+                form != null -> {
+                    assertTrue(form.isEmpty())
+                    if (url.endsWith("/remove")) "ok" else """{"result":"ok"}"""
+                }
+                response != null -> checkNotNull(response)
+                "page=0" in url -> """{"result":{"pager":{"page":0,"total":3,"perPage":2},
+                    "entities":[{"type":"album","album":$one},{"type":"track","track":{"albums":[$one]}}]}}"""
+                else -> """{"result":{"pager":{"page":1,"total":3,"perPage":2},"entities":[{"type":"album","album":$two}]}}"""
+            }
+        }))
+        val shelf = client.shelf(owner)
+        assertEquals(listOf("9", "10"), shelf.map { it.id })
+        assertEquals(7L, shelf.first().likes)
+        assertTrue(requests.first().endsWith("/non-music/bookshelf/liked?page=0&pageSize=50"))
+        assertTrue(requests.last().endsWith("/non-music/bookshelf/liked?page=1&pageSize=50"))
+        client.favorite(owner, "9", true)
+        assertTrue(requests.last().endsWith("/users/123/likes/albums/add?album-id=9"))
+        client.favorite(owner, "9", false)
+        assertTrue(requests.last().endsWith("/users/123/likes/albums/9/remove"))
+        // Actual shapes from the signed-in site before and after a single album like.
+        response = """{"result":{"typeForFrom":"bookshelf-liked","pager":{"page":0,"perPage":0,"total":0}}}"""
+        assertTrue(client.shelf(owner).isEmpty())
+        response = """{"result":{"typeForFrom":"bookshelf-liked","pager":{"page":0,"perPage":1,"total":1},
+            "entities":[{"type":"album","album":$one,"track":{},"listeningDate":0}]}}"""
+        assertEquals(listOf("9"), client.shelf(owner).map { it.id })
+        for (invalid in listOf(
+            """{"typeForFrom":"bookshelf-liked"}""",
+            """{"typeForFrom":"bookshelf-recently-played","pager":{"page":0,"perPage":0,"total":0}}""",
+            """{"pager":{"page":0,"total":3,"perPage":2},"entities":[]}""",
+            """{"pager":{"page":0,"total":1,"perPage":0},"entities":[]}""",
+            """{"pager":{"page":0,"total":0,"perPage":0},"entities":[{"album":$one}]}""",
+            """{"pager":{"page":0,"total":1,"perPage":1},"entities":[{}]}"""
+        )) {
+            response = """{"result":$invalid}"""
+            assertEquals(MusicFailure.RESPONSE, (runCatching { client.shelf(owner) }.exceptionOrNull() as MusicException).failure)
+        }
+        val calls = requests.size
+        assertEquals(MusicFailure.SIGN_IN,
+            (runCatching { client.favorite(owner.copy(accountId = "456"), "9", true) }.exceptionOrNull() as MusicException).failure)
+        assertEquals(calls, requests.size)
+    }
+
     @Test fun pagedSearchUsesSingularTypeAndPreservesUnavailableItems() = runBlocking {
         val auth = auth(this)
         val api = YandexMusicApi(auth, MusicTransport { url, token, form ->

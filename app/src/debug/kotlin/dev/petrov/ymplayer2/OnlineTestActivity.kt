@@ -35,9 +35,11 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
     internal val context = object : ContextWrapper(app) {
         override fun getSharedPreferences(name: String, mode: Int) = super.getSharedPreferences("online-fixture-$name", mode)
         override fun getFilesDir() = java.io.File(super.getFilesDir(), "online-fixture").apply { mkdirs() }
+        private val bookTestFolder by lazy { java.io.File(super.getCacheDir(), "book-fixture-" + java.util.UUID.randomUUID()) }
+        override fun getNoBackupFilesDir() = bookTestFolder.apply { mkdirs() }
     }
     init {
-        for (name in listOf("playback", "local-list-queues", "local-list-progress"))
+        for (name in listOf("playback", "local-list-queues", "local-list-progress", "book-progress", "book-navigation", "book-downloads", "book-folders"))
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
         // Each harness starts independently. The test provider is destructively reset by
         // individual fixtures; its old folder bindings must not survive into another test.
@@ -45,13 +47,17 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
     }
     private val sessions = mutableMapOf("owner" to session("1"), "road" to session("2"))
+    var accountReadGate: CompletableDeferred<Unit>? = null
     val auth = AccountAuth({ library.profiles }, object : DeviceAuthApi {
         override val configured = true
         override suspend fun requestCode(profileId: String): DeviceChallenge = error("fixture login not supported")
         override suspend fun poll(code: DeviceChallenge): TokenPoll = error("fixture login not supported")
         override suspend fun account(credentials: OAuthCredentials) = YandexAccount("1", "Тестовый слушатель")
     }, object : AccountStore {
-        override suspend fun read(profileId: String) = sessions[profileId]
+        override suspend fun read(profileId: String): AccountSession? {
+            accountReadGate?.await()
+            return sessions[profileId]
+        }
         override suspend fun write(profileId: String, session: AccountSession?) { if (session == null) sessions.remove(profileId) else sessions[profileId] = session }
     }, viewModelScope)
     var failure: MusicFailure? = null
@@ -266,9 +272,14 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
     val history = dev.petrov.ymplayer2.library.ListeningHistory(context, viewModelScope, "fixture-history.db")
     val launchDiagnostics = java.util.concurrent.CopyOnWriteArrayList<OperationDiagnostic>()
     val waveFallback = WaveFallbackPreferences()
+    val books = BookFixture()
+    val downloads = dev.petrov.ymplayer2.offline.BookDownloadManager(context, viewModelScope, auth.state, books,
+        stream = { owner, id -> online.api.stream(owner.profileId, id, audioQuality.state.value.cache) },
+        network = { internet.available.value })
     val player = AndroidPlayback(context, library, viewModelScope, online, taste, waveApi, offline, streamQuality = { audioQuality.state.value.stream }, listened = history::record,
         diagnostic = { launchDiagnostics += it }, networkAvailable = { internet.available.value },
-        waveFallback = waveFallback, collections = { collections.state.value }, waveArtwork = { waveArtworkLoader(it) })
+        waveFallback = waveFallback, collections = { collections.state.value }, waveArtwork = { waveArtworkLoader(it) }, bookDownloads = downloads,
+        bookListeningApi = books, bookCatalog = books)
     val radioApi = RadioFixtureApi { fixtureTracks().first().uri!! }
     val radio = dev.petrov.ymplayer2.playback.AndroidRadio(context, player, radioApi, viewModelScope)
     val radioCatalog = RadioController(auth, radioApi, radio, viewModelScope)
@@ -307,7 +318,8 @@ class OnlineTestActivity : ComponentActivity() {
         dev.petrov.ymplayer2.localization.AppLanguages.initialize(this, "fixture-language", "ru"); enableEdgeToEdge()
         setContent { dev.petrov.ymplayer2.designsystem.InterfaceScale {
             val model: ShellModel = viewModel(factory = viewModelFactory {
-                initializer { ShellModel(harness.library, harness.player, createSavedStateHandle(), collections = harness.collections, accounts = harness.auth, online = harness.online, taste = harness.taste, offline = harness.offline, audioQuality = harness.audioQuality, cloudPlaylists = harness.cloudPlaylists, history = harness.history, radio = harness.radioCatalog, lyrics = harness.lyrics) }
+                initializer { ShellModel(harness.library, harness.player, createSavedStateHandle(), collections = harness.collections, accounts = harness.auth, online = harness.online, taste = harness.taste, offline = harness.offline, audioQuality = harness.audioQuality, cloudPlaylists = harness.cloudPlaylists, history = harness.history, radio = harness.radioCatalog, lyrics = harness.lyrics, books = harness.books, downloads = harness.downloads,
+                    bookNavigation = harness.context.getSharedPreferences("book-navigation", MODE_PRIVATE)) }
             })
             search = requireNotNull(model.yandexSearch)
             ShellApp(model, "Online fixture", onExit = ::finish, equalizer = { harness.equalizerRequests += it }, internet = harness.internet,

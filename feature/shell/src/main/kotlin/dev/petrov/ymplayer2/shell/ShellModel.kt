@@ -13,7 +13,9 @@ import dev.petrov.ymplayer2.core.*
 
 /** Screens depend on contracts; the debug demo supplies its own explicit fixtures. */
 class ShellModel(val catalog: Catalog, val player: PlaybackController, savedState: SavedStateHandle, val collections: UserCollections? = null, val accounts: AccountAuth? = null, val online: OnlineMusic? = null, val taste: MusicTaste? = null, val offline: OfflineMusic? = null, val audioQuality: AudioQualityPreferences? = null, val cloudPlaylists: CloudPlaylists? = null, val history: ListeningLog? = null, val radio: RadioController? = null,
-    val lyrics: LyricsProvider? = null) : ViewModel() {
+    val lyrics: LyricsProvider? = null, books: AudiobookApi? = null, downloads: BookDownloads? = null,
+    val bookNavigation: android.content.SharedPreferences? = null) : ViewModel() {
+    val bookCatalog = books?.let { BookCatalog(it, viewModelScope, downloads) }
     val yandexSearch by lazy { online?.searchSession(viewModelScope) }
     private val navigationState = savedState
     private val pendingAccount = kotlinx.coroutines.flow.MutableStateFlow(AccountContinuation.read(savedState["accountAction"]))
@@ -60,6 +62,7 @@ class ShellModel(val catalog: Catalog, val player: PlaybackController, savedStat
         return true
     }
     val local get() = catalog as? LocalLibrary
+    val music: PlaybackController get() = (player as? AudiobookPlayback)?.musicPlayer ?: player
     val library = local?.state ?: kotlinx.coroutines.flow.MutableStateFlow(LibrarySnapshot(ready = true))
     fun addFolder(uri: String, source: Source) { viewModelScope.launch { local?.addFolder(uri, source) } }
     fun refresh() { viewModelScope.launch { local?.refresh() } }
@@ -68,6 +71,9 @@ class ShellModel(val catalog: Catalog, val player: PlaybackController, savedStat
         accounts?.let { auth -> viewModelScope.launch {
             player.state.map { it.profileId }.distinctUntilChanged().collect(auth::activate)
         } }
+        if (accounts != null && bookCatalog != null) viewModelScope.launch {
+            accounts.state.map { it.bookOwner() }.distinctUntilChanged().collect(bookCatalog::bind)
+        }
         viewModelScope.launch {
             if (local != null) return@launch // Real checkpoints live in the service, never a large Activity Bundle.
             player.state.collect { state ->

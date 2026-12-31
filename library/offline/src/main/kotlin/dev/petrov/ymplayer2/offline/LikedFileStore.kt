@@ -415,10 +415,11 @@ class LikedFileStore(private val context: Context, private val diagnostic: (Oper
             ?: checksum(file).takeIf { it.isFile && it.length() <= 128 }?.readText()?.trim().orEmpty()
         return "${file.length()}:${file.lastModified()}:$verified"
     }
-    private suspend fun valid(file: StorageNode, duration: Long, audio: Boolean, reuseProof: Boolean = true): Boolean {
+    internal suspend fun valid(file: StorageNode, duration: Long, audio: Boolean, reuseProof: Boolean = true,
+        limit: Long = (if (audio) 128L else 8L) * 1024 * 1024): Boolean {
         val generation = synchronized(proofLock) { proofGeneration }
         var integrityEpoch = catalogGeneration.get()
-        if (!file.isFile || file.length() <= 0 || file.length() > (if (audio) 128L else 8L) * 1024 * 1024) return false
+        if (!file.isFile || file.length() <= 0 || file.length() > limit) return false
         val before = proof(file)
         // Playback may reuse an unchanged proof. An explicit audit/sync must hash
         // again: providers can report coarse timestamps for same-size edits.
@@ -455,7 +456,7 @@ class LikedFileStore(private val context: Context, private val diagnostic: (Oper
             ?.takeIf { it.matches(Regex("[a-f0-9]{64}")) }
         return FileProof(file.uri.toString(), file.length(), file.lastModified(), expected)
     }
-    private suspend fun download(uri: String, target: StorageNode, limit: Long, duration: Long, audio: Boolean, allowed: () -> Boolean, transfer: () -> Unit) {
+    internal suspend fun download(uri: String, target: StorageNode, limit: Long, duration: Long, audio: Boolean, allowed: () -> Boolean, transfer: () -> Unit) {
         val root = target.parentFile!!
         if (root.usableSpace < 32L * 1024 * 1024) throw OfflineException("Недостаточно свободного места для офлайн-музыки.")
         val temp = StorageNode.temporary(root, "download-")

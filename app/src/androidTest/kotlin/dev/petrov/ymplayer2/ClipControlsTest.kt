@@ -46,6 +46,10 @@ class ClipControlsTest {
                 assertTrue(labels.contains("ДАЛЕЕ"))
                 assertTrue(labels.contains("Next Title"))
                 assertTrue(labels.contains("Next Artist"))
+                player.playWhenReady = true
+                assertTrue(controls.handleRemoteKey(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,
+                    android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)))
+                assertTrue(!player.playWhenReady)
             } finally {
                 controller.close()
                 scope.cancel()

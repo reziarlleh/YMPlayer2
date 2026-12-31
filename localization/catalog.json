@@ -13859,5 +13859,1052 @@
       "es": "Fondo del tema no válido",
       "uk": "Неприпустиме тло скіна"
     }
+  },
+  {
+    "key": "books_nav",
+    "source": "Книги",
+    "english": "Books",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\ShellApp.kt"
+    ],
+    "translations": {
+      "be": "Кнігі",
+      "fr": "Livres",
+      "de": "Bücher",
+      "kk": "Кітаптар",
+      "es": "Libros",
+      "uk": "Книги"
+    }
+  },
+  {
+    "key": "books_title",
+    "source": "Аудиокниги",
+    "english": "Audiobooks",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Аўдыякнігі",
+      "fr": "Livres audio",
+      "de": "Hörbücher",
+      "kk": "Аудиокітаптар",
+      "es": "Audiolibros",
+      "uk": "Аудіокниги"
+    }
+  },
+  {
+    "key": "books_search",
+    "source": "Название книги или автор",
+    "english": "Book title or author",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Назва кнігі або аўтар",
+      "fr": "Titre ou auteur",
+      "de": "Buchtitel oder Autor",
+      "kk": "Кітап атауы немесе авторы",
+      "es": "Título o autor",
+      "uk": "Назва книги або автор"
+    }
+  },
+  {
+    "key": "books_shelf",
+    "source": "Продолжить слушать",
+    "english": "Continue listening",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Працягнуць слухаць",
+      "fr": "Reprendre l’écoute",
+      "de": "Weiterhören",
+      "kk": "Тыңдауды жалғастыру",
+      "es": "Seguir escuchando",
+      "uk": "Продовжити слухати"
+    }
+  },
+  {
+    "key": "books_catalog",
+    "source": "Каталог Яндекса",
+    "english": "Yandex catalog",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Каталог Яндэкса",
+      "fr": "Catalogue Yandex",
+      "de": "Yandex-Katalog",
+      "kk": "Яндекс каталогы",
+      "es": "Catálogo de Yandex",
+      "uk": "Каталог Яндекса"
+    }
+  },
+  {
+    "key": "books_results",
+    "source": "Найденные книги",
+    "english": "Books found",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Знойдзеныя кнігі",
+      "fr": "Livres trouvés",
+      "de": "Gefundene Bücher",
+      "kk": "Табылған кітаптар",
+      "es": "Libros encontrados",
+      "uk": "Знайдені книги"
+    }
+  },
+  {
+    "key": "books_chapters",
+    "source": "Главы",
+    "english": "Chapters",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Раздзелы",
+      "fr": "Chapitres",
+      "de": "Kapitel",
+      "kk": "Тараулар",
+      "es": "Capítulos",
+      "uk": "Розділи"
+    }
+  },
+  {
+    "key": "books_chapter_count",
+    "source": "Главы · @0@",
+    "english": "Chapters · @0@",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Раздзелы · @0@",
+      "fr": "Chapitres · @0@",
+      "de": "Kapitel · @0@",
+      "kk": "Тараулар · @0@",
+      "es": "Capítulos · @0@",
+      "uk": "Розділи · @0@"
+    }
+  },
+  {
+    "key": "books_play",
+    "source": "Слушать",
+    "english": "Listen",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Слухаць",
+      "fr": "Écouter",
+      "de": "Anhören",
+      "kk": "Тыңдау",
+      "es": "Escuchar",
+      "uk": "Слухати"
+    }
+  },
+  {
+    "key": "books_resume",
+    "source": "Продолжить",
+    "english": "Resume",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Працягнуць",
+      "fr": "Reprendre",
+      "de": "Fortsetzen",
+      "kk": "Жалғастыру",
+      "es": "Continuar",
+      "uk": "Продовжити"
+    }
+  },
+  {
+    "key": "books_over",
+    "source": "Слушать сначала",
+    "english": "Listen again",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Слухаць спачатку",
+      "fr": "Réécouter depuis le début",
+      "de": "Von vorn hören",
+      "kk": "Басынан тыңдау",
+      "es": "Escuchar desde el principio",
+      "uk": "Слухати спочатку"
+    }
+  },
+  {
+    "key": "books_position",
+    "source": "Глава @0@ из @1@ · @2@",
+    "english": "Chapter @0@ of @1@ · @2@",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Раздзел @0@ з @1@ · @2@",
+      "fr": "Chapitre @0@ sur @1@ · @2@",
+      "de": "Kapitel @0@ von @1@ · @2@",
+      "kk": "@1@ тараудың @0@-тарауы · @2@",
+      "es": "Capítulo @0@ de @1@ · @2@",
+      "uk": "Розділ @0@ з @1@ · @2@"
+    }
+  },
+  {
+    "key": "books_finished",
+    "source": "Прослушано",
+    "english": "Finished",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt",
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Праслухана",
+      "fr": "Terminé",
+      "de": "Zu Ende gehört",
+      "kk": "Тыңдалды",
+      "es": "Terminado",
+      "uk": "Прослухано"
+    }
+  },
+  {
+    "key": "books_option",
+    "source": "Для прослушивания может потребоваться опция «Яндекс Книги».",
+    "english": "Listening may require the Yandex Books add-on.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Для праслухоўвання можа спатрэбіцца опцыя «Яндекс Книги».",
+      "fr": "L’option Yandex Books peut être nécessaire pour écouter ce livre.",
+      "de": "Zum Anhören kann die Zusatzoption Yandex Books erforderlich sein.",
+      "kk": "Тыңдау үшін «Яндекс Кітаптар» опциясы қажет болуы мүмкін.",
+      "es": "Es posible que necesites el complemento Yandex Books.",
+      "uk": "Для прослуховування може знадобитися опція «Яндекс Книги»."
+    }
+  },
+  {
+    "key": "books_unavailable",
+    "source": "Книга недоступна. Проверьте доступ к аудиокнигам в своём аккаунте Яндекса.",
+    "english": "Book unavailable. Check audiobook access in your Yandex account.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Кніга недаступная. Праверце доступ да аўдыякніг у сваім акаўнце Яндэкса.",
+      "fr": "Livre indisponible. Vérifiez l’accès aux livres audio de votre compte Yandex.",
+      "de": "Buch nicht verfügbar. Prüfen Sie den Hörbuchzugang Ihres Yandex-Kontos.",
+      "kk": "Кітап қолжетімсіз. Яндекс аккаунтыңызда аудиокітаптарға қолжетімділікті тексеріңіз.",
+      "es": "Libro no disponible. Comprueba el acceso a audiolibros en tu cuenta de Yandex.",
+      "uk": "Книга недоступна. Перевірте доступ до аудіокниг у своєму акаунті Яндекса."
+    }
+  },
+  {
+    "key": "books_missing_mark",
+    "source": "Сохранённая глава недоступна. Выберите другую главу.",
+    "english": "Saved chapter unavailable. Choose another chapter.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Захаваны раздзел недаступны. Выберыце іншы раздзел.",
+      "fr": "Chapitre enregistré indisponible. Choisissez un autre chapitre.",
+      "de": "Gespeichertes Kapitel nicht verfügbar. Wählen Sie ein anderes.",
+      "kk": "Сақталған тарау қолжетімсіз. Басқа тарауды таңдаңыз.",
+      "es": "El capítulo guardado no está disponible. Elige otro.",
+      "uk": "Збережений розділ недоступний. Виберіть інший розділ."
+    }
+  },
+  {
+    "key": "books_rewind",
+    "source": "Назад на 15 секунд",
+    "english": "Back 15 seconds",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Назад на 15 секунд",
+      "fr": "Reculer de 15 secondes",
+      "de": "15 Sekunden zurück",
+      "kk": "15 секунд артқа",
+      "es": "Retroceder 15 segundos",
+      "uk": "Назад на 15 секунд"
+    }
+  },
+  {
+    "key": "books_forward",
+    "source": "Вперёд на 30 секунд",
+    "english": "Forward 30 seconds",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Наперад на 30 секунд",
+      "fr": "Avancer de 30 secondes",
+      "de": "30 Sekunden vor",
+      "kk": "30 секунд алға",
+      "es": "Avanzar 30 segundos",
+      "uk": "Вперед на 30 секунд"
+    }
+  },
+  {
+    "key": "books_description",
+    "source": "О книге",
+    "english": "About the book",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Пра кнігу",
+      "fr": "À propos du livre",
+      "de": "Über das Buch",
+      "kk": "Кітап туралы",
+      "es": "Sobre el libro",
+      "uk": "Про книгу"
+    }
+  },
+  {
+    "key": "books_hide",
+    "source": "Свернуть",
+    "english": "Collapse",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Згарнуць",
+      "fr": "Réduire",
+      "de": "Einklappen",
+      "kk": "Жию",
+      "es": "Contraer",
+      "uk": "Згорнути"
+    }
+  },
+  {
+    "key": "books_chapter_disabled",
+    "source": "Глава недоступна",
+    "english": "Chapter unavailable",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Раздзел недаступны",
+      "fr": "Chapitre indisponible",
+      "de": "Kapitel nicht verfügbar",
+      "kk": "Тарау қолжетімсіз",
+      "es": "Capítulo no disponible",
+      "uk": "Розділ недоступний"
+    }
+  },
+  {
+    "key": "books_home",
+    "source": "Каталог",
+    "english": "Catalog",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Каталог",
+      "fr": "Catalogue",
+      "de": "Katalog",
+      "kk": "Каталог",
+      "es": "Catálogo",
+      "uk": "Каталог"
+    }
+  },
+  {
+    "key": "books_my_shelf",
+    "source": "Моя полка",
+    "english": "My shelf",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt",
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Мая паліца",
+      "fr": "Mon étagère",
+      "de": "Mein Regal",
+      "kk": "Менің сөрем",
+      "es": "Mi estantería",
+      "uk": "Моя полиця"
+    }
+  },
+  {
+    "key": "books_filter",
+    "source": "Фильтры",
+    "english": "Filters",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt",
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Фільтры",
+      "fr": "Filtres",
+      "de": "Filter",
+      "kk": "Сүзгілер",
+      "es": "Filtros",
+      "uk": "Фільтри"
+    }
+  },
+  {
+    "key": "books_filter_info",
+    "source": "Совпало @0@ из @1@ загруженных книг. Фильтры действуют и на следующие страницы.",
+    "english": "@0@ of @1@ loaded books match. Filters also apply as you load more.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Супала @0@ з @1@ загружаных кніг. Фільтры дзейнічаюць і на наступныя старонкі.",
+      "fr": "@0@ livres sur @1@ chargés correspondent. Les filtres s’appliquent aussi aux pages suivantes.",
+      "de": "@0@ von @1@ geladenen Büchern passen. Die Filter gelten auch für weitere Seiten.",
+      "kk": "Жүктелген @1@ кітаптың @0@ сәйкес келеді. Сүзгілер келесі беттерге де қолданылады.",
+      "es": "Coinciden @0@ de @1@ libros cargados. Los filtros también se aplican a las siguientes páginas.",
+      "uk": "Збігів серед завантажених книжок — @0@ з @1@. Фільтри діють і на наступні сторінки."
+    }
+  },
+  {
+    "key": "books_no_matches",
+    "source": "Среди загруженных книг нет совпадений. Измените фильтры или загрузите ещё.",
+    "english": "No matches in the loaded results. Change the filters or load more.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Сярод загружаных кніг няма супадзенняў. Змяніце фільтры або загрузіце яшчэ.",
+      "fr": "Aucun résultat parmi les livres chargés. Modifiez les filtres ou chargez-en plus.",
+      "de": "Keine Treffer unter den geladenen Büchern. Filter ändern oder mehr laden.",
+      "kk": "Жүктелген кітаптардан сәйкестік табылмады. Сүзгілерді өзгертіңіз немесе тағы жүктеңіз.",
+      "es": "No hay coincidencias entre los libros cargados. Cambia los filtros o carga más.",
+      "uk": "Серед завантажених книжок немає збігів. Змініть фільтри або завантажте ще."
+    }
+  },
+  {
+    "key": "books_order",
+    "source": "Сортировка",
+    "english": "Sort by",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Сартаванне",
+      "fr": "Trier par",
+      "de": "Sortierung",
+      "kk": "Сұрыптау",
+      "es": "Ordenar por",
+      "uk": "Сортування"
+    }
+  },
+  {
+    "key": "books_original",
+    "source": "Как у Яндекса",
+    "english": "Yandex order",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Як у Яндэкса",
+      "fr": "Ordre de Yandex",
+      "de": "Yandex-Reihenfolge",
+      "kk": "Яндекс ретімен",
+      "es": "Orden de Yandex",
+      "uk": "Як у Яндекса"
+    }
+  },
+  {
+    "key": "books_popular",
+    "source": "По популярности",
+    "english": "Most popular",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Паводле папулярнасці",
+      "fr": "Popularité",
+      "de": "Beliebtheit",
+      "kk": "Танымалдығы бойынша",
+      "es": "Popularidad",
+      "uk": "За популярністю"
+    }
+  },
+  {
+    "key": "books_alphabetic",
+    "source": "По названию",
+    "english": "Title",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Паводле назвы",
+      "fr": "Titre",
+      "de": "Titel",
+      "kk": "Атауы бойынша",
+      "es": "Título",
+      "uk": "За назвою"
+    }
+  },
+  {
+    "key": "books_any",
+    "source": "Все",
+    "english": "All",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Усе",
+      "fr": "Tous",
+      "de": "Alle",
+      "kk": "Барлығы",
+      "es": "Todos",
+      "uk": "Усі"
+    }
+  },
+  {
+    "key": "books_one",
+    "source": "Одна глава",
+    "english": "Single chapter",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Адзін раздзел",
+      "fr": "Un seul chapitre",
+      "de": "Ein Kapitel",
+      "kk": "Бір тарау",
+      "es": "Un capítulo",
+      "uk": "Один розділ"
+    }
+  },
+  {
+    "key": "books_many",
+    "source": "Несколько глав",
+    "english": "Multiple chapters",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Некалькі раздзелаў",
+      "fr": "Plusieurs chapitres",
+      "de": "Mehrere Kapitel",
+      "kk": "Бірнеше тарау",
+      "es": "Varios capítulos",
+      "uk": "Кілька розділів"
+    }
+  },
+  {
+    "key": "books_year",
+    "source": "Год издания",
+    "english": "Publication year",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookFilters.kt"
+    ],
+    "translations": {
+      "be": "Год выдання",
+      "fr": "Année de publication",
+      "de": "Erscheinungsjahr",
+      "kk": "Шыққан жылы",
+      "es": "Año de publicación",
+      "uk": "Рік видання"
+    }
+  },
+  {
+    "key": "books_current",
+    "source": "Текущая глава",
+    "english": "Current chapter",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Бягучы раздзел",
+      "fr": "Chapitre en cours",
+      "de": "Aktuelles Kapitel",
+      "kk": "Ағымдағы тарау",
+      "es": "Capítulo actual",
+      "uk": "Поточний розділ"
+    }
+  },
+  {
+    "key": "books_previous",
+    "source": "Предыдущая глава",
+    "english": "Previous chapter",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Папярэдні раздзел",
+      "fr": "Chapitre précédent",
+      "de": "Vorheriges Kapitel",
+      "kk": "Алдыңғы тарау",
+      "es": "Capítulo anterior",
+      "uk": "Попередній розділ"
+    }
+  },
+  {
+    "key": "books_next",
+    "source": "Следующая глава",
+    "english": "Next chapter",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Наступны раздзел",
+      "fr": "Chapitre suivant",
+      "de": "Nächstes Kapitel",
+      "kk": "Келесі тарау",
+      "es": "Capítulo siguiente",
+      "uk": "Наступний розділ"
+    }
+  },
+  {
+    "key": "books_add_shelf",
+    "source": "Добавить на полку",
+    "english": "Add to my shelf",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "На маю паліцу",
+      "fr": "Ajouter à mon étagère",
+      "de": "Ins Regal stellen",
+      "kk": "Сөреге қосу",
+      "es": "Añadir a mi estantería",
+      "uk": "На мою полицю"
+    }
+  },
+  {
+    "key": "books_remove_shelf",
+    "source": "Убрать с полки",
+    "english": "Remove from shelf",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Прыбраць з паліцы",
+      "fr": "Retirer de l’étagère",
+      "de": "Aus dem Regal nehmen",
+      "kk": "Сөреден алып тастау",
+      "es": "Quitar de la estantería",
+      "uk": "Прибрати з полиці"
+    }
+  },
+  {
+    "key": "books_shelf_error",
+    "source": "Не удалось обновить полку Яндекса.",
+    "english": "Could not update your Yandex shelf.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Не ўдалося абнавіць паліцу Яндэкса.",
+      "fr": "Impossible de mettre à jour votre étagère Yandex.",
+      "de": "Yandex-Regal konnte nicht aktualisiert werden.",
+      "kk": "Яндекс сөресін жаңарту мүмкін болмады.",
+      "es": "No se pudo actualizar tu estantería de Yandex.",
+      "uk": "Не вдалося оновити полицю Яндекса."
+    }
+  },
+  {
+    "key": "books_available",
+    "source": "Все главы доступны офлайн",
+    "english": "All chapters available offline",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt",
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Усе раздзелы даступныя афлайн",
+      "fr": "Tous les chapitres sont disponibles hors ligne",
+      "de": "Alle Kapitel offline verfügbar",
+      "kk": "Барлық тарау офлайн қолжетімді",
+      "es": "Todos los capítulos disponibles sin conexión",
+      "uk": "Усі розділи доступні офлайн"
+    }
+  },
+  {
+    "key": "books_auto",
+    "source": "Сохранять избранные книги",
+    "english": "Download favorite books",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Захоўваць абраныя кнігі",
+      "fr": "Télécharger les livres favoris",
+      "de": "Lieblingsbücher herunterladen",
+      "kk": "Таңдаулы кітаптарды сақтау",
+      "es": "Descargar libros favoritos",
+      "uk": "Зберігати улюблені книжки"
+    }
+  },
+  {
+    "key": "books_downloading",
+    "source": "Скачано глав · @0@ из @1@",
+    "english": "Chapters downloaded · @0@ of @1@",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt",
+      "app\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\BookDownloadService.kt"
+    ],
+    "translations": {
+      "be": "Спампавана раздзелаў · @0@ з @1@",
+      "fr": "Chapitres téléchargés · @0@ sur @1@",
+      "de": "Kapitel geladen · @0@ von @1@",
+      "kk": "Жүктелген тараулар · @0@ / @1@",
+      "es": "Capítulos descargados · @0@ de @1@",
+      "uk": "Завантажено розділів · @0@ з @1@"
+    }
+  },
+  {
+    "key": "books_network",
+    "source": "Ожидание сети. Проверьте подключение и настройку «Только Wi-Fi».",
+    "english": "Waiting for a network. Check your connection and Wi-Fi only setting.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Чаканне сеткі. Праверце злучэнне і настройку «Толькі Wi-Fi».",
+      "fr": "En attente du réseau. Vérifiez la connexion et l’option Wi-Fi uniquement.",
+      "de": "Warten auf Netzwerk. Verbindung und Einstellung „Nur WLAN“ prüfen.",
+      "kk": "Желі күтілуде. Байланысты және «Тек Wi-Fi» параметрін тексеріңіз.",
+      "es": "Esperando red. Comprueba la conexión y el ajuste Solo Wi-Fi.",
+      "uk": "Очікування мережі. Перевірте підключення й налаштування «Лише Wi-Fi»."
+    }
+  },
+  {
+    "key": "books_queued",
+    "source": "В очереди на скачивание",
+    "english": "Queued for download",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "У чарзе на спампаванне",
+      "fr": "En attente de téléchargement",
+      "de": "In der Downloadwarteschlange",
+      "kk": "Жүктеу кезегінде",
+      "es": "En la cola de descargas",
+      "uk": "У черзі на завантаження"
+    }
+  },
+  {
+    "key": "books_space",
+    "source": "Недостаточно места для книги.",
+    "english": "Not enough space for this book.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Недастаткова месца для кнігі.",
+      "fr": "Espace insuffisant pour ce livre.",
+      "de": "Nicht genug Speicherplatz für dieses Buch.",
+      "kk": "Кітапқа орын жеткіліксіз.",
+      "es": "No hay espacio para este libro.",
+      "uk": "Недостатньо місця для книжки."
+    }
+  },
+  {
+    "key": "books_storage",
+    "source": "Не удалось записать или проверить главу.",
+    "english": "Could not save or verify the chapter.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Не ўдалося запісаць ці праверыць раздзел.",
+      "fr": "Impossible d’enregistrer ou de vérifier le chapitre.",
+      "de": "Kapitel konnte nicht gespeichert oder geprüft werden.",
+      "kk": "Тарауды сақтау немесе тексеру мүмкін болмады.",
+      "es": "No se pudo guardar o verificar el capítulo.",
+      "uk": "Не вдалося записати або перевірити розділ."
+    }
+  },
+  {
+    "key": "books_no_likes",
+    "source": "На полке пока нет книг. Откройте книгу и нажмите «Добавить на полку».",
+    "english": "Your shelf is empty. Open a book and tap “Add to my shelf”.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "На паліцы пакуль няма кніг. Адкрыйце кнігу і націсніце «На маю паліцу».",
+      "fr": "Votre étagère est vide. Ouvrez un livre et touchez « Ajouter à mon étagère ».",
+      "de": "Dein Regal ist leer. Öffne ein Buch und wähle „Ins Regal stellen“.",
+      "kk": "Сөреңіз бос. Кітапты ашып, «Сөреге қосу» түймесін басыңыз.",
+      "es": "La estantería está vacía. Abre un libro y pulsa «Añadir a mi estantería».",
+      "uk": "На полиці ще немає книжок. Відкрийте книжку й натисніть «На мою полицю»."
+    }
+  },
+  {
+    "key": "books_partial",
+    "source": "Доступны не все главы книги.",
+    "english": "Some chapters are unavailable.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Даступныя не ўсе раздзелы кнігі.",
+      "fr": "Certains chapitres sont indisponibles.",
+      "de": "Nicht alle Kapitel sind verfügbar.",
+      "kk": "Кітаптың кейбір тараулары қолжетімсіз.",
+      "es": "Algunos capítulos no están disponibles.",
+      "uk": "Доступні не всі розділи книжки."
+    }
+  },
+  {
+    "key": "books_cache",
+    "source": "Кэшировать текущую книгу целиком",
+    "english": "Cache the entire current book",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Кэшаваць бягучую кнігу цалкам",
+      "fr": "Mettre en cache le livre en cours en entier",
+      "de": "Aktuelles Buch vollständig zwischenspeichern",
+      "kk": "Тыңдап жатқан кітапты толық кэштеу",
+      "es": "Guardar el libro actual completo en caché",
+      "uk": "Кешувати поточну книжку повністю"
+    }
+  },
+  {
+    "key": "books_cache_info",
+    "source": "При воспроизведении главы загружаются заранее. Книга не добавляется на полку.",
+    "english": "Chapters load ahead during playback. This does not add the book to your shelf.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Падчас праслухоўвання раздзелы спампоўваюцца загадзя. Кніга не дадаецца на паліцу.",
+      "fr": "Les chapitres sont chargés à l’avance pendant l’écoute. Le livre n’est pas ajouté à votre étagère.",
+      "de": "Kapitel werden beim Hören vorab geladen. Das Buch wird nicht ins Regal gestellt.",
+      "kk": "Тыңдау кезінде тараулар алдын ала жүктеледі. Кітап сөреге қосылмайды.",
+      "es": "Los capítulos se cargan por adelantado durante la reproducción. El libro no se añade a tu estantería.",
+      "uk": "Під час відтворення розділи завантажуються заздалегідь. Книжка не додається на полицю."
+    }
+  },
+  {
+    "key": "books_auto_info",
+    "source": "Скачивает все книги с «Моей полки». При снятии книги с полки её копия в этой папке удаляется. Качество и режим «Только Wi-Fi» общие с музыкой.",
+    "english": "Downloads every book on My shelf. Removing a book from the shelf deletes its copy in this folder. Quality and Wi-Fi preferences are shared with music.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Спампоўвае ўсе кнігі з «Маёй паліцы». Зняцце кнігі з паліцы выдаляе яе копію з гэтай папкі. Якасць і рэжым «Толькі Wi-Fi» агульныя з музыкай.",
+      "fr": "Télécharge tous les livres de votre étagère. Retirer un livre de l’étagère efface sa copie dans ce dossier. Qualité et Wi-Fi suivent les réglages de musique.",
+      "de": "Alle Bücher im Regal werden heruntergeladen. Beim Entfernen aus dem Regal wird die Kopie in diesem Ordner gelöscht. Qualität und WLAN-Einstellung gelten auch für Musik.",
+      "kk": "Сөредегі барлық кітап жүктеледі. Сөреден алып тастағанда осы қалтадағы көшірме өшеді. Сапа және «Тек Wi-Fi» режимі музыкамен ортақ.",
+      "es": "Descarga todos los libros de tu estantería. Al quitar uno se elimina su copia de esta carpeta. La calidad y el uso de Wi-Fi son los mismos que para la música.",
+      "uk": "Завантажує всі книжки з «Моєї полиці». При знятті з полиці копія з цієї папки видаляється. Якість і режим «Лише Wi-Fi» спільні з музикою."
+    }
+  },
+  {
+    "key": "books_settings",
+    "source": "Настройки аудиокниг",
+    "english": "Audiobook settings",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt",
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\SecondaryScreens.kt"
+    ],
+    "translations": {
+      "be": "Налады аўдыякніг",
+      "fr": "Paramètres des livres audio",
+      "de": "Hörbucheinstellungen",
+      "kk": "Аудиокітап баптаулары",
+      "es": "Ajustes de audiolibros",
+      "uk": "Налаштування аудіокнижок"
+    }
+  },
+  {
+    "key": "books_folder",
+    "source": "Папка избранных книг",
+    "english": "Favorite books folder",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Папка абраных кніг",
+      "fr": "Dossier des livres favoris",
+      "de": "Ordner für Lieblingsbücher",
+      "kk": "Таңдаулы кітаптар қалтасы",
+      "es": "Carpeta de libros favoritos",
+      "uk": "Папка улюблених книжок"
+    }
+  },
+  {
+    "key": "books_choose",
+    "source": "Выбрать папку для книг",
+    "english": "Choose book folder",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Выбраць папку для кніг",
+      "fr": "Choisir le dossier des livres",
+      "de": "Bücherordner wählen",
+      "kk": "Кітап қалтасын таңдау",
+      "es": "Elegir carpeta de libros",
+      "uk": "Вибрати папку для книжок"
+    }
+  },
+  {
+    "key": "books_default",
+    "source": "Вернуть в память приложения",
+    "english": "Move back to app storage",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Вярнуць у памяць праграмы",
+      "fr": "Replacer dans le stockage de l’appli",
+      "de": "Zurück in den App-Speicher verschieben",
+      "kk": "Қолданба жадына қайтару",
+      "es": "Volver al almacenamiento de la aplicación",
+      "uk": "Повернути до пам’яті застосунку"
+    }
+  },
+  {
+    "key": "books_moving",
+    "source": "Перенос файлов · @0@ из @1@",
+    "english": "Moving files · @0@ of @1@",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt",
+      "app\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\BookDownloadService.kt"
+    ],
+    "translations": {
+      "be": "Перанос файлаў · @0@ з @1@",
+      "fr": "Déplacement · @0@ sur @1@",
+      "de": "Dateien verschieben · @0@ von @1@",
+      "kk": "Файлдарды жылжыту · @0@ / @1@",
+      "es": "Moviendo archivos · @0@ de @1@",
+      "uk": "Перенесення файлів · @0@ з @1@"
+    }
+  },
+  {
+    "key": "books_folder_error",
+    "source": "Не удалось обновить папку книг. Проверьте доступ и подключение накопителя.",
+    "english": "Could not update the book folder. Check permissions and the storage connection.",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Не ўдалося абнавіць папку кніг. Праверце дазволы і падключэнне назапашвальніка.",
+      "fr": "Impossible de mettre à jour le dossier des livres. Vérifiez les autorisations et la connexion du support.",
+      "de": "Bücherordner konnte nicht aktualisiert werden. Berechtigungen und Laufwerk prüfen.",
+      "kk": "Кітап қалтасы жаңартылмады. Рұқсаттарды және жинақтауыш қосылымын тексеріңіз.",
+      "es": "No se pudo actualizar la carpeta de libros. Comprueba los permisos y la conexión de la unidad.",
+      "uk": "Не вдалося оновити папку книжок. Перевірте дозволи й підключення накопичувача."
+    }
+  },
+  {
+    "key": "books_mark_listened",
+    "source": "Отметить как прослушанную",
+    "english": "Mark as listened",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Пазначыць як праслуханы",
+      "fr": "Marquer comme écouté",
+      "de": "Als angehört markieren",
+      "kk": "Тыңдалған деп белгілеу",
+      "es": "Marcar como escuchado",
+      "uk": "Позначити як прослуханий"
+    }
+  },
+  {
+    "key": "books_mark_unlistened",
+    "source": "Отметить как непрослушанную",
+    "english": "Mark as unplayed",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Пазначыць як непраслуханы",
+      "fr": "Marquer comme non écouté",
+      "de": "Als ungehört markieren",
+      "kk": "Тыңдалмаған деп белгілеу",
+      "es": "Marcar como no escuchado",
+      "uk": "Позначити як непрослуханий"
+    }
+  },
+  {
+    "key": "books_chapter_remaining",
+    "source": "Осталось @0@",
+    "english": "@0@ left",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Засталося @0@",
+      "fr": "Il reste @0@",
+      "de": "Noch @0@",
+      "kk": "@0@ қалды",
+      "es": "Quedan @0@",
+      "uk": "Залишилося @0@"
+    }
+  },
+  {
+    "key": "books_progress_error",
+    "source": "Прогресс не синхронизирован. Повторить",
+    "english": "Progress not synced. Retry",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\BookContents.kt"
+    ],
+    "translations": {
+      "be": "Прагрэс не сінхранізаваны. Паўтарыць",
+      "fr": "Progression non synchronisée. Réessayer",
+      "de": "Fortschritt nicht synchronisiert. Erneut versuchen",
+      "kk": "Тыңдау барысы синхрондалмады. Қайталау",
+      "es": "Progreso sin sincronizar. Reintentar",
+      "uk": "Прогрес не синхронізовано. Повторити"
+    }
+  },
+  {
+    "key": "books_recent",
+    "source": "Вы недавно слушали",
+    "english": "You recently listened to",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Вы нядаўна слухалі",
+      "fr": "Écoutés récemment",
+      "de": "Zuletzt gehört",
+      "kk": "Жақында тыңдағандарыңыз",
+      "es": "Escuchaste recientemente",
+      "uk": "Ви нещодавно слухали"
+    }
+  },
+  {
+    "key": "books_later",
+    "source": "Вы отложили",
+    "english": "Saved for later",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Вы адклалі",
+      "fr": "À écouter plus tard",
+      "de": "Für später gespeichert",
+      "kk": "Кейінге қалдырғандарыңыз",
+      "es": "Guardado para después",
+      "uk": "Ви відклали"
+    }
+  },
+  {
+    "key": "books_later_empty",
+    "source": "Нет отложенных книг",
+    "english": "No books saved for later",
+    "locations": [
+      "feature\\shell\\src\\main\\kotlin\\dev\\petrov\\ymplayer2\\shell\\AudiobooksScreen.kt"
+    ],
+    "translations": {
+      "be": "Няма адкладзеных кніг",
+      "fr": "Aucun livre mis de côté",
+      "de": "Keine Bücher für später gespeichert",
+      "kk": "Кейінге қалдырылған кітаптар жоқ",
+      "es": "No hay libros guardados para después",
+      "uk": "Немає відкладених книжок"
+    }
   }
 ]

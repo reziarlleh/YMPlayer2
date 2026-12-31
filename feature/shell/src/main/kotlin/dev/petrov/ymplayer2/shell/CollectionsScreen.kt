@@ -2,7 +2,6 @@ package dev.petrov.ymplayer2.shell
 
 import dev.petrov.ymplayer2.localization.*
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,8 +39,8 @@ private const val FAVORITES = "builtin:favorites"
     val entries = if (builtIn) profile.favorites else selected?.tracks.orEmpty()
     val opened = builtIn || selected != null
     val listStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    BackHandler(!favorites && selectedId != null && !picking) { selectedId = null }
-    BackHandler(picking) { picking = false }
+    SectionBackHandler(!favorites && selectedId != null && !picking) { selectedId = null }
+    SectionBackHandler(picking) { picking = false }
 
     if (picking && opened) {
         pickTracks(title, { ids ->

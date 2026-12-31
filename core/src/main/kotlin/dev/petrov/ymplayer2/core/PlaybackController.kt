@@ -34,7 +34,7 @@ data class PlaybackState(
 ) {
     val current: Track? get() = currentTrack ?: queue.getOrNull(index - queueOffset)
     val queueCount: Int get() = queueTotal ?: queue.size
-    val supportsQueueOrdering: Boolean get() = connected && queueCount > 0 && !wave
+    val supportsQueueOrdering: Boolean get() = connected && queueCount > 0 && !wave && origin.book == null
     val canSkipPrevious: Boolean get() = connected && current != null && (previousAvailable ?:
         (queue.take((index - queueOffset).coerceAtLeast(0)).any(Track::available) ||
             !wave && (shuffle || repeatMode == RepeatMode.ALL) && queue.any(Track::available)))

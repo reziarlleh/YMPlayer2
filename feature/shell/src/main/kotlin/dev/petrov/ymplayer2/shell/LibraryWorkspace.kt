@@ -49,7 +49,7 @@ import dev.petrov.ymplayer2.localization.*
         }
         when {
             cloud && model.online != null -> holder.SaveableStateProvider("cloud") {
-                OnlineScreen(model.online, model.player, false, { navigate("account") }, model.taste, { navigate("player") },
+                OnlineScreen(model.online, model.music, false, { navigate("account") }, model.taste, { navigate("player") },
                     artist = openArtist, playlists = model.cloudPlaylists, exporter = exporter, librarySelection = true)
             }
             playlists -> holder.SaveableStateProvider("playlists") {
@@ -62,9 +62,9 @@ import dev.petrov.ymplayer2.localization.*
                     setOf(PlaybackSource.OFFLINE, PlaybackSource.MY_WAVE, PlaybackSource.OBJECT_WAVE)
                 LocalMusicBrowser(files, requireNotNull(model.local), playback.profileId,
                     manageFolders = { navigate("folders") },
-                    play = { ids, start, folder -> model.player.playList(ids, start,
+                    play = { ids, start, folder -> model.music.playList(ids, start,
                         folder?.let { LocalListTarget.folder(it).origin() } ?: PlaybackOrigin(PlaybackSource.LIST)) },
-                    enqueue = { ids, next -> if (next) model.player.enqueueNext(ids) else model.player.enqueueMany(ids) },
+                    enqueue = { ids, next -> if (next) model.music.enqueueNext(ids) else model.music.enqueueMany(ids) },
                     onAddToPlaylist = { pending = it },
                     canEnqueue = editableQueue,
                     canPlayNext = editableQueue && playback.queueCount > 0 && !playback.shuffle && playback.repeatMode != RepeatMode.ONE,
@@ -72,9 +72,9 @@ import dev.petrov.ymplayer2.localization.*
                 if (pending.isNotEmpty() && model.collections != null) SaveTracksToPlaylistDialog(model.collections,
                     playback.profileId, pending, dismiss = { pending = emptyList() }, saved = { pending = emptyList() })
             }
-            model.local == null -> CatalogScreen(model.catalog.tracks(playback.profileId), model.player,
+            model.local == null -> CatalogScreen(model.catalog.tracks(playback.profileId), model.music,
                 demoCatalogState, demo = true, folders = { navigate("folders") }, indexed = null, retry = resetDemoCatalog)
-            else -> CatalogScreen(emptyList(), model.player, CatalogState.READY, demo = false,
+            else -> CatalogScreen(emptyList(), model.music, CatalogState.READY, demo = false,
                 folders = { navigate("folders") }, indexed = model.local as? IndexedLocalLibrary, retry = model::refresh)
         }
     }
@@ -84,7 +84,7 @@ import dev.petrov.ymplayer2.localization.*
     favorites: Boolean, navigate: (String) -> Unit) {
     val store = model.collections ?: return
     CollectionsScreen(store, playback.profileId, if (model.local == null) model.catalog.tracks(playback.profileId) else emptyList(),
-        model.player, favorites, model.local as? IndexedLocalLibrary) { name, confirm, cancel ->
+        model.music, favorites, model.local as? IndexedLocalLibrary) { name, confirm, cancel ->
         if (files != null && model.local != null) LocalMusicBrowser(files, requireNotNull(model.local), playback.profileId,
             manageFolders = { navigate("folders") }, play = { _, _, _ -> }, enqueue = { _, _ -> }, onAddToPlaylist = {},
             picker = true, cancelPicker = cancel, canEnqueue = false, pickerLabel = name, confirmPicker = confirm)

@@ -54,6 +54,7 @@ class AccountActionHarness : ViewModel() {
         override suspend fun react(profileId: String, target: TasteTarget, action: TasteAction) = Unit
     }, viewModelScope)
     var clipsOpened = 0
+    val books = BookFixture()
     var currentRoute = "player"
     lateinit var model: ShellModel
     init { viewModelScope.launch {
@@ -70,13 +71,13 @@ class AccountActionTestActivity : ComponentActivity() {
         dev.petrov.ymplayer2.localization.AppLanguages.initialize(this, "fixture-account-action", "ru")
         setContent {
             val model: ShellModel = viewModel(factory = viewModelFactory {
-                initializer { ShellModel(harness.catalog, harness.player, createSavedStateHandle(), accounts = harness.auth, online = harness.online, taste = harness.taste) }
+                initializer { ShellModel(harness.catalog, harness.player, createSavedStateHandle(), accounts = harness.auth, online = harness.online, taste = harness.taste, books = harness.books) }
             })
             harness.model = model
             val playback by harness.player.state.collectAsState()
             key(playback.profileId) {
                 ShellApp(model, "Account action fixture", initialRoute = harness.currentRoute,
-                    onRouteChanged = { harness.currentRoute = it }, openClips = { harness.clipsOpened++ })
+                    onRouteChanged = { route, _ -> harness.currentRoute = route }, openClips = { harness.clipsOpened++ })
             }
         }
     }

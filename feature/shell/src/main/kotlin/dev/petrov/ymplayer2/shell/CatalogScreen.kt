@@ -1,6 +1,5 @@
 package dev.petrov.ymplayer2.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,7 +48,7 @@ internal fun CatalogScreen(
     val loaded = state == CatalogState.READY || state == CatalogState.OFFLINE
     var visibleCount by rememberSaveable(filter, category, currentDetail, descending) { mutableIntStateOf(80) }
     val revision = indexed?.indexRevision
-    BackHandler(detail != null) { detail = null }
+    SectionBackHandler(detail != null) { detail = null }
 
     val groupBatches = remember(indexed, revision, filter, dimension, descending) {
         mutableMapOf<Int, CatalogPage<CatalogGroup>>()

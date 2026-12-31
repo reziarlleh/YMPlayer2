@@ -8,6 +8,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import dev.petrov.ymplayer2.core.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -21,6 +25,7 @@ interface PlaybackHost {
     val radio: AndroidRadio? get() = null
     val carCatalog: CarCatalog? get() = null
     fun onAudioServiceEvent(event: AudioServiceEvent) = Unit
+    fun handleHardwareButton(event: android.view.KeyEvent): Boolean = false
 }
 
 /** Main-thread command adapter. The service alone creates/releases the audio engine. */
@@ -34,9 +39,14 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private val networkAvailable: () -> Boolean = { true },
     private val waveFallback: WaveFallbackPreferences = WaveFallbackPreferences(),
     private val collections: () -> CollectionsState? = { null },
-    private val waveArtwork: suspend (Track) -> Unit = {}) : PlaybackController {
+    private val waveArtwork: suspend (Track) -> Unit = {},
+    private val bookDownloads: BookDownloads? = null,
+    bookListeningApi: BookListeningApi? = null, private val bookCatalog: AudiobookApi? = null) : PlaybackController, AudiobookPlayback {
     private val prefs = context.getSharedPreferences("playback", Context.MODE_PRIVATE)
     private val localBookmarks = LocalListBookmarks(context)
+    override val bookListening = BookListening(scope, BookProgress(context), bookListeningApi, bookCatalog,
+        { online?.accounts?.state?.value?.bookOwner() }, networkAvailable)
+    private var audibleChapter: Pair<BookOwner, String>? = null
     private val launchState = LaunchStateStore(context)
     private val waveArtworkScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
     private var reserveNetwork: Boolean? = null
@@ -59,12 +69,16 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private var launchResumeAttempts = 0
     private var launchResumeAfterAttach = false
     private var pendingInterfacePlay: Pair<String, Long>? = null
+    private var pendingBookPlay: Job? = null
     private var launchPreparePaused = false
     private val mutable = MutableStateFlow(PlaybackState(prefs.getString("profile", null)
         ?.takeIf { id -> library.profiles.any { it.id == id } } ?: library.profiles.first().id, emptyList(), connected = false))
     override val state = mutable.asStateFlow()
     init {
         mutable.value = state.value.copy(localLists = localBookmarks.history(state.value.profileId))
+        if (online != null) scope.launch {
+            online.accounts.state.map { it.bookOwner() }.distinctUntilChanged().collect(bookListening::bind)
+        }
     }
     override val waveSettings = waveApi?.let { api -> online?.let { music -> WaveSettings(music.accounts, api, scope,
         read = { key -> runCatching { JSONObject(prefs.getString("waveSettings:$key", "{}")!!).let { json ->
@@ -74,6 +88,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     internal var radio: AndroidRadio? = null
     private var borrowedOutput: PlaybackOutput? = null
     private val engineBorrowed get() = borrowedOutput != null
+    internal val routedMediaKeys = mutableSetOf<Pair<Int, Int>>()
     internal val radioMode get() = borrowedOutput == PlaybackOutput.RADIO
     internal var carClips: CarClipAudio? = null
         private set
@@ -111,6 +126,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         cancelCatalogPages()
         cancelPendingSource(recover = false)
         if (!engineBorrowed && ready && !restoring) { publish(); checkpoint() }
+        if (state.value.origin.book != null) bookListening.flush()
         borrowedOutput = output
         indexedSelectionGeneration++; indexedWindowJob?.cancel(); indexedWindowJob = null
         restoring = false; pending.clear(); deferredReconcile = false
@@ -304,7 +320,11 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         launchResumeJob?.cancel(); launchResumeJob = null
         if (active) diagnostic(OperationDiagnostic(event, attempt = launchResumeAttempts))
     }
-    private fun supersedeLaunchResume() { launchRevisionValue++; cancelLaunchResume() }
+    private fun supersedeLaunchResume() {
+        launchRevisionValue++
+        cancelLaunchResume()
+        cancelPendingBookPlay()
+    }
     /** Foreground restoration prepares a saved Pause, without turning it into Play or Stop. */
     private fun prepareLaunchPause() {
         val player = engine ?: return
@@ -402,6 +422,13 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
                 if (engine !== player || engineBorrowed) return
                 val old = oldPosition.mediaItem?.mediaId
+                if (!updating && !restoring && old != null && old != newPosition.mediaItem?.mediaId &&
+                    state.value.origin.book != null && old == state.value.current?.id) {
+                    saveBookPosition(completed = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION,
+                        seconds = (oldPosition.positionMs / 1000).toInt(), leaving = true)
+                    bookListening.flush()
+                    audibleChapter = null
+                }
                 if (!updating && !restoring && old != newPosition.mediaItem?.mediaId && old == waveStarted) {
                     feedback(old, if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) WaveFeedback.FINISHED else WaveFeedback.SKIP,
                         (oldPosition.positionMs / 1000).toInt())
@@ -559,7 +586,17 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         val key = state.value.profileId to current.id
         if (player.isPlaying && current.id == player.currentMediaItem?.mediaId && key != lastAudible) {
             lastAudible = key
-            listened(state.value.profileId, current)
+            if (state.value.origin.book != null) {
+                val origin = state.value.origin
+                audibleChapter = online?.accounts?.state?.value?.bookOwner()?.let { owner ->
+                    if (audibleChapter != (owner to current.id)) bookListening.beginChapter(current.id)
+                    val book = origin.book
+                    if (book != null && book.accountId == owner.accountId && current.albumId == book.id)
+                        bookDownloads?.listening(owner, Audiobook(book.id, origin.title, current.artist,
+                            current.artworkUri, state.value.queueCount), current.id)
+                    owner to current.id
+                }
+            } else listened(state.value.profileId, current)
         }
     }
 
@@ -623,6 +660,9 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         }
         if (!engineBorrowed && ready && !restoring && state.value.origin.localList != null) {
             publish(); saveLocalBookmark()
+        }
+        if (!engineBorrowed && ready && !restoring && state.value.origin.book != null) {
+            publish(); saveBookPosition()
         }
         val saved = launchState.read(state.value.profileId)
         // Persist explicit intent before waiting for metadata. Seek/ordering do not
@@ -757,8 +797,18 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         return referencesFor(indexed.catalogTrackIds(source))
     }
 
-    private suspend fun resolveReferences(refs: List<PlaybackReference>, source: PlaybackSource = state.value.origin.source): List<Track> {
+    private suspend fun resolveReferences(refs: List<PlaybackReference>, source: PlaybackSource = state.value.origin.source,
+        book: BookOrigin? = state.value.origin.book): List<Track> {
         val profile = state.value.profileId
+        if (book != null) {
+            val owner = BookOwner(profile, book.accountId)
+            val allowed = online?.accounts?.state?.value?.bookOwner() == owner
+            val saved = bookDownloads?.state?.value?.forOwner(owner)?.cached(book.id)
+            return refs.map { ref ->
+                val chapter = saved?.chapters?.firstOrNull { it.id == ref.id }
+                chapter?.copy(available = allowed) ?: ref.remoteTrack(allowed && ref.albumId == book.id)
+            }
+        }
         if (source == PlaybackSource.OFFLINE) return refs.map { ref ->
             offline?.cachedTrack(profile, ref.id)?.copy(id = ref.id) ?: ref.remoteTrack(false)
         }
@@ -829,7 +879,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             else {
                 player.pause()
                 if (waitingId != null || media.isEmpty()) player.clearMediaItems()
-                else player.setMediaItems(media.map { it.second.mediaItem(state.value.profileId) },
+                else player.setMediaItems(media.map { it.second.mediaItem(state.value.profileId, state.value.origin.book) },
                     media.indexOfFirst { it.second.id == current?.id }.coerceAtLeast(0), state.value.positionSeconds.toLong() * 1000)
                 if (current?.available == true && !launchState.read(state.value.profileId).stopped) {
                     player.prepare()
@@ -891,7 +941,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             waveBatch = null; waveItems.clear(); waveHistory.restore(heard)
             load(emptyList(), 0, 0)
             waveAdvance = true
-        } else {
+        } else if (state.value.origin.book == null) {
             // Stopping Offline/a local list must not erase a separately parked wave.
             cancelWaveWork(discardAudio = false)
             mutable.value = state.value.copy(positionSeconds = 0)
@@ -1014,8 +1064,8 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         load(queue, queue.indexOfFirst { it.available }.coerceAtLeast(0), 0)
     }
 
-    override fun setRepeatMode(mode: RepeatMode) = command { if (!state.value.wave) changeOrdering(state.value.withRepeat(mode)) }
-    override fun setShuffle(enabled: Boolean) = command { if (!state.value.wave) changeOrdering(state.value.withShuffle(enabled)) }
+    override fun setRepeatMode(mode: RepeatMode) = command { if (!state.value.wave && state.value.origin.book == null) changeOrdering(state.value.withRepeat(mode)) }
+    override fun setShuffle(enabled: Boolean) = command { if (!state.value.wave && state.value.origin.book == null) changeOrdering(state.value.withShuffle(enabled)) }
     override fun setContinueWave(enabled: Boolean) = command {
         if (!state.value.wave && (!enabled || state.value.origin.wave != null)) changeOrdering(state.value.withContinuation(enabled))
     }
@@ -1067,6 +1117,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         syncQueue(updated)
     }
     override fun moveInQueue(trackId: String, toIndex: Int) = diskCommand {
+        if (state.value.origin.book != null) return@diskCommand
         if (library is IndexedLocalLibrary) {
             val refs = editableReferences()
             val from = refs.indexOfFirst { it.id == trackId }
@@ -1083,6 +1134,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         syncQueue(queue.toMutableList().apply { add(toIndex, removeAt(from)) })
     }
     override fun removeFromQueue(trackId: String) = diskCommand {
+        if (state.value.origin.book != null) return@diskCommand
         if (library is IndexedLocalLibrary) {
             val refs = editableReferences()
             if (refs.none { it.id == trackId }) return@diskCommand
@@ -1116,6 +1168,288 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
     override fun playList(trackIds: List<String>, startId: String?, origin: PlaybackOrigin) = diskCommand(playing = true) {
         playResolvedQueue(trackIds, startId, origin)
+    }
+    override fun bookmarks(owner: BookOwner) = bookListening.state.map {
+        if (it.owner == owner) it.marks else emptyList()
+    }.distinctUntilChanged()
+
+    private var parkedMusic: MusicWhileReading? = null
+    override val musicPlayer: PlaybackController
+        get() {
+            val current = state.value
+            if (current.origin.book == null) return this
+            return parkedMusic?.takeIf { it.state.value.profileId == current.profileId }
+                ?: musicView(PlaybackState(current.profileId, emptyList(), localLists = current.localLists), emptyList())
+        }
+
+    private fun musicView(music: PlaybackState, refs: List<PlaybackReference>) =
+        MusicWhileReading(this, music, page = { offset, limit ->
+            val local = library as? IndexedLocalLibrary
+            if (music.automaticLocal && local != null) {
+                local.pageTracks(CatalogFilter(source = music.automaticSource), offset = offset, limit = limit)
+            } else {
+                val page = refs.drop(offset).take(limit)
+                CatalogPage(resolveReferences(page, music.origin.source, book = null), refs.size, offset)
+            }
+        }, activate = { action ->
+            val profile = music.profileId
+            if (profile == state.value.profileId) {
+                if (state.value.origin.book == null) action()
+                else command(playing = false) {
+                    engine?.pause()
+                    publish()
+                    checkpoint()
+                    restore(profile, musicOnly = true)
+                    if (restoring) pending.addLast { if (state.value.profileId == profile && state.value.origin.book == null) action() }
+                    else action()
+                }
+            }
+        })
+
+    /** Save once on the music-to-book boundary, never on subsequent chapter or book changes. */
+    private fun parkMusic() {
+        publish()
+        checkpoint()
+        val music = state.value
+        val profile = music.profileId
+        parkedMusic = musicView(music, referenceOrder?.references ?: music.queue.map(PlaybackReference::from))
+        prefs.edit().putString("music:queue:$profile", prefs.getString("queue:$profile", null))
+            .putString("music:references:$profile", if (referenceOrder != null) prefs.getString("references:$profile", null) else null)
+            .apply()
+    }
+
+    private suspend fun restoreParkedMusic(profile: String) {
+        val json = parkedQueue(profile) ?: return
+        val origin = readOrigin(json)
+        val labels = if (json.optBoolean("referenceOrder")) prefs.getString("music:references:$profile", null) else null
+        val refs = withContext(Dispatchers.Default) {
+            val rows = labels?.let { runCatching { JSONArray(it) }.getOrNull() } ?: json.optJSONArray("tracks")
+            (0 until (rows?.length() ?: 0)).mapNotNull { i ->
+                runCatching { PlaybackReference.read(rows!!.getJSONObject(i)) }.getOrNull()
+            }
+        }
+        val index = refs.indexOfFirst { it.id == json.optString("current") }.coerceAtLeast(0)
+        val from = (index - 1).coerceAtLeast(0)
+        val visible = resolveReferences(refs.drop(from).take(3), origin.source, book = null)
+        val music = PlaybackState(profile, visible, index, json.optInt("position"), origin = origin,
+            wave = json.optBoolean("wave"), queueOffset = from, queueTotal = refs.size,
+            automaticLocal = json.optBoolean("followLibrary"), localLists = localBookmarks.history(profile),
+            automaticSource = prefs.getString("source:$profile", null)?.let { runCatching { Source.valueOf(it) }.getOrNull() },
+            previousAvailable = index > 0, nextAvailable = index < refs.lastIndex,
+            repeatMode = runCatching { RepeatMode.valueOf(json.getString("repeat")) }.getOrDefault(RepeatMode.OFF),
+            shuffle = json.optBoolean("shuffle"), continueWave = json.optBoolean("continueWave"))
+        parkedMusic = musicView(music, refs)
+    }
+
+    private fun parkedQueue(profile: String) = runCatching { JSONObject(prefs.getString("music:queue:$profile", "")!!) }
+        .getOrNull()?.takeUnless { it.optJSONObject("origin")?.has("book") == true }
+
+    private fun ownsBook(owner: BookOwner) = state.value.profileId == owner.profileId &&
+        online?.accounts?.state?.value?.bookOwner() == owner && remoteEnabled(owner.profileId)
+
+    private suspend fun bookStart(owner: BookOwner, details: AudiobookDetails, selected: String? = null,
+        followAccount: Boolean = false): BookStart? {
+        if (!ownsBook(owner)) return null
+        val files = bookDownloads?.state?.value?.forOwner(owner)
+        val id = details.book.id
+        val offline = files?.current?.cached(id) != null || (files?.auto == true && id in files.ready)
+        val start = bookListening.resolve(owner, details, selected, offline, followAccount) ?: return null
+        if ((!networkAvailable() || bookListening.state.value.issue == MusicFailure.NETWORK) &&
+            bookDownloads?.audio(owner, id, start.chapterId) == null) return null
+        return start.takeIf { ownsBook(owner) }
+    }
+
+    fun cancelPendingBookPlay(): Boolean {
+        val job = pendingBookPlay ?: return false
+        pendingBookPlay = null
+        job.cancel()
+        return true
+    }
+
+    override fun continueBook(owner: BookOwner, recent: RecentBook?) {
+        if (online?.accounts?.state?.value?.bookOwner() == owner) requestBookPlay(null, recent, owner)
+    }
+
+    /** One physical Play, even before the queue, account or chapter list has been restored. */
+    internal fun requestBookPlay(screen: StateFlow<BookCatalogState>?, recent: RecentBook? = null,
+        requestedOwner: BookOwner? = null, explicit: BookStart? = null) {
+        val music = online ?: return
+        if (pendingBookPlay != null && requestedOwner == null) return
+        val profile = state.value.profileId
+        val expected = requestedOwner ?: music.accounts.state.value.bookOwner()
+        val initialScreen = screen?.value?.takeIf { it.owner != null }
+        supersedeLaunchResume()
+        val request = scope.launch(start = CoroutineStart.LAZY) {
+            val owner = music.awaitBookOwner(profile) ?: return@launch
+            if ((expected != null && expected != owner) || !ownsBook(owner)) return@launch
+            val selected = (initialScreen ?: screen?.value)?.selected?.id
+            val reading = state.value.origin.book?.takeIf {
+                requestedOwner == null && !radioMode && (selected == null || selected == it.id)
+            }
+            val start = when {
+                explicit != null -> bookStart(owner, explicit.details, explicit.chapterId.takeIf { explicit.explicitChapter })
+                recent != null -> {
+                    val details = bookDownloads?.state?.value?.forOwner(owner)?.cached(recent.book.id)
+                        ?: try { bookCatalog?.chapters(owner, recent.book.id) }
+                        catch (e: CancellationException) { throw e }
+                        catch (e: Exception) {
+                            ensureActive()
+                            bookListening.recentFailed(owner, recent, (e as? MusicException)?.failure ?: MusicFailure.RESPONSE)
+                            null
+                        } ?: return@launch
+                    bookStart(owner, details, recent.chapterId)
+                }
+                reading != null -> {
+                    if (state.value.playing) return@launch
+                    val refs = referenceOrder?.references ?: logicalQueue.map(PlaybackReference::from)
+                    bookStart(owner, bookDetails(reading, refs), followAccount = selected == null)
+                }
+                selected != null -> {
+                    val shown = screen?.first { it.owner != owner || it.selected?.id != selected || !it.loading }
+                        ?: return@launch
+                    val details = shown.details?.takeIf { it.book.id == selected && shown.owner == owner } ?: return@launch
+                    bookStart(owner, details)
+                }
+                else -> bookListening.resolveContinuation(owner)
+            }
+            ensureActive()
+            if (!ownsBook(owner)) return@launch
+            // Compose may finish restoring the same edition while the progress request is in flight.
+            val visible = screen?.value?.selected?.id
+            if (visible != selected && (initialScreen != null || visible != start?.details?.book?.id)) return@launch
+            if (start == null) {
+                val issue = bookListening.state.value.issue ?: MusicFailure.UNAVAILABLE
+                if (recent != null) bookListening.recentFailed(owner, recent, issue)
+                else if (reading != null) mutable.value = state.value.copy(error = issue.message())
+                return@launch
+            }
+            // Only now claim the output. No music Play intent is written while the target is unknown.
+            pendingBookPlay = null
+            if (reading != null) {
+                if (state.value.origin.book == reading && !state.value.playing) {
+                    command(playing = true, keepWaveFallback = true) {
+                        mutable.value = state.value.copy(error = null)
+                        resumeBook(reading, start)
+                    }
+                }
+            } else startBookQueue(owner, start)
+        }
+        pendingBookPlay = request
+        request.invokeOnCompletion { if (pendingBookPlay === request) pendingBookPlay = null }
+        if (radioMode || ready && engine != null && !restoring) request.start()
+        else {
+            pending.addLast { request.start() }
+            if (engine == null) connect()
+        }
+    }
+
+    override fun playBook(owner: BookOwner, start: BookStart) {
+        // Resolve outside the music command queue. A cancelled or failed selection
+        // must never write a Play checkpoint for the previous source.
+        if (ownsBook(owner)) requestBookPlay(null, requestedOwner = owner, explicit = start)
+    }
+
+    private fun AudiobookDetails.playableChapters() =
+        chapters.filter { it.source == Source.YANDEX && it.albumId == book.id && it.available }
+            .map { it.copy(album = book.title, artist = book.credits.ifBlank { it.artist }, artworkUri = book.artwork ?: it.artworkUri) }
+
+    private fun Audiobook.origin(owner: BookOwner) =
+        PlaybackOrigin(PlaybackSource.LIST, title, book = BookOrigin(id, owner.accountId))
+
+    // Only a parked book can follow changes made on another device. Never interrupt audio or claim music.
+    override suspend fun refreshBookSession(owner: BookOwner) {
+        val revision = launchRevision
+        val start = bookListening.resolveContinuation(owner) ?: return
+        fun updatePaused() {
+            val output = state.value
+            if (!ownsBook(owner) || engineBorrowed || launchRevision != revision || pendingBookPlay != null ||
+                output.origin.book == null || output.playing || output.buffering || engine?.playWhenReady == true ||
+                (output.current?.id == start.chapterId && output.positionSeconds == start.seconds)) return
+            startDiskWork { applyBookCheckpoint(owner, start, resume = false) }
+        }
+        if (ready && !restoring && engine != null) updatePaused()
+        else if (engine != null && !engineBorrowed) pending.addLast(::updatePaused)
+    }
+
+    private suspend fun applyBookCheckpoint(owner: BookOwner, start: BookStart, resume: Boolean) {
+        val chapters = start.details.playableChapters()
+        if (!ownsBook(owner) || chapters.none { it.id == start.chapterId }) return
+        // A remotely changed position is not a new local listening event.
+        audibleChapter = null
+        lastAudible = null
+        mutable.value = state.value.copy(origin = start.details.book.origin(owner), error = null)
+        setReferences(chapters.map(PlaybackReference::from), start.chapterId, start.seconds, resume, preserveCurrent = false)
+    }
+
+    private fun startBookQueue(owner: BookOwner, start: BookStart) {
+        val chapters = start.details.playableChapters()
+        if (!ownsBook(owner) || chapters.none { it.id == start.chapterId }) return
+        val origin = start.details.book.origin(owner)
+        val before = launchState.read(owner.profileId)
+        diskCommand(playing = true) {
+            val revision = launchRevision
+            fun valid() = ownsBook(owner) && launchRevision == revision && launchState.read(owner.profileId).playing
+            if (!valid()) return@diskCommand
+            if (state.value.origin.book == null) parkMusic()
+            val point = LocalListPosition(start.chapterId, start.seconds, RepeatMode.OFF, false)
+            val started = playResolvedQueue(chapters.map(Track::id), start.chapterId, origin, point,
+                savedRefs = chapters.map(PlaybackReference::from), canCommit = ::valid)
+            if (!started && valid() && before.output == PlaybackOutput.MUSIC)
+                launchState.write(owner.profileId, before.output, before.playing, before.stopped)
+        }
+    }
+
+    private fun bookDetails(origin: BookOrigin, refs: List<PlaybackReference>): AudiobookDetails {
+        val tracks = refs.filter { it.albumId == origin.id }.map { it.remoteTrack(true) }
+        val first = tracks.firstOrNull()
+        return AudiobookDetails(Audiobook(origin.id, state.value.origin.title, first?.artist.orEmpty(),
+            first?.artworkUri, tracks.size), tracks)
+    }
+
+    /** Media buttons, the mini player, the paused chapter and launch all use the same account gate. */
+    private fun resumeBook(origin: BookOrigin, resolved: BookStart? = null) {
+        if (engine?.isPlaying == true) return
+        val owner = BookOwner(state.value.profileId, origin.accountId)
+        val refs = referenceOrder?.references ?: logicalQueue.map(PlaybackReference::from)
+        val revision = launchRevision
+        startDiskWork {
+            val start = resolved ?: bookStart(owner, bookDetails(origin, refs), followAccount = true)
+            if (state.value.origin.book != origin || revision != launchRevision || !ownsBook(owner) ||
+                !launchState.read(owner.profileId).playing) return@startDiskWork
+            if (start == null) {
+                val error = bookListening.state.value.issue ?: MusicFailure.UNAVAILABLE
+                mutable.value = state.value.copy(error = error.message())
+                return@startDiskWork
+            }
+            if (origin.id != start.details.book.id) {
+                applyBookCheckpoint(owner, start, resume = true)
+                return@startDiskWork
+            }
+            audibleChapter = null
+            lastAudible = null
+            if (referenceOrder != null) {
+                refreshReferenceWindow(start.chapterId, start.seconds, resume = true, preserveCurrent = false)
+            } else {
+                val index = logicalQueue.indexOfFirst { it.id == start.chapterId }
+                if (index >= 0) load(logicalQueue, index, start.seconds, resume = true)
+            }
+        }
+    }
+
+    private fun saveBookPosition(completed: Boolean = engine?.playbackState == Player.STATE_ENDED,
+        seconds: Int = state.value.positionSeconds, leaving: Boolean = false) {
+        val current = state.value
+        val origin = current.origin.book ?: return
+        if (engineBorrowed || current.error != null) return
+        val track = current.current ?: return
+        val owner = online?.accounts?.state?.value?.bookOwner() ?: return
+        // Preparing an inaccessible chapter or silently restoring a queue cannot overwrite a heard position.
+        if (current.profileId != owner.profileId || origin.accountId != owner.accountId ||
+            audibleChapter != (owner to track.id)) return
+        val book = Audiobook(origin.id, current.origin.title, track.artist, track.artworkUri, current.queueCount)
+        bookListening.heard(owner, book, track, current.index + 1, seconds, current.playing && !leaving, completed,
+            lastChapter = current.index == current.queueCount - 1,
+            following = current.queue.getOrNull(current.index - current.queueOffset + 1))
     }
     /** Rows came from the active account's API independently of the visible phone search. */
     fun playCatalogTracks(tracks: List<Track>, first: String?, origin: PlaybackOrigin, pages: CatalogQueuePages? = null) = diskCommand(playing = true) {
@@ -1227,7 +1561,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             val order = ReferencePlaybackOrder().apply { replace(refs) }
             // Validate the requested list using its source, while the outgoing
             // source/bookmark remains intact until a playable item is found.
-            suspend fun resolveSelected(ref: PlaybackReference) = resolveReferences(listOf(ref), origin.source).single()
+            suspend fun resolveSelected(ref: PlaybackReference) = resolveReferences(listOf(ref), origin.source, origin.book).single()
             val preferred = order.reference(startId)?.let { resolveSelected(it) }
             if (!reserve && point != null && preferred?.available == false) return false
             val selected = preferred?.takeIf(Track::available)
@@ -1459,6 +1793,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
     private fun playSession() {
         mutable.value = state.value.copy(error = null)
+        state.value.origin.book?.let { resumeBook(it); return }
         waveRecovery.reset(); failedWaveTracks = 0
         waveResume = true
         if (state.value.wave && state.value.current == null && state.value.origin.source == PlaybackSource.MY_WAVE &&
@@ -1826,6 +2161,16 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         // A source change suspends a wave; it is not the user's explicit Stop.
         // Snapshot before the new list replaces queue:profile or lends its engine.
         if (state.value.wave && !engineBorrowed) { publish(); checkpoint() }
+        if (state.value.origin.book != null) {
+            saveBookPosition(leaving = true)
+            bookListening.flush()
+            audibleChapter = null
+            lastAudible = null
+            val profile = state.value.profileId
+            mutable.value = state.value.withRepeat(runCatching {
+                RepeatMode.valueOf(prefs.getString("repeat:$profile", "OFF")!!)
+            }.getOrDefault(RepeatMode.OFF)).withShuffle(prefs.getBoolean("shuffle:$profile", false))
+        }
         cancelWaveWork(discardAudio)
         waveBatch = null; waveItems.clear(); waveHistory.clear()
         activeWaveRequest = WaveRequest()
@@ -2161,10 +2506,10 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         for (i in player.mediaItemCount - 1 downTo 0) if (player.getMediaItemAt(i).mediaId !in keep) player.removeMediaItem(i)
         playable.forEachIndexed { index, (_, track) ->
             val from = (index until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == track.id }
-            if (from == null) player.addMediaItem(index, track.mediaItem(state.value.profileId))
+            if (from == null) player.addMediaItem(index, track.mediaItem(state.value.profileId, state.value.origin.book))
             else {
                 if (from != index) player.moveMediaItem(from, index)
-                if (player.getMediaItemAt(index) != track.mediaItem(state.value.profileId)) player.replaceMediaItem(index, track.mediaItem(state.value.profileId))
+                if (player.getMediaItemAt(index) != track.mediaItem(state.value.profileId, state.value.origin.book)) player.replaceMediaItem(index, track.mediaItem(state.value.profileId, state.value.origin.book))
             }
         }
     }
@@ -2235,7 +2580,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                         referenceQueue = false, explicitQueueIds = null)
                     if (waitingId != null || playable.isEmpty()) { player.pause(); player.clearMediaItems() }
                     else if (preserve) syncPlayerItems(player, playable)
-                    else player.setMediaItems(playable.map { it.second.mediaItem(profile) },
+                    else player.setMediaItems(playable.map { it.second.mediaItem(profile, state.value.origin.book) },
                         playable.indexOfFirst { it.second.id == window?.current?.id }.coerceAtLeast(0), seconds.toLong() * 1000)
                 } finally { updating = false }
                 if (resume && waitingId == null && playable.isNotEmpty()) { player.prepare(); player.play() }
@@ -2271,6 +2616,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
 
     private fun remoteEnabled(profile: String) = online?.catalog?.value?.let { it.profileId == profile && it.enabled } == true &&
+        (state.value.origin.book?.let { it.accountId == online.accounts.state.value.bookOwner()?.accountId } ?: true) &&
         (!state.value.wave || waveAccountId == null || online?.accounts?.state?.value?.account?.id == waveAccountId)
     private fun knownTracks(profile: String): List<Track> = (if (library is IndexedLocalLibrary) emptyList() else library.tracks(profile)) + if (remoteEnabled(profile))
         (logicalQueue.filter { it.source == Source.YANDEX } + state.value.queue.filter { it.source == Source.YANDEX } + online!!.tracksForPlayback(profile) + offline?.tracks(profile).orEmpty())
@@ -2278,7 +2624,16 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
 
     /** Called on the Media3 loader thread, never the main thread. No token or signed URI enters a MediaItem. */
     internal fun resolveStream(profile: String, trackId: String): String {
-        if (profile == state.value.profileId && offline?.cachedTrack(profile, trackId) != null)
+        val book = state.value.origin.book
+        if (book != null) {
+            val owner = BookOwner(profile, book.accountId)
+            if (state.value.profileId != profile || online?.accounts?.state?.value?.bookOwner() != owner)
+                throw java.io.IOException("Audiobook account changed")
+            val saved = bookDownloads?.let { runBlocking { it.audio(owner, book.id, trackId) } }
+            if (state.value.origin.book != book || online.accounts.state.value.bookOwner() != owner)
+                throw java.io.IOException("Audiobook session changed")
+            if (saved != null) return saved
+        } else if (profile == state.value.profileId && offline?.cachedTrack(profile, trackId) != null)
             runBlocking { offline?.audio(profile, trackId) }?.let { return it }
         if (profile == state.value.profileId && state.value.origin.source == PlaybackSource.OFFLINE)
             throw java.io.IOException("Offline audio is unavailable")
@@ -2290,11 +2645,22 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     }
     internal fun bufferedWaveAudioIds() = waveAudio.ids()
 
-    private fun restore(profile: String) {
+    private fun readOrigin(json: JSONObject?): PlaybackOrigin {
+        val savedOrigin = json?.optJSONObject("origin")
+        return savedOrigin?.let { PlaybackOrigin(
+            runCatching { PlaybackSource.valueOf(it.getString("source")) }.getOrDefault(PlaybackSource.DEVICE),
+            it.optString("title"), it.optJSONObject("wave")?.let { wave -> runCatching { wave.readWaveRequest() }.getOrNull() },
+            it.optJSONObject("localList")?.let { list -> runCatching { list.localListTarget() }.getOrNull() },
+            it.optJSONObject("book")?.let { book -> runCatching { BookOrigin(book.getString("id"), book.getString("account")) }.getOrNull() }) } ?: PlaybackOrigin()
+    }
+
+    private fun restore(profile: String, musicOnly: Boolean = false) {
         val validProfile = profile.takeIf { id -> library.profiles.any { it.id == id } } ?: library.profiles.first().id
         // Main.immediate collectors may run inside StateFlow.value assignment. Read the target
         // checkpoint before notifying them, and do not reconcile an outgoing queue into that profile.
-        val json = runCatching { JSONObject(prefs.getString("queue:$validProfile", "")!!) }.getOrNull()
+        val json = if (musicOnly) parkedQueue(validProfile)
+            else runCatching { JSONObject(prefs.getString("queue:$validProfile", "")!!) }.getOrNull()
+        parkedMusic = null
         // Persist the chosen profile even if its asynchronous restore is interrupted.
         // Its saved track/position stay untouched until that restore finishes.
         prefs.edit().putString("profile", validProfile).apply()
@@ -2314,15 +2680,11 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         online?.accounts?.activate(validProfile)
         val ids = json?.optJSONArray("ids")
         followLibrary = json?.optBoolean("followLibrary", ids == null || ids.length() == 0) ?: true
-        val savedOrigin = json?.optJSONObject("origin")
-        val origin = savedOrigin?.let { PlaybackOrigin(
-            runCatching { PlaybackSource.valueOf(it.getString("source")) }.getOrDefault(PlaybackSource.DEVICE),
-            it.optString("title"), it.optJSONObject("wave")?.let { wave -> runCatching { wave.readWaveRequest() }.getOrNull() },
-            it.optJSONObject("localList")?.let { list -> runCatching { list.localListTarget() }.getOrNull() }) } ?: PlaybackOrigin()
+        val origin = readOrigin(json)
         mutable.value = state.value.copy(origin = origin, waveReserveActive = waveFallback.options(validProfile).enabled &&
             restoredReserveAccount(validProfile, origin) != null)
-            .withRepeat(runCatching { RepeatMode.valueOf(prefs.getString("repeat:$validProfile", "OFF")!!) }.getOrDefault(RepeatMode.OFF))
-            .withShuffle(prefs.getBoolean("shuffle:$validProfile", false))
+            .withRepeat(if (origin.book != null) RepeatMode.OFF else runCatching { RepeatMode.valueOf(prefs.getString("repeat:$validProfile", "OFF")!!) }.getOrDefault(RepeatMode.OFF))
+            .withShuffle(origin.book == null && prefs.getBoolean("shuffle:$validProfile", false))
             .withContinuation(json?.optBoolean("continueWave", false) == true)
         applyOrderingModes()
         if (origin.source == PlaybackSource.OFFLINE && offline != null) {
@@ -2342,7 +2704,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         } else if (library is IndexedLocalLibrary) {
             indexedRestore = true
             val rows = if (json?.optBoolean("referenceOrder", false) == true)
-                runCatching { JSONArray(prefs.getString("references:$validProfile", "[]")) }.getOrNull()
+                runCatching { JSONArray(prefs.getString(if (musicOnly) "music:references:$validProfile" else "references:$validProfile", "[]")) }.getOrNull()
                 else json?.optJSONArray("tracks")
             val saved = (0 until (rows?.length() ?: 0)).mapNotNull { i -> runCatching { PlaybackReference.read(rows!!.getJSONObject(i)) }.getOrNull() }.associateBy(PlaybackReference::id)
             val refs = if (json?.optBoolean("referenceOrder", false) == true) saved.values.toList()
@@ -2350,7 +2712,17 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             startDiskWork(::reconcileOnline) {
                 mutable.value = state.value.copy(recommendations = json?.optBoolean("recommendations", false) == true,
                     origin = origin.withLocalTarget(refs))
-                setReferences(refs, json?.optString("current"), json?.optInt("position", 0) ?: 0, resume = false, preserveCurrent = false)
+                val restored = origin.book?.let { book ->
+                    restoreParkedMusic(validProfile)
+                    bookStart(BookOwner(validProfile, book.accountId), bookDetails(book, refs), followAccount = true)
+                }
+                if (restored != null && origin.book?.id != restored.details.book.id) {
+                    applyBookCheckpoint(BookOwner(validProfile, requireNotNull(origin.book).accountId), restored, resume = false)
+                    return@startDiskWork
+                }
+                setReferences(refs, restored?.chapterId ?: json?.optString("current"),
+                    restored?.seconds ?: if (origin.book == null) json?.optInt("position", 0) ?: 0 else 0,
+                    resume = false, preserveCurrent = false)
             }
             return
         } else {
@@ -2432,6 +2804,16 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         val remote = online?.catalog?.value ?: return
         if (!ready || remote.profileId != state.value.profileId) return
         if (restoring) { deferredReconcile = true; return }
+        val book = state.value.origin.book
+        val account = online.accounts.state.value.bookOwner()
+        if (book != null && account != null && account.profileId == state.value.profileId && account.accountId != book.accountId) {
+            supersedeLaunchResume()
+            writeMusicIntent(false, reason = SessionStateReason.ACCOUNT_SIGNED_OUT)
+            cancelWave()
+            referenceOrder = null
+            load(emptyList(), 0, 0)
+            return
+        }
         if (state.value.wave) {
             val account = online?.accounts?.state?.value?.takeIf { it.profileId == state.value.profileId }?.account?.id
             if (waveAccountId == null) waveAccountId = account
@@ -2564,7 +2946,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
                 positionSeconds = position.coerceIn(0, queue.getOrNull(index)?.durationSeconds ?: 0),
                 playing = false, connected = true, error = null)
             if (waitingId != null || playable.isEmpty()) player.clearMediaItems()
-            else player.setMediaItems(playable.map { it.second.mediaItem(state.value.profileId) },
+            else player.setMediaItems(playable.map { it.second.mediaItem(state.value.profileId, state.value.origin.book) },
                 playable.indexOfFirst { it.second.id == state.value.current?.id }.coerceAtLeast(0), state.value.positionSeconds.toLong() * 1000)
             if (resume && launchState.read(state.value.profileId).playing) {
                 if (waitingId == null && playable.isNotEmpty()) player.prepare()
@@ -2641,13 +3023,15 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
         }
         if (engineBorrowed) return
         saveLocalBookmark()
+        saveBookPosition()
         val state = state.value
         // Commands, focus/disconnect and a finite list's end own the durable transport.
         // Metadata, service cleanup and internal wave pauses only checkpoint selection/progress.
         saveOfflineBookmark()
         lastSavedSecond = state.positionSeconds
         val editor = prefs.edit().putString("profile", state.profileId)
-            .putString("repeat:${state.profileId}", state.repeatMode.name).putBoolean("shuffle:${state.profileId}", state.shuffle)
+        if (state.origin.book == null) editor.putString("repeat:${state.profileId}", state.repeatMode.name)
+            .putBoolean("shuffle:${state.profileId}", state.shuffle)
         // An automatically followed library is reconstructed from its index. Save only
         // the current item's label for media-button resumption before that index loads.
         val references = if (followLibrary || referenceOrder != null) listOfNotNull(state.current) else state.queue
@@ -2662,6 +3046,7 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
             .put("waveSelection", if (state.wave) JSONObject().put("station", activeWaveRequest.station)
                 .put("title", activeWaveRequest.title).put("settings", JSONArray(activeWaveRequest.settings)) else JSONObject.NULL)
             .put("origin", JSONObject().put("source", state.origin.source.name).put("title", state.origin.title)
+                .put("book", state.origin.book?.let { JSONObject().put("id", it.id).put("account", it.accountId) })
                 .put("localList", state.origin.localList?.json())
                 .put("wave", state.origin.wave?.json() ?: JSONObject.NULL))
             .put("continueWave", state.continueWave)
@@ -2709,11 +3094,21 @@ class AndroidPlayback(private val context: Context, private val library: LocalLi
     private var lastSavedSecond = -1
 }
 
-private fun Track.mediaItem(profile: String) = MediaItem.Builder().setMediaId(id).setUri(if (source == Source.YANDEX)
-    Uri.Builder().scheme("ymplayer2").authority("yandex").appendPath(profile).appendPath(id).build().toString() else uri)
-    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
-        .setDisplayTitle(title).setSubtitle(artist).setDescription(album)
-        .setArtworkUri(artworkUri?.let(Uri::parse)).build()).build()
+private fun Track.mediaItem(profile: String, book: BookOrigin?): MediaItem {
+    val label = if (book == null || album.isBlank() || title.contains(album, ignoreCase = true)) title else {
+        val prefix = title.substringBefore(". ")
+        when {
+            title.isBlank() || album.endsWith(title, ignoreCase = true) -> album
+            prefix.length >= 4 && album.endsWith(prefix, ignoreCase = true) -> "$album — ${title.substringAfter(". ")}"
+            else -> "$album — $title"
+        }
+    }
+    return MediaItem.Builder().setMediaId(id).setUri(if (source == Source.YANDEX)
+        Uri.Builder().scheme("ymplayer2").authority("yandex").appendPath(profile).appendPath(id).build().toString() else uri)
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(label).setArtist(artist).setAlbumTitle(album)
+            .setDisplayTitle(label).setSubtitle(artist).setDescription(album)
+            .setArtworkUri(artworkUri?.let(Uri::parse)).build()).build()
+}
 private fun RepeatMode.toPlayerMode() = when (this) { RepeatMode.OFF -> Player.REPEAT_MODE_OFF; RepeatMode.ALL -> Player.REPEAT_MODE_ALL; RepeatMode.ONE -> Player.REPEAT_MODE_ONE }
 private fun Int.toRepeatMode() = when (this) { Player.REPEAT_MODE_ALL -> RepeatMode.ALL; Player.REPEAT_MODE_ONE -> RepeatMode.ONE; else -> RepeatMode.OFF }
 

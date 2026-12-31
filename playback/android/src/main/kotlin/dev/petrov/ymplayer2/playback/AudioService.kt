@@ -185,8 +185,10 @@ internal object BrowserSources {
 private fun browserCallback(host: PlaybackHost, scope: kotlinx.coroutines.CoroutineScope,
     playback: AndroidPlayback, diagnostic: (AudioServiceEvent) -> Unit, preparedCarItem: () -> MediaItem?, beforeCarPlay: () -> Unit) =
     object : CarBrowserCallback(host, scope, beforeCarPlay) {
-    override fun onMediaButtonEvent(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, intent: Intent): Boolean =
+    override fun onMediaButtonEvent(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, intent: Intent): Boolean {
+        var event: KeyEvent? = null
         observeMediaButtonEvent(intent) { key ->
+            event = key
             val button = when (key.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> SessionMediaButton.PLAY_PAUSE
                 KeyEvent.KEYCODE_HEADSETHOOK -> SessionMediaButton.HEADSET_HOOK
@@ -210,6 +212,8 @@ private fun browserCallback(host: PlaybackHost, scope: kotlinx.coroutines.Corout
             playback.recordMediaButton(button, key.keyCode, action, key.repeatCount, key.eventTime, key.downTime,
                 origin, controllerInfo.packageName)
         }
+        return event?.let(host::handleHardwareButton) == true
+    }
 
     override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
         val result = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller).build()

@@ -12,12 +12,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ClipHandoffTest {
+    private val profile = dev.petrov.ymplayer2.core.UserProfiles.LOCAL_PROFILE_ID
+
     @Test fun musicStartedInBackgroundStopsWhenReturningToVideo() {
         val instrument = InstrumentationRegistry.getInstrumentation()
         val context = instrument.targetContext
         val app = context.applicationContext as PlayerApplication
-        instrument.runOnMainSync { app.playback.connect(); app.playback.switchProfile("owner") }
-        waitFor { app.playback.state.value.connected && app.library.state.value.ready && !app.library.state.value.scanning }
+        instrument.runOnMainSync { app.playback.connect(); app.playback.switchProfile(profile) }
+        waitFor { app.playback.state.value.connected && app.playback.state.value.profileId == profile && app.library.state.value.ready && !app.library.state.value.scanning }
         runBlocking { app.library.state.value.roots.forEach { app.library.forgetFolder(it.uri) } }
         context.contentResolver.call(Uri.parse("content://dev.petrov.ymplayer2.test.control"), "fixtures", null, null)
         runBlocking { app.library.addFolder(TestMusicProvider.tree.toString(), Source.LOCAL) }
@@ -32,7 +34,7 @@ class ClipHandoffTest {
             context.startActivity(Intent(context, ClipActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
             waitFor { activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }
             waitFor { !app.playback.state.value.playing }
-            assertEquals(dev.petrov.ymplayer2.playback.PlaybackOutput.CLIPS, app.launchState.read("owner").output)
+            assertEquals(dev.petrov.ymplayer2.playback.PlaybackOutput.CLIPS, app.launchState.read(profile).output)
             assertFalse(app.radio.state.value.ownsOutput)
         } finally { instrument.runOnMainSync { activity.finish(); app.playback.stop() } }
     }
@@ -40,8 +42,8 @@ class ClipHandoffTest {
         val instrument = InstrumentationRegistry.getInstrumentation()
         val context = instrument.targetContext
         val app = context.applicationContext as PlayerApplication
-        instrument.runOnMainSync { app.playback.connect(); app.playback.switchProfile("owner") }
-        waitFor { app.playback.state.value.connected && app.playback.state.value.profileId == "owner" && app.library.state.value.ready && !app.library.state.value.scanning }
+        instrument.runOnMainSync { app.playback.connect(); app.playback.switchProfile(profile) }
+        waitFor { app.playback.state.value.connected && app.playback.state.value.profileId == profile && app.library.state.value.ready && !app.library.state.value.scanning }
         runBlocking {
             app.library.state.value.roots.forEach { app.library.forgetFolder(it.uri) }
         }

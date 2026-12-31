@@ -870,5 +870,70 @@
     <string name="skin_grid" formatted="false">"Тор"</string>
     <string name="skin_used" formatted="false">"Бұл скин басқа профильде таңдалған."</string>
     <string name="skin_invalid_bg" formatted="false">"Скин фоны жарамсыз"</string>
+    <string name="books_nav" formatted="false">"Кітаптар"</string>
+    <string name="books_title" formatted="false">"Аудиокітаптар"</string>
+    <string name="books_search" formatted="false">"Кітап атауы немесе авторы"</string>
+    <string name="books_shelf" formatted="false">"Тыңдауды жалғастыру"</string>
+    <string name="books_catalog" formatted="false">"Яндекс каталогы"</string>
+    <string name="books_results" formatted="false">"Табылған кітаптар"</string>
+    <string name="books_chapters" formatted="false">"Тараулар"</string>
+    <string name="books_chapter_count" formatted="false">"Тараулар · @0@"</string>
+    <string name="books_play" formatted="false">"Тыңдау"</string>
+    <string name="books_resume" formatted="false">"Жалғастыру"</string>
+    <string name="books_over" formatted="false">"Басынан тыңдау"</string>
+    <string name="books_position" formatted="false">"@1@ тараудың @0@-тарауы · @2@"</string>
+    <string name="books_finished" formatted="false">"Тыңдалды"</string>
+    <string name="books_option" formatted="false">"Тыңдау үшін «Яндекс Кітаптар» опциясы қажет болуы мүмкін."</string>
+    <string name="books_unavailable" formatted="false">"Кітап қолжетімсіз. Яндекс аккаунтыңызда аудиокітаптарға қолжетімділікті тексеріңіз."</string>
+    <string name="books_missing_mark" formatted="false">"Сақталған тарау қолжетімсіз. Басқа тарауды таңдаңыз."</string>
+    <string name="books_rewind" formatted="false">"15 секунд артқа"</string>
+    <string name="books_forward" formatted="false">"30 секунд алға"</string>
+    <string name="books_description" formatted="false">"Кітап туралы"</string>
+    <string name="books_hide" formatted="false">"Жию"</string>
+    <string name="books_chapter_disabled" formatted="false">"Тарау қолжетімсіз"</string>
+    <string name="books_home" formatted="false">"Каталог"</string>
+    <string name="books_my_shelf" formatted="false">"Менің сөрем"</string>
+    <string name="books_filter" formatted="false">"Сүзгілер"</string>
+    <string name="books_filter_info" formatted="false">"Жүктелген @1@ кітаптың @0@ сәйкес келеді. Сүзгілер келесі беттерге де қолданылады."</string>
+    <string name="books_no_matches" formatted="false">"Жүктелген кітаптардан сәйкестік табылмады. Сүзгілерді өзгертіңіз немесе тағы жүктеңіз."</string>
+    <string name="books_order" formatted="false">"Сұрыптау"</string>
+    <string name="books_original" formatted="false">"Яндекс ретімен"</string>
+    <string name="books_popular" formatted="false">"Танымалдығы бойынша"</string>
+    <string name="books_alphabetic" formatted="false">"Атауы бойынша"</string>
+    <string name="books_any" formatted="false">"Барлығы"</string>
+    <string name="books_one" formatted="false">"Бір тарау"</string>
+    <string name="books_many" formatted="false">"Бірнеше тарау"</string>
+    <string name="books_year" formatted="false">"Шыққан жылы"</string>
+    <string name="books_current" formatted="false">"Ағымдағы тарау"</string>
+    <string name="books_previous" formatted="false">"Алдыңғы тарау"</string>
+    <string name="books_next" formatted="false">"Келесі тарау"</string>
+    <string name="books_add_shelf" formatted="false">"Сөреге қосу"</string>
+    <string name="books_remove_shelf" formatted="false">"Сөреден алып тастау"</string>
+    <string name="books_shelf_error" formatted="false">"Яндекс сөресін жаңарту мүмкін болмады."</string>
+    <string name="books_available" formatted="false">"Барлық тарау офлайн қолжетімді"</string>
+    <string name="books_auto" formatted="false">"Таңдаулы кітаптарды сақтау"</string>
+    <string name="books_downloading" formatted="false">"Жүктелген тараулар · @0@ / @1@"</string>
+    <string name="books_network" formatted="false">"Желі күтілуде. Байланысты және «Тек Wi-Fi» параметрін тексеріңіз."</string>
+    <string name="books_queued" formatted="false">"Жүктеу кезегінде"</string>
+    <string name="books_space" formatted="false">"Кітапқа орын жеткіліксіз."</string>
+    <string name="books_storage" formatted="false">"Тарауды сақтау немесе тексеру мүмкін болмады."</string>
+    <string name="books_no_likes" formatted="false">"Сөреңіз бос. Кітапты ашып, «Сөреге қосу» түймесін басыңыз."</string>
+    <string name="books_partial" formatted="false">"Кітаптың кейбір тараулары қолжетімсіз."</string>
+    <string name="books_cache" formatted="false">"Тыңдап жатқан кітапты толық кэштеу"</string>
+    <string name="books_cache_info" formatted="false">"Тыңдау кезінде тараулар алдын ала жүктеледі. Кітап сөреге қосылмайды."</string>
+    <string name="books_auto_info" formatted="false">"Сөредегі барлық кітап жүктеледі. Сөреден алып тастағанда осы қалтадағы көшірме өшеді. Сапа және «Тек Wi-Fi» режимі музыкамен ортақ."</string>
+    <string name="books_settings" formatted="false">"Аудиокітап баптаулары"</string>
+    <string name="books_folder" formatted="false">"Таңдаулы кітаптар қалтасы"</string>
+    <string name="books_choose" formatted="false">"Кітап қалтасын таңдау"</string>
+    <string name="books_default" formatted="false">"Қолданба жадына қайтару"</string>
+    <string name="books_moving" formatted="false">"Файлдарды жылжыту · @0@ / @1@"</string>
+    <string name="books_folder_error" formatted="false">"Кітап қалтасы жаңартылмады. Рұқсаттарды және жинақтауыш қосылымын тексеріңіз."</string>
+    <string name="books_mark_listened" formatted="false">"Тыңдалған деп белгілеу"</string>
+    <string name="books_mark_unlistened" formatted="false">"Тыңдалмаған деп белгілеу"</string>
+    <string name="books_chapter_remaining" formatted="false">"@0@ қалды"</string>
+    <string name="books_progress_error" formatted="false">"Тыңдау барысы синхрондалмады. Қайталау"</string>
+    <string name="books_recent" formatted="false">"Жақында тыңдағандарыңыз"</string>
+    <string name="books_later" formatted="false">"Кейінге қалдырғандарыңыз"</string>
+    <string name="books_later_empty" formatted="false">"Кейінге қалдырылған кітаптар жоқ"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="other">%d трек</item></plurals>
 </resources>

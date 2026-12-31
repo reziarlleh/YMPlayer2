@@ -870,5 +870,70 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="skin_grid" formatted="false">"Raster"</string>
     <string name="skin_used" formatted="false">"Ein anderes Profil verwendet diesen Skin."</string>
     <string name="skin_invalid_bg" formatted="false">"Ungültiger Skin-Hintergrund"</string>
+    <string name="books_nav" formatted="false">"Bücher"</string>
+    <string name="books_title" formatted="false">"Hörbücher"</string>
+    <string name="books_search" formatted="false">"Buchtitel oder Autor"</string>
+    <string name="books_shelf" formatted="false">"Weiterhören"</string>
+    <string name="books_catalog" formatted="false">"Yandex-Katalog"</string>
+    <string name="books_results" formatted="false">"Gefundene Bücher"</string>
+    <string name="books_chapters" formatted="false">"Kapitel"</string>
+    <string name="books_chapter_count" formatted="false">"Kapitel · @0@"</string>
+    <string name="books_play" formatted="false">"Anhören"</string>
+    <string name="books_resume" formatted="false">"Fortsetzen"</string>
+    <string name="books_over" formatted="false">"Von vorn hören"</string>
+    <string name="books_position" formatted="false">"Kapitel @0@ von @1@ · @2@"</string>
+    <string name="books_finished" formatted="false">"Zu Ende gehört"</string>
+    <string name="books_option" formatted="false">"Zum Anhören kann die Zusatzoption Yandex Books erforderlich sein."</string>
+    <string name="books_unavailable" formatted="false">"Buch nicht verfügbar. Prüfen Sie den Hörbuchzugang Ihres Yandex-Kontos."</string>
+    <string name="books_missing_mark" formatted="false">"Gespeichertes Kapitel nicht verfügbar. Wählen Sie ein anderes."</string>
+    <string name="books_rewind" formatted="false">"15 Sekunden zurück"</string>
+    <string name="books_forward" formatted="false">"30 Sekunden vor"</string>
+    <string name="books_description" formatted="false">"Über das Buch"</string>
+    <string name="books_hide" formatted="false">"Einklappen"</string>
+    <string name="books_chapter_disabled" formatted="false">"Kapitel nicht verfügbar"</string>
+    <string name="books_home" formatted="false">"Katalog"</string>
+    <string name="books_my_shelf" formatted="false">"Mein Regal"</string>
+    <string name="books_filter" formatted="false">"Filter"</string>
+    <string name="books_filter_info" formatted="false">"@0@ von @1@ geladenen Büchern passen. Die Filter gelten auch für weitere Seiten."</string>
+    <string name="books_no_matches" formatted="false">"Keine Treffer unter den geladenen Büchern. Filter ändern oder mehr laden."</string>
+    <string name="books_order" formatted="false">"Sortierung"</string>
+    <string name="books_original" formatted="false">"Yandex-Reihenfolge"</string>
+    <string name="books_popular" formatted="false">"Beliebtheit"</string>
+    <string name="books_alphabetic" formatted="false">"Titel"</string>
+    <string name="books_any" formatted="false">"Alle"</string>
+    <string name="books_one" formatted="false">"Ein Kapitel"</string>
+    <string name="books_many" formatted="false">"Mehrere Kapitel"</string>
+    <string name="books_year" formatted="false">"Erscheinungsjahr"</string>
+    <string name="books_current" formatted="false">"Aktuelles Kapitel"</string>
+    <string name="books_previous" formatted="false">"Vorheriges Kapitel"</string>
+    <string name="books_next" formatted="false">"Nächstes Kapitel"</string>
+    <string name="books_add_shelf" formatted="false">"Ins Regal stellen"</string>
+    <string name="books_remove_shelf" formatted="false">"Aus dem Regal nehmen"</string>
+    <string name="books_shelf_error" formatted="false">"Yandex-Regal konnte nicht aktualisiert werden."</string>
+    <string name="books_available" formatted="false">"Alle Kapitel offline verfügbar"</string>
+    <string name="books_auto" formatted="false">"Lieblingsbücher herunterladen"</string>
+    <string name="books_downloading" formatted="false">"Kapitel geladen · @0@ von @1@"</string>
+    <string name="books_network" formatted="false">"Warten auf Netzwerk. Verbindung und Einstellung „Nur WLAN“ prüfen."</string>
+    <string name="books_queued" formatted="false">"In der Downloadwarteschlange"</string>
+    <string name="books_space" formatted="false">"Nicht genug Speicherplatz für dieses Buch."</string>
+    <string name="books_storage" formatted="false">"Kapitel konnte nicht gespeichert oder geprüft werden."</string>
+    <string name="books_no_likes" formatted="false">"Dein Regal ist leer. Öffne ein Buch und wähle „Ins Regal stellen“."</string>
+    <string name="books_partial" formatted="false">"Nicht alle Kapitel sind verfügbar."</string>
+    <string name="books_cache" formatted="false">"Aktuelles Buch vollständig zwischenspeichern"</string>
+    <string name="books_cache_info" formatted="false">"Kapitel werden beim Hören vorab geladen. Das Buch wird nicht ins Regal gestellt."</string>
+    <string name="books_auto_info" formatted="false">"Alle Bücher im Regal werden heruntergeladen. Beim Entfernen aus dem Regal wird die Kopie in diesem Ordner gelöscht. Qualität und WLAN-Einstellung gelten auch für Musik."</string>
+    <string name="books_settings" formatted="false">"Hörbucheinstellungen"</string>
+    <string name="books_folder" formatted="false">"Ordner für Lieblingsbücher"</string>
+    <string name="books_choose" formatted="false">"Bücherordner wählen"</string>
+    <string name="books_default" formatted="false">"Zurück in den App-Speicher verschieben"</string>
+    <string name="books_moving" formatted="false">"Dateien verschieben · @0@ von @1@"</string>
+    <string name="books_folder_error" formatted="false">"Bücherordner konnte nicht aktualisiert werden. Berechtigungen und Laufwerk prüfen."</string>
+    <string name="books_mark_listened" formatted="false">"Als angehört markieren"</string>
+    <string name="books_mark_unlistened" formatted="false">"Als ungehört markieren"</string>
+    <string name="books_chapter_remaining" formatted="false">"Noch @0@"</string>
+    <string name="books_progress_error" formatted="false">"Fortschritt nicht synchronisiert. Erneut versuchen"</string>
+    <string name="books_recent" formatted="false">"Zuletzt gehört"</string>
+    <string name="books_later" formatted="false">"Für später gespeichert"</string>
+    <string name="books_later_empty" formatted="false">"Keine Bücher für später gespeichert"</string>
     <plurals name="track_count"><item quantity="one">%d Titel</item><item quantity="other">%d Titel</item></plurals>
 </resources>

@@ -1,6 +1,5 @@
 package dev.petrov.ymplayer2.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -115,7 +114,7 @@ internal class PlaylistEditState : ViewModel() {
         moveBase = ids
         moving = true
     }
-    BackHandler(edit || searching) {
+    SectionBackHandler(edit || searching) {
         when {
             edit -> { clearChecks(); edit = false }
             else -> { query = ""; searching = false }

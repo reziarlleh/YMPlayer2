@@ -1,0 +1,236 @@
+package dev.petrov.ymplayer2
+
+import android.view.KeyEvent
+import dev.petrov.ymplayer2.playback.handleScreenKey
+import android.graphics.Bitmap
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import androidx.media3.session.MediaSession
+import android.net.Uri
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.petrov.ymplayer2.core.*
+import dev.petrov.ymplayer2.localization.AppLanguages
+import dev.petrov.ymplayer2.yandex.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class Release186Probe {
+    @get:Rule val compose = createAndroidComposeRule<OnlineTestActivity>()
+    private val fixture get() = compose.activity.harness
+    private val player get() = fixture.player
+    private val owner = BookOwner("owner", "1")
+    private fun waitFor(test: () -> Boolean) = compose.waitUntil(30_000, test)
+    private fun node(tag: String) = compose.onNodeWithTag(tag)
+    private fun visible(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    private fun marks(key: BookOwner = owner) = runBlocking { player.bookmarks(key).first() }
+    private fun click(tag: String) { node(tag).performClick() }
+    private fun showChapter(index: Int) {
+        node("book_contents").performScrollToNode(hasTestTag("book_chapter_$index"))
+        node("book_chapter_$index").assertIsDisplayed()
+    }
+    @Before fun prepare() {
+        waitFor { fixture.library.state.value.ready && player.state.value.connected }
+        compose.runOnIdle {
+            player.stop()
+            player.switchProfile("owner")
+            player.clearQueue()
+        }
+        runBlocking { fixture.library.state.value.roots.forEach { fixture.library.forgetFolder(it.uri) } }
+        compose.activity.contentResolver.call(Uri.parse("content://dev.petrov.ymplayer2.test.control"), "fixtures", null, null)
+        runBlocking { fixture.library.addFolder(TestMusicProvider.tree.toString(), Source.LOCAL) }
+        waitFor { fixture.library.testTracks.size == 2 && fixture.online.state.value.signedIn }
+    }
+    @After fun stop() { compose.runOnIdle { player.stop() } }
+
+    private fun key(code: Int, shown: BookCatalogState? = null) = compose.runOnIdle {
+        val screen = shown?.let { MutableStateFlow(it) }
+        for (event in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP))
+            assertTrue(player.handleScreenKey(KeyEvent(event, code), true, screen))
+    }
+
+    private fun pauseMusic(): String {
+        val ids = fixture.library.testTracks.map { it.id }
+        compose.runOnIdle { player.playQueue(ids, ids.first()) }
+        waitFor { player.state.value.playing && player.state.value.positionSeconds >= 1 }
+        compose.runOnIdle { player.toggle() }
+        waitFor { !player.state.value.playing }
+        assertFalse(dev.petrov.ymplayer2.playback.LaunchStateStore(fixture.context).read("owner").playing)
+        return ids.first()
+    }
+
+    private fun playFirst() {
+        val b = fixture.books
+        compose.runOnIdle {
+            b.continuation = BookContinuation(b.first, "11")
+            player.playBook(owner, b.details(b.first).start()!!)
+        }
+        waitFor { player.state.value.playing && player.state.value.positionSeconds >= 1 }
+    }
+
+    @Test fun failedBookLaunchDoesNotArmPausedMusic() {
+        val id = pauseMusic()
+        val launch = dev.petrov.ymplayer2.playback.LaunchStateStore(fixture.context)
+        click("nav_books")
+        waitFor { visible("book_71") }
+        click("book_71")
+        waitFor { visible("book_play") }
+        compose.runOnIdle { fixture.internet.available.value = false }
+        click("book_play")
+        waitFor { player.bookListening.state.value.issue == MusicFailure.NETWORK }
+        compose.waitForIdle()
+        assertEquals(id, player.state.value.current?.id)
+        assertFalse(player.state.value.playing)
+        val intent = launch.read("owner")
+        compose.runOnIdle { fixture.restartEngine() }
+        waitFor { player.state.value.connected && player.state.value.current?.id == id }
+        compose.runOnIdle { player.resumeOnLaunch() }
+        Thread.sleep(1800)
+        assertFalse("After failed book start intent=$intent, musicStarted=${player.state.value.playing}",
+            intent.playing || player.state.value.playing)
+    }
+
+    @Test fun pauseWhenReadingAnotherSynopsisStopsAudibleBook() {
+        playFirst()
+        val b = fixture.books
+        key(KeyEvent.KEYCODE_MEDIA_PAUSE, BookCatalogState(owner, selected = b.second, details = b.details(b.second)))
+        Thread.sleep(550)
+        assertFalse("Media Pause consumed, still playing ${player.state.value.current?.id}", player.state.value.playing)
+    }
+
+    @Test fun pauseDuringExplicitBookStartCancelsPlay() = cancelExplicit(KeyEvent.KEYCODE_MEDIA_PAUSE)
+    @Test fun stopDuringExplicitBookStartCancelsPlay() = cancelExplicit(KeyEvent.KEYCODE_MEDIA_STOP)
+
+    private fun cancelExplicit(code: Int) {
+        val b = fixture.books
+        val progress = CompletableDeferred<Unit>()
+        val details = b.details(b.first)
+        compose.runOnIdle {
+            b.progressGate = progress
+            player.playBook(owner, details.start()!!)
+        }
+        waitFor { player.bookListening.state.value.syncing }
+        try {
+            key(code, BookCatalogState(owner, selected = b.first, details = details))
+        } finally { progress.complete(Unit) }
+        waitFor { !player.bookListening.state.value.syncing }
+        Thread.sleep(1400)
+        assertFalse("Key $code delivered before sync completed, still started ${player.state.value.current?.id}",
+            player.state.value.playing)
+    }
+
+    @Test fun seekOnPausedChapterDoesNotCreateExtraPlays() {
+        playFirst()
+        compose.runOnIdle { player.toggle() }
+        waitFor { fixture.books.reported.lastOrNull()?.play?.paused == true }
+        val prior = fixture.books.reported.size
+        for (i in listOf(8, 16, 22)) {
+            compose.runOnIdle { player.seek(i) }
+            waitFor { player.state.value.positionSeconds == i }
+        }
+        assertFalse(player.state.value.playing)
+        assertEquals("Paused seeks sent new plays: " + fixture.books.reported.map { it.seconds to it.play?.heard },
+            prior, fixture.books.reported.size)
+    }
+
+    @Test fun detachedEmptyTreeCanReturnToDefaultFolder() {
+        val manager = fixture.downloads
+        val control = Uri.parse("content://dev.petrov.ymplayer2.test.control")
+        fun reset() { compose.activity.contentResolver.call(control, "storage-reset", null, null) }
+        waitFor { manager.state.value.owner == owner }
+        reset()
+        compose.runOnIdle { manager.changeFolder(owner, TestStorageProvider.tree.toString()) }
+        waitFor { !manager.state.value.folder.moving }
+        assertNotNull(manager.state.value.folder.label)
+        assertTrue(manager.state.value.ready.isEmpty())
+        fun missing(value: Boolean) {
+            compose.activity.contentResolver.call(control, "storage-unavailable", value.toString(), null)
+        }
+        missing(true)
+        try {
+            compose.runOnIdle { manager.changeFolder(owner, null) }
+            waitFor { !manager.state.value.folder.moving }
+            assertNull("Old tree is gone. Folder after return: ${manager.state.value.folder}", manager.state.value.folder.label)
+        } finally { missing(false) }
+    }
+
+    @Test fun transientNetworkFailureDoesNotStrandDownload() {
+        val manager = fixture.downloads
+        val id = fixture.books.first.id
+        waitFor { manager.state.value.owner == owner }
+        compose.runOnIdle {
+            fixture.books.favorites[owner] = mutableSetOf(id)
+            fixture.streamFailure = MusicFailure.NETWORK
+            manager.automatic(owner, true)
+        }
+        waitFor { manager.state.value.failed[id] == BookDownloadIssue.NETWORK }
+        val attempts = fixture.resolved.size
+        compose.runOnIdle {
+            fixture.streamFailure = null
+            fixture.internet.available.value = false
+            manager.retryWaiting()
+            fixture.internet.available.value = true
+            manager.retryWaiting()
+            manager.accountShelf.refresh(force = true)
+        }
+        waitFor { !manager.accountShelf.state.value.busy }
+        Thread.sleep(500)
+        val s = manager.state.value
+        assertTrue("Before=$attempts after=${fixture.resolved.size} waiting=${s.waiting} failed=${s.failed}",
+            fixture.resolved.size > attempts)
+    }
+
+    @Test fun recentPlayDoesNotSilentlyIgnoreAnUnavailableChapter() {
+        pauseMusic()
+        val b = fixture.books
+        compose.runOnIdle {
+            player.continueBook(owner, RecentBook(b.first, "yandex:19:71", "Removed chapter", 30))
+        }
+        Thread.sleep(1100)
+        assertFalse(player.state.value.playing)
+        val sync = player.bookListening.state.value
+        assertTrue("Missing chapter, playerError=${player.state.value.error}, progressIssue=${sync.issue}, received=${sync.received}",
+            player.state.value.error != null || sync.issue != null || sync.continuationIssue != null)
+    }
+
+    @Test fun retryRepairsMissingChapterInDownloadedBook() {
+        val manager = fixture.downloads
+        val id = fixture.books.first.id
+        val chapter = fixture.books.details(fixture.books.first).chapters.first().id
+        waitFor { manager.state.value.owner == owner }
+        compose.runOnIdle {
+            fixture.books.favorites[owner] = mutableSetOf(id)
+            manager.automatic(owner, true)
+        }
+        waitFor { id in manager.state.value.ready }
+        fun track() = runBlocking { manager.audio(owner, id, chapter) }
+        val uri = Uri.parse(requireNotNull(track()))
+        assertEquals("file", uri.scheme)
+        val home = File(fixture.context.noBackupFilesDir, "audiobooks").canonicalPath
+        val file = File(requireNotNull(uri.path)).canonicalFile
+        require(file.path.startsWith(home + File.separator))
+        val moved = File(file.path + ".removed")
+        require(!moved.exists() && file.renameTo(moved))
+        try {
+            assertNull(track())
+            val before = fixture.resolved.size
+            compose.runOnIdle { manager.retry(owner) }
+            waitFor { !manager.accountShelf.state.value.busy }
+            Thread.sleep(1500)
+            val s = manager.state.value
+            assertFalse("Lost chapter after retry, ready=${s.ready.keys}, attempts=$before to ${fixture.resolved.size}",
+                id in s.ready && track() == null)
+        } finally {
+            if (!file.exists()) check(moved.renameTo(file))
+        }
+    }
+}

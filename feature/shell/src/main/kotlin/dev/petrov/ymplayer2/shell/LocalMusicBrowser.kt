@@ -1,6 +1,5 @@
 package dev.petrov.ymplayer2.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -157,7 +156,7 @@ internal fun LocalMusicBrowser(
             model.selecting -> model.clearSelection()
         }
     }
-    BackHandler(model.range || model.searching || current != null || selecting) { back() }
+    SectionBackHandler(model.range || model.searching || current != null || selecting) { back() }
     var handledUp by rememberSaveable { mutableIntStateOf(upRequest) }
     LaunchedEffect(upRequest) { if (handledUp != upRequest) { handledUp = upRequest; back() } }
     LaunchedEffect(folderKey) { rowMenu = null }

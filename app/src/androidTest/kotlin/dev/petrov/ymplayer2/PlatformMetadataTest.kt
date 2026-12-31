@@ -60,10 +60,21 @@ class PlatformMetadataTest {
             assertTrue(controller.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)))
             controller.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, code))
         }
-        waitFor { f.radio.state.value.playing && has(PlaybackState.ACTION_SKIP_TO_NEXT) && has(PlaybackState.ACTION_SKIP_TO_PREVIOUS) }
+        // The search has no results. The current station stays on air, but the active list has no neighbours.
+        waitFor { !f.radioCatalog.state.value.busy && f.radioCatalog.state.value.stations.isEmpty() &&
+            f.radio.state.value.playing && controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == "FM 19" &&
+            !has(PlaybackState.ACTION_SKIP_TO_NEXT) && !has(PlaybackState.ACTION_SKIP_TO_PREVIOUS) }
+        compose.runOnIdle { f.radioCatalog.search("") }
+        waitFor { f.radioCatalog.state.value.stations.size == 20 && f.radio.state.value.playing &&
+            has(PlaybackState.ACTION_SKIP_TO_NEXT) && has(PlaybackState.ACTION_SKIP_TO_PREVIOUS) }
         key(KeyEvent.KEYCODE_MEDIA_NEXT)
         waitFor { controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == "FM 20" && f.radio.state.value.playing &&
-            !has(PlaybackState.ACTION_SKIP_TO_NEXT) && has(PlaybackState.ACTION_SKIP_TO_PREVIOUS) }
+            has(PlaybackState.ACTION_SKIP_TO_NEXT) && has(PlaybackState.ACTION_SKIP_TO_PREVIOUS) }
+        // Fully loaded lists wrap at both ends.
+        key(KeyEvent.KEYCODE_MEDIA_NEXT)
+        waitFor { controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == "FM 0" && f.radio.state.value.playing }
+        key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        waitFor { controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == "FM 20" && f.radio.state.value.playing }
         key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
         waitFor { controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == "FM 19" && f.radio.state.value.playing }
         controller.transportControls.skipToPrevious()

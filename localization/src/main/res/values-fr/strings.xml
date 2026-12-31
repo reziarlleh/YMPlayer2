@@ -870,5 +870,70 @@ Vous pouvez ajouter du texte entre les variables. Exemple: {number}. {artist} - 
     <string name="skin_grid" formatted="false">"Grille"</string>
     <string name="skin_used" formatted="false">"Un autre profil utilise ce thème."</string>
     <string name="skin_invalid_bg" formatted="false">"Fond du thème incorrect"</string>
+    <string name="books_nav" formatted="false">"Livres"</string>
+    <string name="books_title" formatted="false">"Livres audio"</string>
+    <string name="books_search" formatted="false">"Titre ou auteur"</string>
+    <string name="books_shelf" formatted="false">"Reprendre l’écoute"</string>
+    <string name="books_catalog" formatted="false">"Catalogue Yandex"</string>
+    <string name="books_results" formatted="false">"Livres trouvés"</string>
+    <string name="books_chapters" formatted="false">"Chapitres"</string>
+    <string name="books_chapter_count" formatted="false">"Chapitres · @0@"</string>
+    <string name="books_play" formatted="false">"Écouter"</string>
+    <string name="books_resume" formatted="false">"Reprendre"</string>
+    <string name="books_over" formatted="false">"Réécouter depuis le début"</string>
+    <string name="books_position" formatted="false">"Chapitre @0@ sur @1@ · @2@"</string>
+    <string name="books_finished" formatted="false">"Terminé"</string>
+    <string name="books_option" formatted="false">"L’option Yandex Books peut être nécessaire pour écouter ce livre."</string>
+    <string name="books_unavailable" formatted="false">"Livre indisponible. Vérifiez l’accès aux livres audio de votre compte Yandex."</string>
+    <string name="books_missing_mark" formatted="false">"Chapitre enregistré indisponible. Choisissez un autre chapitre."</string>
+    <string name="books_rewind" formatted="false">"Reculer de 15 secondes"</string>
+    <string name="books_forward" formatted="false">"Avancer de 30 secondes"</string>
+    <string name="books_description" formatted="false">"À propos du livre"</string>
+    <string name="books_hide" formatted="false">"Réduire"</string>
+    <string name="books_chapter_disabled" formatted="false">"Chapitre indisponible"</string>
+    <string name="books_home" formatted="false">"Catalogue"</string>
+    <string name="books_my_shelf" formatted="false">"Mon étagère"</string>
+    <string name="books_filter" formatted="false">"Filtres"</string>
+    <string name="books_filter_info" formatted="false">"@0@ livres sur @1@ chargés correspondent. Les filtres s’appliquent aussi aux pages suivantes."</string>
+    <string name="books_no_matches" formatted="false">"Aucun résultat parmi les livres chargés. Modifiez les filtres ou chargez-en plus."</string>
+    <string name="books_order" formatted="false">"Trier par"</string>
+    <string name="books_original" formatted="false">"Ordre de Yandex"</string>
+    <string name="books_popular" formatted="false">"Popularité"</string>
+    <string name="books_alphabetic" formatted="false">"Titre"</string>
+    <string name="books_any" formatted="false">"Tous"</string>
+    <string name="books_one" formatted="false">"Un seul chapitre"</string>
+    <string name="books_many" formatted="false">"Plusieurs chapitres"</string>
+    <string name="books_year" formatted="false">"Année de publication"</string>
+    <string name="books_current" formatted="false">"Chapitre en cours"</string>
+    <string name="books_previous" formatted="false">"Chapitre précédent"</string>
+    <string name="books_next" formatted="false">"Chapitre suivant"</string>
+    <string name="books_add_shelf" formatted="false">"Ajouter à mon étagère"</string>
+    <string name="books_remove_shelf" formatted="false">"Retirer de l’étagère"</string>
+    <string name="books_shelf_error" formatted="false">"Impossible de mettre à jour votre étagère Yandex."</string>
+    <string name="books_available" formatted="false">"Tous les chapitres sont disponibles hors ligne"</string>
+    <string name="books_auto" formatted="false">"Télécharger les livres favoris"</string>
+    <string name="books_downloading" formatted="false">"Chapitres téléchargés · @0@ sur @1@"</string>
+    <string name="books_network" formatted="false">"En attente du réseau. Vérifiez la connexion et l’option Wi-Fi uniquement."</string>
+    <string name="books_queued" formatted="false">"En attente de téléchargement"</string>
+    <string name="books_space" formatted="false">"Espace insuffisant pour ce livre."</string>
+    <string name="books_storage" formatted="false">"Impossible d’enregistrer ou de vérifier le chapitre."</string>
+    <string name="books_no_likes" formatted="false">"Votre étagère est vide. Ouvrez un livre et touchez « Ajouter à mon étagère »."</string>
+    <string name="books_partial" formatted="false">"Certains chapitres sont indisponibles."</string>
+    <string name="books_cache" formatted="false">"Mettre en cache le livre en cours en entier"</string>
+    <string name="books_cache_info" formatted="false">"Les chapitres sont chargés à l’avance pendant l’écoute. Le livre n’est pas ajouté à votre étagère."</string>
+    <string name="books_auto_info" formatted="false">"Télécharge tous les livres de votre étagère. Retirer un livre de l’étagère efface sa copie dans ce dossier. Qualité et Wi-Fi suivent les réglages de musique."</string>
+    <string name="books_settings" formatted="false">"Paramètres des livres audio"</string>
+    <string name="books_folder" formatted="false">"Dossier des livres favoris"</string>
+    <string name="books_choose" formatted="false">"Choisir le dossier des livres"</string>
+    <string name="books_default" formatted="false">"Replacer dans le stockage de l’appli"</string>
+    <string name="books_moving" formatted="false">"Déplacement · @0@ sur @1@"</string>
+    <string name="books_folder_error" formatted="false">"Impossible de mettre à jour le dossier des livres. Vérifiez les autorisations et la connexion du support."</string>
+    <string name="books_mark_listened" formatted="false">"Marquer comme écouté"</string>
+    <string name="books_mark_unlistened" formatted="false">"Marquer comme non écouté"</string>
+    <string name="books_chapter_remaining" formatted="false">"Il reste @0@"</string>
+    <string name="books_progress_error" formatted="false">"Progression non synchronisée. Réessayer"</string>
+    <string name="books_recent" formatted="false">"Écoutés récemment"</string>
+    <string name="books_later" formatted="false">"À écouter plus tard"</string>
+    <string name="books_later_empty" formatted="false">"Aucun livre mis de côté"</string>
     <plurals name="track_count"><item quantity="one">%d titre</item><item quantity="many">%d titres</item><item quantity="other">%d titres</item></plurals>
 </resources>

@@ -1,5 +1,7 @@
 package dev.petrov.ymplayer2
 
+import dev.petrov.ymplayer2.playback.handleScreenKey
+import dev.petrov.ymplayer2.playback.isScreenMediaKey
 import android.app.Application
 import android.content.Intent
 import dev.petrov.ymplayer2.library.SafLibrary
@@ -28,6 +30,18 @@ import kotlinx.coroutines.flow.map
 import androidx.lifecycle.withResumed
 
 class PlayerApplication : Application(), PlaybackHost {
+    internal var clipKey: ((android.view.KeyEvent) -> Boolean)? = null
+    internal var bookScreen: dev.petrov.ymplayer2.core.BookCatalog? = null
+
+    override fun handleHardwareButton(event: android.view.KeyEvent): Boolean {
+        if (!event.isScreenMediaKey() || playback.carClipOutputActive) return false
+        return when (navigation.getString("route", "player")) {
+            "clips" -> clipKey?.invoke(event) ?: true
+            "books" -> playback.handleScreenKey(event, books = true, screen = bookScreen?.state)
+            else -> playback.handleScreenKey(event, books = false)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         diagnostics.installCrashCapture()
@@ -113,6 +127,7 @@ class PlayerApplication : Application(), PlaybackHost {
             ?.takeUnless { it.isBlank() || it == "clips" } ?: "player"
     }
     fun enterClips() {
+        playback.cancelPendingBookPlay()
         val route = navigation.getString("route", "player") ?: "player"
         navigation.edit().apply {
             if (route != "clips") putString("clips_return_route", route)
@@ -184,6 +199,7 @@ class PlayerApplication : Application(), PlaybackHost {
     }
     val history by lazy { dev.petrov.ymplayer2.library.ListeningHistory(this, scope) }
     private val musicApi by lazy { YandexMusicApi(accounts, diagnostic = diagnostics::record) }
+    val audiobooks by lazy { dev.petrov.ymplayer2.yandex.YandexAudiobooks(musicApi) }
     val lyrics by lazy {
         val local = LocalLyrics(this, library)
         val yandex = YandexLyrics(musicApi)
@@ -202,16 +218,28 @@ class PlayerApplication : Application(), PlaybackHost {
         diagnostic = diagnostics::record, confirmed = { owner, target, action -> offline.confirmedReaction(owner, target, action) }) }
     private val offlinePrefs by lazy { getSharedPreferences("offline", MODE_PRIVATE) }
     val audioQuality by lazy { loadAudioQuality(this) }
+    val bookDownloads by lazy {
+        dev.petrov.ymplayer2.offline.BookDownloadManager(this, scope, accounts.state, audiobooks,
+            stream = { owner, id -> musicApi.stream(owner.profileId, id, audioQuality.state.value.cache) },
+            network = { downloadNetwork(offlinePrefs.getBoolean("wifiOnly", true)) },
+            foreground = { androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, BookDownloadService::class.java)) }
+        ).also { downloads ->
+            scope.launch { internet.available.collect { if (it) downloads.retryWaiting() } }
+            scope.launch { while (isActive) { delay(30_000); downloads.retryWaiting() } }
+        }
+    }
+
+    private fun downloadNetwork(wifi: Boolean): Boolean {
+        val manager = getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork)
+        return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            (!wifi || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI))
+    }
     val offlineStore by lazy { LikedFileStore(this, diagnostics::record) }
     val cacheLocation: dev.petrov.ymplayer2.offline.CacheLocationController by lazy { dev.petrov.ymplayer2.offline.CacheLocationController(offlineStore, offline, scope) { audioExporter.state.value.running } }
     val audioExporter: dev.petrov.ymplayer2.offline.AudioExporter by lazy { dev.petrov.ymplayer2.offline.AudioExporter(this, accounts, musicApi, offline, cacheLocation, scope, diagnostics::record) }
     val offline: OfflineMusic by lazy { OfflineMusic(accounts, taste, YandexLikedMusicApi(musicApi), musicApi, offlineStore, scope,
-        offlinePrefs.getBoolean("wifiOnly", true), { offlinePrefs.edit().putBoolean("wifiOnly", it).apply() }, { wifi ->
-            val manager = getSystemService(android.net.ConnectivityManager::class.java)
-            val caps = manager.getNetworkCapabilities(manager.activeNetwork)
-            caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                (!wifi || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI))
-        }, cacheQuality = { audioQuality.state.value.cache },
+        offlinePrefs.getBoolean("wifiOnly", true), { offlinePrefs.edit().putBoolean("wifiOnly", it).apply() }, ::downloadNetwork, cacheQuality = { audioQuality.state.value.cache },
         enabled = offlinePrefs.getBoolean("enabled", true),
         saveEnabled = { offlinePrefs.edit().putBoolean("enabled", it).apply() }, diagnostic = diagnostics::record,
         automaticWork = { runCatching { androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, OfflineSyncService::class.java)) } })
@@ -227,7 +255,12 @@ class PlayerApplication : Application(), PlaybackHost {
             diagnostics.record(if (success) DiagnosticEvent.WAVE_FEEDBACK_SENT else DiagnosticEvent.WAVE_FEEDBACK_FAILED)
         } }, diagnostic = diagnostics::record, networkAvailable = { internet.available.value },
         waveFallback = waveFallback, collections = { collections.state.value },
-        waveArtwork = { dev.petrov.ymplayer2.shell.prefetchTrackArtwork(this, it) }) }
+        waveArtwork = { dev.petrov.ymplayer2.shell.prefetchTrackArtwork(this, it) }, bookDownloads = bookDownloads,
+        bookListeningApi = dev.petrov.ymplayer2.yandex.YandexBookListening(musicApi, audiobooks),
+        bookCatalog = audiobooks).also { player ->
+            scope.launch { internet.available.collect { if (it) player.bookListening.reconnect() } }
+        }
+    }
     private val radioApi by lazy { dev.petrov.ymplayer2.yandex.YandexRadioApi(accounts) }
     override val radio by lazy { dev.petrov.ymplayer2.playback.AndroidRadio(this, playback, radioApi, scope, diagnostics::record) }
     val radioCatalog by lazy { dev.petrov.ymplayer2.core.RadioController(accounts, radioApi, radio, scope,
@@ -273,11 +306,12 @@ class PlayerApplication : Application(), PlaybackHost {
     private suspend fun removeProfileData(id: String, replacement: String) {
         // Switch first: no outgoing engine, OAuth poll or late catalog response may revive this user.
         if (playback.state.value.profileId == id) {
-            navigation.edit().putString("route", "player").apply()
+            navigation.edit().putString("route", "player").remove("route_parents").apply()
             playback.switchProfile(replacement)
             withTimeout(20_000) { playback.state.first { it.profileId == replacement } }
         }
         accounts.activate(playback.state.value.profileId)
+        bookDownloads.removeProfile(id)
         offlineStore.removeProfile(id, runCatching { accounts.savedAccount(id)?.id }.getOrNull())
         collections.removeProfile(id)
         history.clear(id)
@@ -285,7 +319,7 @@ class PlayerApplication : Application(), PlaybackHost {
         playbackStart.remove(id)
         waveFallback.remove(id)
         withContext(Dispatchers.IO) {
-            listOf("playback", "local-list-queues", "local-list-progress", "launch-state", "radio", "radio-navigation", "clip-checkpoints",
+            listOf("playback", "book-navigation", "local-list-queues", "local-list-progress", "book-progress", "launch-state", "radio", "radio-navigation", "clip-checkpoints",
                 "wave-settings", "appearance", "app-language", "skins", "yandex-devices").forEach { name ->
                 val prefs = getSharedPreferences(name, MODE_PRIVATE)
                 val keys = prefs.all.keys.filter { key -> key == id || key.endsWith(":$id") ||

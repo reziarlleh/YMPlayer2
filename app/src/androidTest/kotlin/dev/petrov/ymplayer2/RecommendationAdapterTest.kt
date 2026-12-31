@@ -133,6 +133,19 @@ class RecommendationAdapterTest {
         assertEquals("b1", batch.tracks.single().batchId)
         assertEquals(listOf("5", "6"), batch.tracks.single().track.artists.map(ArtistRef::id))
     }
+    @Test fun waveSkipsBookChaptersWithoutLosingTheServerCursor() = runBlocking {
+        val transport = Transport().apply {
+            jsonResponse = {
+                """{"result":{"radioSessionId":"s","batch_id":"b","sequence":[
+                    {"track":${track(1)}},{"track":{"id":56,"title":"Chapter","albums":[{"id":9,"type":"audiobook"}]}}]}}"""
+            }
+            response = { _, _ -> error("No chapter lookup in My Wave") }
+        }
+        val page = YandexWaveApi(YandexMusicApi(auth(this), transport)).start("owner")
+        assertEquals("yandex:1:7", page.tracks.single().track.id)
+        assertEquals("56", page.cursor)
+    }
+
     @Test fun waveContinuationSkipsEchoedCursorAndResolvesLegacyIdAliases() = runBlocking {
         val transport = Transport().apply {
             jsonResponse = { url -> assertTrue(url.endsWith("/session/s/tracks")); """{"result":{"batchId":"b2","sequence":[{"track":${track(1)}},{"track":{"track_id":"2"}}]}}""" }

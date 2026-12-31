@@ -1,6 +1,5 @@
 package dev.petrov.ymplayer2.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,7 +69,7 @@ import kotlinx.coroutines.flow.first
         focus.clearFocus(force = true)
         selection.exit()
     }
-    BackHandler { if (selection.range) selection.back() else exit() }
+    SectionBackHandler { if (selection.range) selection.back() else exit() }
     LaunchedEffect(selection, loading) {
         if (!loading) return@LaunchedEffect
         val complete = music.readRemainingTracks()

@@ -1,6 +1,7 @@
 package dev.petrov.ymplayer2.shell
 
 import dev.petrov.ymplayer2.localization.*
+import dev.petrov.ymplayer2.core.BookDownloads
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,7 +47,12 @@ import dev.petrov.ymplayer2.designsystem.skin.*
 @Composable internal fun ProfileSettingsScreen(profile: Profile, theme: String, setTheme: (String) -> Unit,
     skins: (() -> Unit)?, language: () -> Unit, scale: () -> Unit, cache: (() -> Unit)?,
     startMode: PlaybackStartMode? = null, setStartMode: (PlaybackStartMode) -> Unit = {},
-    fallback: WaveFallbackOptions? = null, setFallback: (WaveFallbackOptions) -> Unit = {}) {
+    fallback: WaveFallbackOptions? = null, setFallback: (WaveFallbackOptions) -> Unit = {},
+    bookDownloads: BookDownloads? = null) {
+    var booksOpen by androidx.compose.runtime.saveable.rememberSaveable(profile.id) { mutableStateOf(false) }
+    val bookState = bookDownloads?.state?.collectAsState()?.value?.takeIf { it.owner?.profileId == profile.id }
+    if (bookDownloads != null && bookState != null && booksOpen)
+        BookSettingsDialog(bookDownloads, bookState) { booksOpen = false }
     var startDialog by remember(profile.id) { mutableStateOf(false) }
     var fallbackDialog by remember(profile.id) { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize().testTag("profile_settings_list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -68,6 +74,11 @@ import dev.petrov.ymplayer2.designsystem.skin.*
         if (skins != null) item { OutlinedButton(skins, Modifier.fillMaxWidth().prismFocus().testTag("settings_skins")) { Text(tr(Msg.msg_6dd43bf971fd)) } }
         items(listOf("dark" to tr(Msg.msg_1eecfcaa7bdb), "light" to tr(Msg.msg_f0cd3a603372), "system" to tr(Msg.msg_29e4a4bd7a17))) { (id, label) ->
             Choice(label, theme == id, "theme_$id") { setTheme(id) }
+        }
+        if (bookState != null) item {
+            OutlinedButton({ booksOpen = true }, Modifier.fillMaxWidth().prismFocus().testTag("profile_books")) {
+                Text(tr(Msg.books_settings))
+            }
         }
         if (cache != null) item { OutlinedButton(cache, Modifier.fillMaxWidth().prismFocus().testTag("profile_cache")) { Text(trMessage("Офлайн-кэш профиля")) } }
     }

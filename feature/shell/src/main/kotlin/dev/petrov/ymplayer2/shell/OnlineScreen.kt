@@ -2,7 +2,6 @@ package dev.petrov.ymplayer2.shell
 
 import dev.petrov.ymplayer2.localization.*
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,7 +40,7 @@ import dev.petrov.ymplayer2.designsystem.skin.*
     fun changeQuery(value: String) { onSearchQueryChange(value); submitSearch(value) }
     val selection = rememberTrackSelection(playback.profileId, state.profileId, state.signedIn, request, query, search)
     fun up() { if (standalone && detail?.kind == MusicKind.ARTISTS) closeArtist() else music.up() }
-    BackHandler(detail != null) { up() }
+    SectionBackHandler(detail != null) { up() }
     LaunchedEffect(search, searchQuery, state.profileId, state.signedIn) {
         if (!standalone && detail == null) {
             if (search && (request.collection || request.query != query.take(200))) submitSearch(query)

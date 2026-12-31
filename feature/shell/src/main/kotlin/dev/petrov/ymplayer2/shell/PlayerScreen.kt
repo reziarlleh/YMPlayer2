@@ -2,7 +2,6 @@ package dev.petrov.ymplayer2.shell
 
 import dev.petrov.ymplayer2.localization.*
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -39,7 +38,7 @@ import kotlinx.coroutines.launch
     val lyricsDisplay = if (lyricsOpen && lyrics != null && lyricsTrack != null)
         rememberLyrics(lyrics, state.profileId, lyricsTrack, lyricsAttempt) else null
     val songLyrics = (lyricsDisplay as? LyricsDisplay.Ready)?.lyrics
-    BackHandler(lyricsDisplay != null) { lyricsOpen = false }
+    SectionBackHandler(lyricsDisplay != null) { lyricsOpen = false }
     var details by remember(state.current?.id, state.profileId) { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var issue by remember { mutableStateOf(false) }
@@ -219,22 +218,23 @@ import kotlinx.coroutines.launch
 }
 
 @Composable private fun PlayerProgress(state: PlaybackState, player: PlaybackController, inlineTime: Boolean = false) {
+    fun time(seconds: Int) = secondsLabel(seconds)
     val duration = (state.current?.durationSeconds ?: 1).coerceAtLeast(1)
     val navigation = Modifier.prismFocus().horizontalSliderNavigation { direction ->
         // Slider's fractional 1% step would otherwise round to zero on short tracks.
         player.seek((state.positionSeconds + direction * (duration / 100).coerceAtLeast(1)).coerceIn(0, duration))
     }
     if (inlineTime) Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(secondsLabel(state.positionSeconds), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("position"))
+        Text(time(state.positionSeconds), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("position"))
         Slider(state.positionSeconds.toFloat(), { player.seek(it.toInt()) }, Modifier.weight(1f).height(40.dp).testTag("progress").then(navigation), enabled = state.current != null,
             valueRange = 0f..(state.current?.durationSeconds ?: 1).coerceAtLeast(1).toFloat())
-        Text(secondsLabel(state.current?.durationSeconds ?: 0), style = MaterialTheme.typography.labelMedium)
+        Text(time(state.current?.durationSeconds ?: 0), style = MaterialTheme.typography.labelMedium)
     } else Column(Modifier.fillMaxWidth()) {
         Slider(state.positionSeconds.toFloat(), { player.seek(it.toInt()) }, Modifier.fillMaxWidth().height(40.dp).testTag("progress").then(navigation), enabled = state.current != null,
             valueRange = 0f..(state.current?.durationSeconds ?: 1).coerceAtLeast(1).toFloat())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(secondsLabel(state.positionSeconds), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("position"))
-            Text(secondsLabel(state.current?.durationSeconds ?: 0), style = MaterialTheme.typography.labelMedium)
+            Text(time(state.positionSeconds), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("position"))
+            Text(time(state.current?.durationSeconds ?: 0), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -318,7 +318,8 @@ import kotlinx.coroutines.launch
 }
 
 @Composable internal fun QueueScreen(state: PlaybackState, player: PlaybackController, taste: MusicTaste? = null, artist: (ArtistRef) -> Unit = {}) {
-    var editing by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable() { mutableStateOf(false) }
+    SectionBackHandler(editing) { editing = false }
     val pageKey = if (state.automaticLocal || state.referenceQueue) listOf(state.profileId, state.automaticSource, state.queueRevision, state.queueCount)
         else state.queue
     val pages = remember(pageKey) { mutableStateMapOf<Int, Result<CatalogPage<Track>>>() }

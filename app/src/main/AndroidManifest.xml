@@ -22,6 +22,7 @@
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
         <provider android:name=".CarArtworkProvider" android:authorities="${applicationId}.car-art"
             android:exported="false" android:grantUriPermissions="true" />
+        <service android:name=".BookDownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".OfflineSyncService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".FileTransferService" android:exported="false" android:foregroundServiceType="dataSync" />
         <provider android:name="androidx.core.content.FileProvider"

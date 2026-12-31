@@ -41,7 +41,7 @@ import kotlinx.coroutines.delay
     }
     holder.SaveableStateProvider(if (online) "yandex" else "local") {
         if (online) {
-            OnlineScreen(yandex, model.player, true, signIn, model.taste, waveStarted, artist = openArtist,
+            OnlineScreen(yandex, model.music, true, signIn, model.taste, waveStarted, artist = openArtist,
                 playlists = model.cloudPlaylists, searchQuery = query, onSearchQueryChange = onQueryChange,
                 exporter = exporter, searchSources = sources)
         } else LocalSearchScreen(model, library, query, onQueryChange, sources, showTrackActions)
@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
 
 @Composable private fun LocalSearchScreen(model: ShellModel, library: LibrarySnapshot, query: String,
     onQueryChange: (String) -> Unit, searchSources: @Composable () -> Unit, showTrackActions: (Track) -> Unit) {
-    val playback by model.player.state.collectAsState()
+    val playback by model.music.state.collectAsState()
     val keyboard = LocalSoftwareKeyboardController.current
     val selection = rememberTrackSelection(playback.profileId, query)
     val indexed = model.local as? IndexedLocalLibrary
@@ -97,12 +97,12 @@ import kotlinx.coroutines.delay
     val queued = playback.explicitQueueIds ?: remember(playback.queue) { playback.queue.mapTo(hashSetOf(), Track::id) }
 
     fun play(start: String? = null) {
-        model.player.playList(ids, start, PlaybackOrigin(PlaybackSource.LIST))
+        model.music.playList(ids, start, PlaybackOrigin(PlaybackSource.LIST))
         keyboard?.hide()
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (selection.active) SelectionToolbar(selection, model.player, model.collections)
+        if (selection.active) SelectionToolbar(selection, model.music, model.collections)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().imePadding().testTag("catalog_list"),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "search_input") { SearchInput(query, onQueryChange, "search_input") }
@@ -129,7 +129,7 @@ import kotlinx.coroutines.delay
                         }
                     }
                     items(tracks, key = Track::id) { track ->
-                        TrackRow(track, play = { play(track.id) }, enqueue = { model.player.enqueue(track.id) },
+                        TrackRow(track, play = { play(track.id) }, enqueue = { model.music.enqueue(track.id) },
                             queued = track.id in queued, more = if (model.collections != null) ({ showTrackActions(track) }) else null,
                             checked = if (selection.active) selection.contains(track.id) else null,
                             toggleSelection = if (selection.active) ({ selection.toggle(track) }) else null)

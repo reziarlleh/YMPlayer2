@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-30",
+  "product": "YMPlayer2",
+  "candidate": "2.12.0-build186",
+  "workingTreeBase": "1a344d9",
+  "includesUncommittedChanges": true,
+  "signedApk": {
+    "name": "YMPlayer-2.12.0-build186.apk",
+    "sha256": "b9dddf375a7ef7c8993f6ae921bf6eb6e330c2460399c0e9de2c1b6b8ea6ec32",
+    "signatureVerifiedFromApi": 23,
+    "sameSignerAs178": true,
+    "installOver178": [
+      23,
+      35
+    ]
+  },
+  "jvm": {
+    "core": {
+      "tests": 226,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "library/local": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "lintRelease": {
+    "errors": [
+      {
+        "rule": "RestrictedApi",
+        "file": "MainActivity.kt",
+        "line": 35,
+        "message": "ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`YMPlayer2`)"
+      },
+      {
+        "rule": "RestrictedApi",
+        "file": "MainActivity.kt",
+        "line": 36,
+        "message": "ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`YMPlayer2`)"
+      },
+      {
+        "rule": "RestrictedApi",
+        "file": "MainActivity.kt",
+        "line": 36,
+        "message": "ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`YMPlayer2`)"
+      },
+      {
+        "rule": "StateFlowValueCalledInComposition",
+        "file": "ShellApp.kt",
+        "line": 53,
+        "message": "StateFlow.value should not be called within composition"
+      }
+    ],
+    "warnings": {
+      "UseKtx": 120,
+      "UnusedAttribute": 50,
+      "ApplySharedPref": 8,
+      "UnusedResources": 4,
+      "IconDensities": 4,
+      "StaticFieldLeak": 3,
+      "InlinedApi": 2,
+      "VectorPath": 2,
+      "ViewConstructor": 2,
+      "UseTomlInstead": 2,
+      "OldTargetApi": 1,
+      "ConfigurationScreenWidthHeight": 1,
+      "Typos": 1,
+      "ExportedService": 1,
+      "DataExtractionRules": 1,
+      "UsableSpace": 1,
+      "MonochromeLauncherIcon": 1,
+      "ClickableViewAccessibility": 1
+    }
+  },
+  "account": "synthetic fixtures only",
+  "additionalCoreChecks": [
+    {
+      "case": "firstResumeAfterReconnectFollowsConfirmedBook",
+      "passed": false,
+      "failure": "org.junit.ComparisonFailure: First=yandex:11:1, after second query=yandex:21:2, service=21 expected:<yandex:[21:2]> but was:<yandex:[11:1]>"
+    },
+    {
+      "case": "olderFailedHistoryDoesNotReplaceNewerBookAfterRetry",
+      "passed": true
+    },
+    {
+      "case": "pausedRewindIsNotCountedAsAnotherSession",
+      "passed": false,
+      "failure": "java.lang.AssertionError: expected:<1> but was:<2>"
+    },
+    {
+      "case": "recentAutoRefreshDoesNotDiscardAdditionalPages",
+      "passed": false,
+      "failure": "java.lang.AssertionError: After timer refresh expected:<2> but was:<1>"
+    }
+  ],
+  "instrumentation": "debug",
+  "api35": {
+    "standard": {
+      "passed": [
+        "AudiobooksTest#genreFilterAndShelfRemainIndependentOfMusic",
+        "AudiobooksTest#naturalTransitionAndFinishRestartFromFirstChapter",
+        "AudiobooksTest#selectedChapterPlaysInOrderAndResumesIndependentlyAfterMusicAndRestart",
+        "AudiobooksTest#returnFromAnotherAppRefreshesShelfAndRemovesOnlyItsPermanentCopy",
+        "AudiobooksTest#pausedBookUsesNewAccountChapterBeforePlayAndAfterEngineRestart",
+        "AudiobooksTest#restoringTheChapterListDuringPlayKeepsTheSameRequest",
+        "AudiobooksTest#coldRestoreAndHardwarePlayFollowTheAccountToAnotherBook",
+        "AudiobooksTest#separateSearchBackRotationClearAndEmptyResults",
+        "AudiobooksTest#twoLocalPositionsDoNotAddASecondCardOrReplaceAnEmptyAccountResult",
+        "AudiobooksTest#singleCatalogPlayWaitsForColdAccountQueueAndLatestChapter",
+        "AudiobooksTest#cancelledCatalogPlayCannotStartAfterInitialization",
+        "AudiobooksTest#resumeFromServerManualMarksAndRewindFromAnotherDevice",
+        "AudiobooksTest#bookNeverReplacesMusicScreenOrMusicQueueAcrossRestart",
+        "AudiobooksTest#twoMostRecentlyPlayedBooksRotateWithoutChangingTheShelf",
+        "AudiobooksTest#unavailableChapterIsNotPublishedAsACompleteBook",
+        "AudiobooksTest#portableFolderAttachedBeforeShelfIsAdoptedWithoutDownload",
+        "AudiobooksTest#accountBookReplacesPausedEditionAndRecentChapterIsNotALike",
+        "AudiobooksTest#automaticDownloadsOnlySavedBooksAndResumesCheckedChapters",
+        "AudiobooksTest#retryWithoutLosingQueryOrOpeningMusic",
+        "AudiobooksTest#playWaitsForTheSelectedContentsWithoutSubstitutingCatalogOrMusic",
+        "AudiobooksTest#catalogPlayJoinsThePendingContinuationWithoutStartingMusic",
+        "AudiobooksTest#missingConnectionAndNoBookFilesForbidLocalResume",
+        "AudiobooksTest#entireBookSurvivesAccountSwitchOfflineAndPublishesMetadata",
+        "AudiobooksTest#returningToBookReopensTheEditionAndReadsNewAccountProgress",
+        "AudiobooksTest#physicalKeysFollowTheVisibleSectionWithoutMixingTheQueues",
+        "AudiobooksTest#failedPlaybackDoesNotOverwriteHeardPosition",
+        "AudiobooksTest#shelfFolderMovesToSafAndBackAndDoesNotTouchListeningCache",
+        "AudiobooksTest#backFromPlayingBookReachesBooksAndOnlyTwoRootPressesRequestExit",
+        "OnlineAdapterTest#bookShelfPaginatesActualEditionsAndRejectsIncompleteUpdates",
+        "OnlineAdapterTest#bookProgressKeepsCursorRawIdsAndSeparateManualCommands",
+        "OnlineAdapterTest#booksUseServerFilterAndNeverLeakIntoMusicSearch",
+        "OnlineAdapterTest#compactBookLandingChapterHistoryAndLikesAreSeparate",
+        "OnlineAdapterTest#bookPagesPreserveVolumesAndChapterAccessAndCheckEdition",
+        "ClipNavigationTest#backFromClipsReturnsToBooksAndTwoMoreBackPressesPreserveBooksOnRelaunch",
+        "ClipNavigationTest#settingsKeepTheirActualParentAfterRelaunch",
+        "ClipNavigationTest#restoredClipSessionReturnsToStoredSectionAndDoesNotReopenAfterClose",
+        "PlaybackStartPolicyTest#offDoesNotInterruptMusicAlreadyPlayingInBackground",
+        "PlaybackStartPolicyTest#aNewPauseCancelsAnOlderInterfacePlayRequest",
+        "PlaybackStartPolicyTest#autoKeepsWarmManualPause",
+        "PlaybackStartPolicyTest#onDoesNotUndoManualPauseOnConfigurationRecreation",
+        "PlaybackStartPolicyTest#offWithEmptyQueueRemainsStopped",
+        "PlaybackStartPolicyTest#profilePreferencesPersistIndependentlyAndMissingProfilesDefaultToAuto",
+        "PlaybackStartPolicyTest#onResumesWarmPauseAtSameTrackAndPosition",
+        "PlaybackStartPolicyTest#coldEntryPoliciesRespectSavedPlayOrPause",
+        "ProfileRestoreTest#detachDuringProfileReadPreservesIncomingCheckpointForNextProcess",
+        "ProfileRestoreTest#slowProfileReadNeverPublishesOutgoingTrackIntoIncomingProfile",
+        "RadioPlaybackTest#radioBorrowsEngineWithoutOverwritingMusicCheckpointAndSessionModes",
+        "RadioPlaybackTest#mediaCommandsFollowTheOpenRadioListWithoutRestartingTheCurrentStation",
+        "SessionCommandDiagnosticsTest#failedMediaButtonObserverNeverConsumesTheEvent",
+        "SessionCommandDiagnosticsTest#platformControllerPauseIsRecordedThroughTheLegacySession",
+        "SessionCommandDiagnosticsTest#rawToggleIsRecordedBeforeBothResolvedActionsAndKeyUpDoesNotToggleAgain",
+        "SessionCommandDiagnosticsTest#separatePauseAndPlayMediaKeysRetainTheirOriginalIdentity",
+        "WaveNetworkFallbackTest#reconnectBeforeExhaustingTheWaveFillsTheSameQueue",
+        "WaveNetworkFallbackTest#offlineReserveStartsAtZeroAndPauseCancelsAnInFlightReturn",
+        "MyWavePlaybackTest#lateWaveCannotReplaceManualQueueOrNewProfile",
+        "MyWavePlaybackTest#localProfileWaveShortcutResumesTheSavedTrackPositionAndCompleteQueue",
+        "MyWavePlaybackTest#pausedWaveShortcutResumesTheSameTrackPositionAndQueue",
+        "OfflinePlaybackTest#profileSwitchCancelsDownloadAndHidesOutgoingCache",
+        "OfflinePlaybackTest#syncScreenThenPlayWithNetworkDisabledAndRestorePaused"
+      ],
+      "failed": {
+        "ClipNavigationTest#videoBackButtonReturnsToSettingsInsteadOfPlaceholder": "java.lang.AssertionError: ClipActivity resumed",
+        "ClipNavigationTest#systemBackReturnsToEverySourceSectionAndPreservesRadioSearch": "java.lang.AssertionError: ClipActivity resumed",
+        "ClipHandoffTest#musicStartedInBackgroundStopsWhenReturningToVideo": "java.lang.AssertionError: expected:<CLIPS> but was:<MUSIC>",
+        "ClipHandoffTest#openingAndClosingVideoLeavesAudioPaused": "java.lang.AssertionError",
+        "LocalPlaybackTest#largeManualOrderUsesThreeMediaItemsAndRestoresAllReferences": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+      }
+    },
+    "isolatedRetests": {
+      "ClipNavigationTest#videoBackButtonReturnsToSettingsInsteadOfPlaceholder": "java.lang.AssertionError: ClipActivity resumed",
+      "ClipNavigationTest#systemBackReturnsToEverySourceSectionAndPreservesRadioSearch": "java.lang.AssertionError: ClipActivity resumed",
+      "ClipHandoffTest#musicStartedInBackgroundStopsWhenReturningToVideo": "java.lang.AssertionError: expected:<CLIPS> but was:<MUSIC>",
+      "ClipHandoffTest#openingAndClosingVideoLeavesAudioPaused": "java.lang.AssertionError",
+      "LocalPlaybackTest#largeManualOrderUsesThreeMediaItemsAndRestoresAllReferences": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+    },
+    "controls": {
+      "passed": [
+        "ClipNavigationTestControl#videoBackButtonReturnsToSettingsInsteadOfPlaceholder",
+        "ClipNavigationTestControl#systemBackReturnsToEverySourceSectionAndPreservesRadioSearch",
+        "ClipHandoffTestControl#musicStartedInBackgroundStopsWhenReturningToVideo",
+        "ClipHandoffTestControl#openingAndClosingVideoLeavesAudioPaused",
+        "LocalPlaybackTestControl#largeManualOrderUsesThreeMediaItemsAndRestoresAllReferences"
+      ],
+      "failed": {}
+    },
+    "targetedProbes": {
+      "passed": [],
+      "failed": {
+        "Release186Probe#pauseWhenReadingAnotherSynopsisStopsAudibleBook": "java.lang.AssertionError: Media Pause consumed, still playing yandex:11:71",
+        "Release186Probe#retryRepairsMissingChapterInDownloadedBook": "java.lang.AssertionError: Lost chapter after retry, ready=[71], attempts=3 to 3",
+        "Release186Probe#seekOnPausedChapterDoesNotCreateExtraPlays": "java.lang.AssertionError: Paused seeks sent new plays: [(0, 0), (1, 1), (8, 0), (16, 0), (22, 0)] expected:<2> but was:<5>",
+        "Release186Probe#detachedEmptyTreeCanReturnToDefaultFolder": "java.lang.AssertionError: Old tree is gone. Folder after return: BookFolder(label=store, moving=false, moved=0, count=0, issue=STORAGE) expected null, but was:<store>",
+        "Release186Probe#pauseDuringExplicitBookStartCancelsPlay": "java.lang.AssertionError: Key 127 delivered before sync completed, still started yandex:11:71",
+        "Release186Probe#failedBookLaunchDoesNotArmPausedMusic": "java.lang.AssertionError: After failed book start intent=LaunchState(output=MUSIC, playing=true, stopped=false), musicStarted=true",
+        "Release186Probe#recentPlayDoesNotSilentlyIgnoreAnUnavailableChapter": "java.lang.AssertionError: Missing chapter, playerError=null, progressIssue=null, received=true",
+        "Release186Probe#stopDuringExplicitBookStartCancelsPlay": "java.lang.AssertionError: Key 86 delivered before sync completed, still started yandex:11:71",
+        "Release186Probe#transientNetworkFailureDoesNotStrandDownload": "java.lang.AssertionError: Before=1 after=1 waiting=false failed={71=NETWORK}"
+      }
+    }
+  },
+  "api23": {
+    "standard": {
+      "passed": [
+        "OnlineAdapterTest#bookProgressKeepsCursorRawIdsAndSeparateManualCommands",
+        "OnlineAdapterTest#compactBookLandingChapterHistoryAndLikesAreSeparate",
+        "AudiobooksTest#naturalTransitionAndFinishRestartFromFirstChapter",
+        "AudiobooksTest#coldRestoreAndHardwarePlayFollowTheAccountToAnotherBook",
+        "AudiobooksTest#twoLocalPositionsDoNotAddASecondCardOrReplaceAnEmptyAccountResult",
+        "AudiobooksTest#singleCatalogPlayWaitsForColdAccountQueueAndLatestChapter",
+        "AudiobooksTest#bookNeverReplacesMusicScreenOrMusicQueueAcrossRestart",
+        "AudiobooksTest#accountBookReplacesPausedEditionAndRecentChapterIsNotALike",
+        "AudiobooksTest#automaticDownloadsOnlySavedBooksAndResumesCheckedChapters",
+        "AudiobooksTest#missingConnectionAndNoBookFilesForbidLocalResume",
+        "AudiobooksTest#entireBookSurvivesAccountSwitchOfflineAndPublishesMetadata",
+        "AudiobooksTest#shelfFolderMovesToSafAndBackAndDoesNotTouchListeningCache",
+        "ClipNavigationTest#backFromClipsReturnsToBooksAndTwoMoreBackPressesPreserveBooksOnRelaunch",
+        "Mp3ExportQualityTest#eachSelectedBitrateIsWrittenToRealMp3IncludingMp3SourceReencoding"
+      ],
+      "failed": {
+        "AudiobooksTest#genreFilterAndShelfRemainIndependentOfMusic": "java.lang.AssertionError: Failed to inject touch input."
+      }
+    },
+    "isolatedRetest": {
+      "passed": [],
+      "failed": {
+        "AudiobooksTest#genreFilterAndShelfRemainIndependentOfMusic": "java.lang.AssertionError: Failed to inject touch input."
+      }
+    },
+    "reason": "Missing semantics node navigate_up at AudiobooksTest.kt:697",
+    "control": {
+      "passed": [
+        "Release186Ime#genreAfterHidingKeyboard"
+      ],
+      "failed": {}
+    },
+    "controlLog": [
+      "Before hiding keyboard header=false, up=false, root=1080x1920, content=1920",
+      "After hiding keyboard header=true, up=true, root=1080x1920, content=1920"
+    ],
+    "targetedProbes": {
+      "passed": [],
+      "failed": {
+        "Release186Probe#pauseWhenReadingAnotherSynopsisStopsAudibleBook": "java.lang.AssertionError: Media Pause consumed, still playing yandex:11:71",
+        "Release186Probe#retryRepairsMissingChapterInDownloadedBook": "java.lang.AssertionError: Lost chapter after retry, ready=[71], attempts=3 to 3",
+        "Release186Probe#seekOnPausedChapterDoesNotCreateExtraPlays": "java.lang.AssertionError: Paused seeks sent new plays: [(0, 0), (1, 1), (8, 0), (16, 0), (22, 0)] expected:<2> but was:<5>",
+        "Release186Probe#detachedEmptyTreeCanReturnToDefaultFolder": "java.lang.AssertionError: Old tree is gone. Folder after return: BookFolder(label=store, moving=false, moved=0, count=0, issue=STORAGE) expected null, but was:<store>",
+        "Release186Probe#pauseDuringExplicitBookStartCancelsPlay": "java.lang.AssertionError: Key 127 delivered before sync completed, still started yandex:11:71",
+        "Release186Probe#failedBookLaunchDoesNotArmPausedMusic": "java.lang.AssertionError: After failed book start intent=LaunchState(output=MUSIC, playing=true, stopped=false), musicStarted=true",
+        "Release186Probe#recentPlayDoesNotSilentlyIgnoreAnUnavailableChapter": "java.lang.AssertionError: Missing chapter, playerError=null, progressIssue=null, received=true",
+        "Release186Probe#stopDuringExplicitBookStartCancelsPlay": "java.lang.AssertionError: Key 86 delivered before sync completed, still started yandex:11:71",
+        "Release186Probe#transientNetworkFailureDoesNotStrandDownload": "java.lang.AssertionError: Before=1 after=1 waiting=false failed={71=NETWORK}"
+      }
+    }
+  }
+}

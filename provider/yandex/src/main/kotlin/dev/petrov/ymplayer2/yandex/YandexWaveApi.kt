@@ -81,7 +81,7 @@ class YandexWaveApi(private val music: YandexMusicApi, private val diagnostic: (
                 listOf(row.optString("trackId"), row.optString("track"))).firstOrNull { it.isNotBlank() }.orEmpty().substringBefore(':')
             if (!id.matches(Regex("[0-9]+"))) continue
             continuation = id
-            if (id == skip) continue
+            if (id == skip || embedded?.isBookResult() == true) continue
             val direct = embedded?.takeIf { it.optString("title").isNotBlank() && it.optString("id") == id }?.let { music.trackEntry(it)?.track }
             candidates.putIfAbsent(id, direct)
         }

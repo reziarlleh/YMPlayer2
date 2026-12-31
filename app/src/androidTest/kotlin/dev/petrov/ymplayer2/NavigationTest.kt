@@ -22,8 +22,8 @@ class NavigationTest {
             click()
             compose.activity.onBackPressedDispatcher.onBackPressed()
         }
-        compose.onNodeWithTag("player_play").assertExists()
-        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        compose.onNodeWithTag("nav_library").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertExists()
         assertFalse(compose.activity.isFinishing)
     }
 
@@ -31,23 +31,25 @@ class NavigationTest {
         nav("library"); nav("search")
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("navigate_up").performClick()
-        compose.onNodeWithTag("player_play").assertExists()
-        compose.onNodeWithTag("navigate_up").assertDoesNotExist()
+        compose.onNodeWithTag("nav_search").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
         nav("library")
         compose.onNodeWithTag("category_ALBUMS").performScrollTo().performClick()
         compose.onNodeWithText("Город после заката").performScrollTo().performClick()
         compose.onNodeWithTag("navigate_up").performClick()
         compose.onNodeWithTag("category_ALBUMS").assertExists()
         back()
-        compose.onNodeWithTag("player_play").assertExists()
+        compose.onNodeWithTag("nav_library").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertExists()
         nav("search")
         compose.onNodeWithContentDescription("Очередь").performClick()
         back()
-        compose.onNodeWithTag("player_play").assertExists()
+        compose.onNodeWithTag("nav_search").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
     }
     @Test fun exitPromptExpiresAndNavigationRecreationAndBackgroundResetIt() {
         back(); compose.onNodeWithTag("exit_hint").assertExists()
-        nav("library"); back()
+        nav("library")
         compose.onNodeWithTag("exit_hint").assertDoesNotExist()
         back(); compose.onNodeWithTag("exit_hint").assertExists()
         compose.mainClock.advanceTimeBy(2100)
@@ -60,6 +62,34 @@ class NavigationTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.onNodeWithTag("exit_hint").assertDoesNotExist()
         back(); compose.onNodeWithTag("exit_hint").assertExists()
+        assertFalse(compose.activity.isFinishing)
+    }
+    @Test fun visitingADetailCancelsTheFirstPressAndBackPopsOnlyOneLevel() {
+        nav("library")
+        compose.onNodeWithTag("category_ALBUMS").performScrollTo().performClick()
+        back()
+        compose.onNodeWithTag("exit_hint").assertExists()
+        compose.onNodeWithText("Город после заката").performScrollTo().performClick()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        back()
+        compose.onNodeWithTag("category_ALBUMS").assertExists()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
+        back()
+        compose.onNodeWithTag("exit_hint").assertExists()
+        assertFalse(compose.activity.isFinishing)
+    }
+    @Test fun fastBackFromNestedScreensDoesNotCountAsExit() {
+        nav("search")
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithContentDescription("Очередь").performClick()
+        compose.onNodeWithTag("queue_list").assertExists()
+        compose.runOnUiThread {
+            val dispatcher = compose.activity.onBackPressedDispatcher
+            dispatcher.onBackPressed()
+            dispatcher.onBackPressed()
+        }
+        compose.onNodeWithTag("nav_search").assertIsSelected()
+        compose.onNodeWithTag("exit_hint").assertDoesNotExist()
         assertFalse(compose.activity.isFinishing)
     }
     @Test fun twoRootBackPressesFinishTheActivity() {

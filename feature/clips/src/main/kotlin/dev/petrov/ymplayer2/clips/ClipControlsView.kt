@@ -180,9 +180,11 @@ class ClipControlsView(context: Context, private val controller: ClipWaveControl
             return true
         }
         val mediaAction: (() -> Unit)? = when (code) {
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> controller::toggle
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> controller::toggle
             KeyEvent.KEYCODE_MEDIA_PLAY -> ({ if (!controller.player.playWhenReady) controller.toggle() })
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> controller::pause
+            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> controller::pause
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> ({ controller.player.seekForward() })
+            KeyEvent.KEYCODE_MEDIA_REWIND -> ({ controller.player.seekBack() })
             KeyEvent.KEYCODE_MEDIA_NEXT -> controller::next
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> controller::previous
             else -> null

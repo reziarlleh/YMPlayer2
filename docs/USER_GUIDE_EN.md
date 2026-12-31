@@ -1,9 +1,9 @@
 # YMPlayer2 — user guide
 
-Current stable release — [2.11.2-build178](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.11.2-build178).
+Current stable release — [2.12.0-build187](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.0-build187).
 
 YMPlayer2 plays music from your device and USB storage, Yandex Music, internet
-radio and music videos. Version 2.11.0 adds [lyrics](#lyrics) and
+radio, music videos and [audiobooks from Yandex](#audiobooks). Music features include [lyrics](#lyrics) and
 [a fallback for My Vibe when the connection drops](#music-when-offline).
 
 [Download the latest APK](https://github.com/reziarlleh/YMPlayer2/releases/latest) ·
@@ -29,6 +29,7 @@ radio and music videos. Version 2.11.0 adds [lyrics](#lyrics) and
 - [Cache location and MP3 export](#cache-location-and-mp3-export)
 - [Audio quality and equalizer](#audio-quality-and-equalizer)
 - [Internet connection](#internet-connection)
+- [Audiobooks](#audiobooks)
 - [Music videos](#music-videos)
 - [General and profile settings](#general-and-profile-settings)
 - [Language and skins](#language-and-skins)
@@ -88,15 +89,28 @@ connections have additional requirements, including 5 GHz Wi-Fi.
 | **Search** | Search by track, artist or album; choose the source you want to search. |
 | **Radio** | Internet radio: favourites, cities, genres, the full catalogue and station search. |
 | **Clips** | A personalized stream of Yandex music videos. |
+| **Books** | Audiobook genres, search, My shelf, chapter controls and offline listening. |
 
 The menu sits at the bottom in portrait mode and on the left on wide screens.
 The profile icon and settings button are in the top bar. Select the wide logo
-to open **About**. Other pages have a mini-player; select its title to return to
-the full player.
+to open **About**. In the mini-player, tap the track title to return to the player or the book title to see its chapters.
 
-**Back** goes up one level. On the main player, press Back twice within two
-seconds to close the interface. Background playback can still be controlled
-from the media notification and media buttons.
+Each section has its own top level. Each
+press of **Back** inside a section goes up one level immediately. Settings
+and the queue return you to the screen where you opened them. One press
+in Clips returns you to the previous section.
+
+At the top of a section, the first press shows a hint. Press **Back** again
+within **two seconds** to close the interface. The same section opens next
+time. You can still control background playback from the media notification
+and with media buttons.
+
+For example, press **Back** in a chapter list to return to the books. Press it
+again to see a hint above the mini player. One more press within two seconds
+closes the interface. The next launch opens **Books**, so the media buttons
+control audiobook playback.
+
+<p align="center"><img src="user-guide/build184/books-back-en.png" width="260" alt="Exit hint above the mini player in Books"></p>
 
 When artwork is missing, the player shows the copper YM logo on the selected skin’s background.
 
@@ -593,6 +607,70 @@ the network returns; an explicit retry can reconnect failed playback. Clips keep
 their position and paused state. If the first connection arrives while the clip
 screen is in the background, return to that screen to start the video.
 
+## Audiobooks
+
+Use a Yandex profile to open **Books**. If you are using Local, choose a connected profile or confirm that you want to connect an account. Availability depends on your subscription. Some editions require the Yandex Books option.
+
+### Find and play an audiobook
+
+1. Browse **Catalog** or **Genres**, or enter a title or author in **Books**. Music search, local files and USB folders stay separate.
+2. Select **Filters** in the results. Filter by publication year or show only books with a single chapter or multiple chapters. Sort by popularity, date or title. Filters apply to the pages already loaded and to any additional results you load.
+3. Open an edition and select **Listen** or choose a chapter. A partially played chapter resumes at its saved position. A finished chapter starts over. Use **About the book** to expand the description.
+4. Drag the slider in the current chapter row, or use **−15** and **+30** to seek in seconds. Previous and Next switch chapters. From other screens, tap the book title in the mini player to return to the chapters. The system media card receives the artwork, author, book and chapter titles.
+5. In **Catalog → Continue listening**, tap ▶ beside the current book to resume it without adding it to your favorites. Tap its title to open the chapter list. If the saved chapter is unavailable, choose another one. Select **Listen again** to restart a finished book.
+
+<p align="center"><img src="user-guide/build180/books-catalog-en.png" width="260" alt="Search with filters"> <img src="user-guide/build180/books-genres-en.png" width="260" alt="Audiobook genres from Yandex"></p>
+
+<p align="center"><img src="user-guide/build186/books-resume-en.png" width="260" alt="The current book from Yandex"> <img src="user-guide/build183/books-progress-en.png" width="260" alt="Finished chapters and remaining time"></p>
+
+### Continue on another device
+
+Sign in to the same Yandex account. **Continue listening** shows the one book Yandex suggests. When you open the catalog, return to the app or resume listening, YMPlayer2 checks the book, chapter and position. If you started another title on a second device, it replaces the book on pause here. A book already playing keeps playing. When Yandex returns no title, this section stays hidden.
+
+YMPlayer2 sends your listening activity and chapter progress to Yandex during playback. Pause while online before switching devices. To return to another book, open **My shelf → You recently listened to** or find the book in search.
+
+The chapter list shows how much time is left. Reaching the end of a chapter marks it as **Finished**. Skipping to the next chapter leaves it unfinished. Select **⋯** beside a chapter to **Mark as listened** or **Mark as unplayed**. These actions leave your shelf and downloads unchanged.
+
+You can resume offline if the audio is already on your device. Otherwise, reconnect and retry. When the connection returns, YMPlayer2 sends pending edits to Yandex unless the account has a newer change for the same chapter. If you see **Progress not synced**, tap **Retry**.
+
+After reconnecting, YMPlayer2 checks progress, sends pending changes and asks Yandex which book to resume. Seeking while paused updates your position without starting a new listening session.
+
+### Books and the music player
+
+If you left the app in the **Books** catalog, press the hardware **Play** button once as soon as the app opens. You can leave the chapter list closed. The player waits for your profile, checks the chapter and position with Yandex, then resumes the book. Offline playback requires a saved copy of the chapter. If the book cannot resume, the player will not switch to music.
+
+While the player is fetching this information, **Pause**, **Stop** or switching to another section cancels the request. This also applies when you choose a chapter. If the book cannot start, your paused music stays paused. While you browse another book, the hardware Pause button controls the book you hear.
+
+Hardware media buttons control chapters in **Books**, videos in **Clips**, and the main player elsewhere. Open **Player** to return to your music queue and resume the track. Each device keeps its own music queue and position. Only audiobook progress is shared across devices.
+
+YMPlayer2 returns to the last section after a restart or when you bring it back to the foreground. If you left the chapter list open, it reopens that book for the same profile. Your playback startup preference still applies.
+
+### My shelf and offline listening
+
+**My shelf** has two lists from your Yandex account.
+
+- **You recently listened to** shows chapters in the order Yandex returns them. Tap ▶ to resume that chapter or its title to open the chapter list. The history can include books you never liked. Refreshing keeps the pages you have expanded. If a chapter becomes unavailable, tap its title to choose another chapter from the book.
+- **Saved for later** shows your favorite books. Open a book and tap **Add to my shelf**. It also appears in Yandex Music. **Remove from shelf** removes your like in Yandex even when downloads are off.
+
+Reopen or refresh the shelf to see changes made on another device.
+
+Once Yandex confirms removal, YMPlayer2 deletes the shelf download. Your listening position and temporary cache stay intact. If Yandex is unavailable, the player keeps the last confirmed list and files until the shelf refreshes successfully.
+
+Open **Profile settings → Audiobook settings** or tap the gear on your shelf. Both options are independent, apply to the selected profile and are off by default.
+
+| Setting | What stays on this device |
+| --- | --- |
+| **Cache the entire current book** | Chapters load ahead during playback. If you start another book by mistake and switch back, chapters that have already loaded play without downloading again. This leaves your shelf unchanged. |
+| **Download favorite books** | Only titles in **Saved for later** download automatically, including new additions. The shelf shows progress and offline availability. Turning this option off cancels unfinished downloads and keeps completed ones until you remove the books from the shelf. |
+
+Under **Favorite books folder**, choose a folder on your device or USB drive. YMPlayer2 checks free space and moves the profile’s shelf downloads. Use **Move back to app storage** to reverse the move. The music folder and temporary book cache stay in place. Keep the drive connected throughout the move. Uninstalling the app removes its private data. Files in the chosen folder remain on the drive. To use them again, connect the same Yandex account and select the same folder. Once the shelf refreshes, the app marks matching books with a complete set of verified chapters as available offline.
+
+After a temporary network error, YMPlayer2 retries when you reconnect or at the next connection check. A manual pause stays in effect. If a chapter file goes missing, retry shelf synchronization to check for missing files and download them again. Reconnect the original drive to move downloaded books. If the folder is empty, you can switch back to app storage without the drive.
+
+Books use the same download quality and **Wi-Fi only** options as music. Downloads need a network connection and access to all chapters. Before a trip, wait for **All chapters available offline**. Without a connection, open **My shelf** for books downloaded from your shelf.
+
+<p align="center"><img src="user-guide/build183/books-playing-en.png" width="260" alt="Player in the active chapter row"> <img src="user-guide/build186/books-shelf-en.png" width="260" alt="Recently played chapters and books saved for later"> <img src="user-guide/build182/books-settings-en.png" width="260" alt="Book cache and folder settings"></p>
+
 ## Music videos
 
 **Clips** requires Yandex sign-in and a network connection. Audio and video do
@@ -621,9 +699,8 @@ panel is unaffected. Rotation keeps the clip and playback position.
 
 On a remote, the first arrow/OK press reveals hidden controls and focuses
 play/pause. The next press operates the controls. Media Play/Pause/Next/Previous
-buttons also work.
-Returning from touch controls follows the same rule:
-the first OK selects play/pause; the next press operates it.
+buttons also work. The headset button toggles playback. Fast forward and rewind seek within the current video. **Stop** pauses it. **Back** returns to the section where you opened Clips.
+After using touch controls, press OK once to select play/pause and again to activate it.
 
 <p align="center"><img src="user-guide/build175/tv-clips.png" width="800" alt="Android TV video controls with the current and upcoming clip"></p>
 

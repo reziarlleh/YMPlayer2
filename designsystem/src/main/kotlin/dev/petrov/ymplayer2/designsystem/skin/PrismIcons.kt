@@ -13,6 +13,7 @@ val PrismIcons: Map<UiIcon, ImageVector> = mapOf(
     UiIcon.SEARCH to Icons.Default.Search,
     UiIcon.RADIO to Icons.Default.Radio,
     UiIcon.CLIPS to Icons.Default.SmartDisplay,
+    UiIcon.BOOKS to Icons.Default.MenuBook,
     UiIcon.PROFILE to Icons.Default.AccountCircle,
     UiIcon.GUEST to Icons.Default.PersonOutline,
     UiIcon.SETTINGS to Icons.Default.Settings,

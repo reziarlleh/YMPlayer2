@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 class ClipActivity : ComponentActivity() {
     private var clips: ClipWaveController? = null
     private var controls: ClipControlsView? = null
+    private val mediaKey: (KeyEvent) -> Boolean = { event -> controls?.handleRemoteKey(event) ?: true }
     private var clipProfile: String? = null
     private var internetCheck: dev.petrov.ymplayer2.core.InternetCheck? = null
     private var initialClipStarted = false
@@ -87,6 +88,7 @@ class ClipActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val controls = ClipControlsView(dev.petrov.ymplayer2.designsystem.InterfaceScalePreferences(this).controlsContext(this), clips!!, graph.skins.state.value.active.clipPalette(), close = ::finish)
         this.controls = controls
+        graph.clipKey = mediaKey
         val connection = dev.petrov.ymplayer2.core.InternetCheck(graph.internet, lifecycleScope, {
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && graph.playback.state.value.profileId == profile &&
                 initialClipStarted && clips?.state?.value?.issue != null) {
@@ -175,6 +177,7 @@ class ClipActivity : ComponentActivity() {
         internetCheck?.close(); internetCheck = null
         controls = null; clips?.close(); clips = null
         val graph = application as PlayerApplication
+        if (graph.clipKey === mediaKey) graph.clipKey = null
         if (graph.handOffPhoneClips === handOffToCar) graph.handOffPhoneClips = null
         graph.clipActivities = (graph.clipActivities - 1).coerceAtLeast(0)
         super.onDestroy()

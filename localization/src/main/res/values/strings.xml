@@ -870,5 +870,70 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="skin_grid" formatted="false">"Grid"</string>
     <string name="skin_used" formatted="false">"Another profile uses this skin."</string>
     <string name="skin_invalid_bg" formatted="false">"Invalid skin background"</string>
+    <string name="books_nav" formatted="false">"Books"</string>
+    <string name="books_title" formatted="false">"Audiobooks"</string>
+    <string name="books_search" formatted="false">"Book title or author"</string>
+    <string name="books_shelf" formatted="false">"Continue listening"</string>
+    <string name="books_catalog" formatted="false">"Yandex catalog"</string>
+    <string name="books_results" formatted="false">"Books found"</string>
+    <string name="books_chapters" formatted="false">"Chapters"</string>
+    <string name="books_chapter_count" formatted="false">"Chapters · @0@"</string>
+    <string name="books_play" formatted="false">"Listen"</string>
+    <string name="books_resume" formatted="false">"Resume"</string>
+    <string name="books_over" formatted="false">"Listen again"</string>
+    <string name="books_position" formatted="false">"Chapter @0@ of @1@ · @2@"</string>
+    <string name="books_finished" formatted="false">"Finished"</string>
+    <string name="books_option" formatted="false">"Listening may require the Yandex Books add-on."</string>
+    <string name="books_unavailable" formatted="false">"Book unavailable. Check audiobook access in your Yandex account."</string>
+    <string name="books_missing_mark" formatted="false">"Saved chapter unavailable. Choose another chapter."</string>
+    <string name="books_rewind" formatted="false">"Back 15 seconds"</string>
+    <string name="books_forward" formatted="false">"Forward 30 seconds"</string>
+    <string name="books_description" formatted="false">"About the book"</string>
+    <string name="books_hide" formatted="false">"Collapse"</string>
+    <string name="books_chapter_disabled" formatted="false">"Chapter unavailable"</string>
+    <string name="books_home" formatted="false">"Catalog"</string>
+    <string name="books_my_shelf" formatted="false">"My shelf"</string>
+    <string name="books_filter" formatted="false">"Filters"</string>
+    <string name="books_filter_info" formatted="false">"@0@ of @1@ loaded books match. Filters also apply as you load more."</string>
+    <string name="books_no_matches" formatted="false">"No matches in the loaded results. Change the filters or load more."</string>
+    <string name="books_order" formatted="false">"Sort by"</string>
+    <string name="books_original" formatted="false">"Yandex order"</string>
+    <string name="books_popular" formatted="false">"Most popular"</string>
+    <string name="books_alphabetic" formatted="false">"Title"</string>
+    <string name="books_any" formatted="false">"All"</string>
+    <string name="books_one" formatted="false">"Single chapter"</string>
+    <string name="books_many" formatted="false">"Multiple chapters"</string>
+    <string name="books_year" formatted="false">"Publication year"</string>
+    <string name="books_current" formatted="false">"Current chapter"</string>
+    <string name="books_previous" formatted="false">"Previous chapter"</string>
+    <string name="books_next" formatted="false">"Next chapter"</string>
+    <string name="books_add_shelf" formatted="false">"Add to my shelf"</string>
+    <string name="books_remove_shelf" formatted="false">"Remove from shelf"</string>
+    <string name="books_shelf_error" formatted="false">"Could not update your Yandex shelf."</string>
+    <string name="books_available" formatted="false">"All chapters available offline"</string>
+    <string name="books_auto" formatted="false">"Download favorite books"</string>
+    <string name="books_downloading" formatted="false">"Chapters downloaded · @0@ of @1@"</string>
+    <string name="books_network" formatted="false">"Waiting for a network. Check your connection and Wi-Fi only setting."</string>
+    <string name="books_queued" formatted="false">"Queued for download"</string>
+    <string name="books_space" formatted="false">"Not enough space for this book."</string>
+    <string name="books_storage" formatted="false">"Could not save or verify the chapter."</string>
+    <string name="books_no_likes" formatted="false">"Your shelf is empty. Open a book and tap “Add to my shelf”."</string>
+    <string name="books_partial" formatted="false">"Some chapters are unavailable."</string>
+    <string name="books_cache" formatted="false">"Cache the entire current book"</string>
+    <string name="books_cache_info" formatted="false">"Chapters load ahead during playback. This does not add the book to your shelf."</string>
+    <string name="books_auto_info" formatted="false">"Downloads every book on My shelf. Removing a book from the shelf deletes its copy in this folder. Quality and Wi-Fi preferences are shared with music."</string>
+    <string name="books_settings" formatted="false">"Audiobook settings"</string>
+    <string name="books_folder" formatted="false">"Favorite books folder"</string>
+    <string name="books_choose" formatted="false">"Choose book folder"</string>
+    <string name="books_default" formatted="false">"Move back to app storage"</string>
+    <string name="books_moving" formatted="false">"Moving files · @0@ of @1@"</string>
+    <string name="books_folder_error" formatted="false">"Could not update the book folder. Check permissions and the storage connection."</string>
+    <string name="books_mark_listened" formatted="false">"Mark as listened"</string>
+    <string name="books_mark_unlistened" formatted="false">"Mark as unplayed"</string>
+    <string name="books_chapter_remaining" formatted="false">"@0@ left"</string>
+    <string name="books_progress_error" formatted="false">"Progress not synced. Retry"</string>
+    <string name="books_recent" formatted="false">"You recently listened to"</string>
+    <string name="books_later" formatted="false">"Saved for later"</string>
+    <string name="books_later_empty" formatted="false">"No books saved for later"</string>
     <plurals name="track_count"><item quantity="one">%d track</item><item quantity="other">%d tracks</item></plurals>
 </resources>

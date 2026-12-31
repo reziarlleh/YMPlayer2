@@ -870,5 +870,70 @@
     <string name="skin_grid" formatted="false">"Сетка"</string>
     <string name="skin_used" formatted="false">"Этот скин выбран в другом профиле."</string>
     <string name="skin_invalid_bg" formatted="false">"Недопустимый фон скина"</string>
+    <string name="books_nav" formatted="false">"Книги"</string>
+    <string name="books_title" formatted="false">"Аудиокниги"</string>
+    <string name="books_search" formatted="false">"Название книги или автор"</string>
+    <string name="books_shelf" formatted="false">"Продолжить слушать"</string>
+    <string name="books_catalog" formatted="false">"Каталог Яндекса"</string>
+    <string name="books_results" formatted="false">"Найденные книги"</string>
+    <string name="books_chapters" formatted="false">"Главы"</string>
+    <string name="books_chapter_count" formatted="false">"Главы · @0@"</string>
+    <string name="books_play" formatted="false">"Слушать"</string>
+    <string name="books_resume" formatted="false">"Продолжить"</string>
+    <string name="books_over" formatted="false">"Слушать сначала"</string>
+    <string name="books_position" formatted="false">"Глава @0@ из @1@ · @2@"</string>
+    <string name="books_finished" formatted="false">"Прослушано"</string>
+    <string name="books_option" formatted="false">"Для прослушивания может потребоваться опция «Яндекс Книги»."</string>
+    <string name="books_unavailable" formatted="false">"Книга недоступна. Проверьте доступ к аудиокнигам в своём аккаунте Яндекса."</string>
+    <string name="books_missing_mark" formatted="false">"Сохранённая глава недоступна. Выберите другую главу."</string>
+    <string name="books_rewind" formatted="false">"Назад на 15 секунд"</string>
+    <string name="books_forward" formatted="false">"Вперёд на 30 секунд"</string>
+    <string name="books_description" formatted="false">"О книге"</string>
+    <string name="books_hide" formatted="false">"Свернуть"</string>
+    <string name="books_chapter_disabled" formatted="false">"Глава недоступна"</string>
+    <string name="books_home" formatted="false">"Каталог"</string>
+    <string name="books_my_shelf" formatted="false">"Моя полка"</string>
+    <string name="books_filter" formatted="false">"Фильтры"</string>
+    <string name="books_filter_info" formatted="false">"Совпало @0@ из @1@ загруженных книг. Фильтры действуют и на следующие страницы."</string>
+    <string name="books_no_matches" formatted="false">"Среди загруженных книг нет совпадений. Измените фильтры или загрузите ещё."</string>
+    <string name="books_order" formatted="false">"Сортировка"</string>
+    <string name="books_original" formatted="false">"Как у Яндекса"</string>
+    <string name="books_popular" formatted="false">"По популярности"</string>
+    <string name="books_alphabetic" formatted="false">"По названию"</string>
+    <string name="books_any" formatted="false">"Все"</string>
+    <string name="books_one" formatted="false">"Одна глава"</string>
+    <string name="books_many" formatted="false">"Несколько глав"</string>
+    <string name="books_year" formatted="false">"Год издания"</string>
+    <string name="books_current" formatted="false">"Текущая глава"</string>
+    <string name="books_previous" formatted="false">"Предыдущая глава"</string>
+    <string name="books_next" formatted="false">"Следующая глава"</string>
+    <string name="books_add_shelf" formatted="false">"Добавить на полку"</string>
+    <string name="books_remove_shelf" formatted="false">"Убрать с полки"</string>
+    <string name="books_shelf_error" formatted="false">"Не удалось обновить полку Яндекса."</string>
+    <string name="books_available" formatted="false">"Все главы доступны офлайн"</string>
+    <string name="books_auto" formatted="false">"Сохранять избранные книги"</string>
+    <string name="books_downloading" formatted="false">"Скачано глав · @0@ из @1@"</string>
+    <string name="books_network" formatted="false">"Ожидание сети. Проверьте подключение и настройку «Только Wi-Fi»."</string>
+    <string name="books_queued" formatted="false">"В очереди на скачивание"</string>
+    <string name="books_space" formatted="false">"Недостаточно места для книги."</string>
+    <string name="books_storage" formatted="false">"Не удалось записать или проверить главу."</string>
+    <string name="books_no_likes" formatted="false">"На полке пока нет книг. Откройте книгу и нажмите «Добавить на полку»."</string>
+    <string name="books_partial" formatted="false">"Доступны не все главы книги."</string>
+    <string name="books_cache" formatted="false">"Кэшировать текущую книгу целиком"</string>
+    <string name="books_cache_info" formatted="false">"При воспроизведении главы загружаются заранее. Книга не добавляется на полку."</string>
+    <string name="books_auto_info" formatted="false">"Скачивает все книги с «Моей полки». При снятии книги с полки её копия в этой папке удаляется. Качество и режим «Только Wi-Fi» общие с музыкой."</string>
+    <string name="books_settings" formatted="false">"Настройки аудиокниг"</string>
+    <string name="books_folder" formatted="false">"Папка избранных книг"</string>
+    <string name="books_choose" formatted="false">"Выбрать папку для книг"</string>
+    <string name="books_default" formatted="false">"Вернуть в память приложения"</string>
+    <string name="books_moving" formatted="false">"Перенос файлов · @0@ из @1@"</string>
+    <string name="books_folder_error" formatted="false">"Не удалось обновить папку книг. Проверьте доступ и подключение накопителя."</string>
+    <string name="books_mark_listened" formatted="false">"Отметить как прослушанную"</string>
+    <string name="books_mark_unlistened" formatted="false">"Отметить как непрослушанную"</string>
+    <string name="books_chapter_remaining" formatted="false">"Осталось @0@"</string>
+    <string name="books_progress_error" formatted="false">"Прогресс не синхронизирован. Повторить"</string>
+    <string name="books_recent" formatted="false">"Вы недавно слушали"</string>
+    <string name="books_later" formatted="false">"Вы отложили"</string>
+    <string name="books_later_empty" formatted="false">"Нет отложенных книг"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="few">%d трека</item><item quantity="many">%d треков</item><item quantity="other">%d трека</item></plurals>
 </resources>

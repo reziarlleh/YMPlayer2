@@ -32,6 +32,13 @@ import dev.petrov.ymplayer2.shell.ShellApp
 import dev.petrov.ymplayer2.shell.ShellModel
 
 class MainActivity : ComponentActivity() {
+    // Foreground keys and MediaSession share the same screen-aware router.
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean =
+        (application as PlayerApplication).handleHardwareButton(event) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean =
+        (application as PlayerApplication).handleHardwareButton(event) || super.onKeyUp(keyCode, event)
+
     private lateinit var sideBar: SideBarCoordinator
     private lateinit var updates: UpdateCoordinator
     override fun onResume() {
@@ -124,9 +131,14 @@ class MainActivity : ComponentActivity() {
         setContent { dev.petrov.ymplayer2.designsystem.InterfaceScale {
             val model: ShellModel = viewModel(factory = viewModelFactory {
                 initializer {
-                    ShellModel(graph.library, graph.playback, createSavedStateHandle(), graph.collections, graph.accounts, graph.online, graph.taste, graph.offline, graph.audioQuality, graph.cloudPlaylists, graph.history, graph.radioCatalog, lyrics = graph.lyrics)
+                    ShellModel(graph.library, graph.playback, createSavedStateHandle(), graph.collections, graph.accounts, graph.online, graph.taste, graph.offline, graph.audioQuality, graph.cloudPlaylists, graph.history, graph.radioCatalog, lyrics = graph.lyrics, books = graph.audiobooks, downloads = graph.bookDownloads,
+                        bookNavigation = graph.getSharedPreferences("book-navigation", MODE_PRIVATE))
                 }
             })
+            DisposableEffect(model.bookCatalog) {
+                graph.bookScreen = model.bookCatalog
+                onDispose { if (graph.bookScreen === model.bookCatalog) graph.bookScreen = null }
+            }
             var source by rememberSaveable { mutableStateOf(Source.LOCAL) }
             var pickerIssue by rememberSaveable { mutableStateOf<String?>(null) }
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -247,7 +259,12 @@ class MainActivity : ComponentActivity() {
                 initialTheme = appearance.read(), saveTheme = appearance::save,
                 initialRoute = graph.shellRoute(),
                 internet = graph.internet,
-                onRouteChanged = { graph.navigation.edit().putString("route", it).apply() },
+                initialParents = graph.navigation.getString("route_parents", null)?.split('/')?.filter { it.isNotEmpty() },
+                onRouteChanged = { route, parents ->
+                    if (route != "books") graph.playback.cancelPendingBookPlay()
+                    graph.navigation.edit().putString("route", route)
+                        .putString("route_parents", parents.joinToString("/")).apply()
+                },
                 initialOnlineSource = graph.navigation.getBoolean("online", false),
                 saveSearchSource = { online -> graph.navigation.edit().putBoolean("online", online).apply() }, importSkin = {
                 try { skinPicker.launch(arrayOf("*/*")) }

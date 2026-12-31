@@ -446,11 +446,15 @@ class OfflinePlaybackTest {
     }
     @Test fun clearOfflineFilesLeavesServerLikesUntouched() {
         sync(); val root = audio("1").parentFile!!
+        val passport = File(root, "ymplayer2-cache.json")
+        val identity = passport.readText()
         openProfileCache(); clickProfileControl("offline_clear")
         compose.onNodeWithTag("offline_clear_confirm").performClick()
         waitFor { cache.state.value.ready && cache.state.value.tracks.isEmpty() }
         assertEquals(setOf("1", "2"), h.tasteLists["owner" to TasteKind.TRACK]?.liked)
-        assertTrue(!root.exists() || root.listFiles().orEmpty().isEmpty())
+        // Clear all media and metadata. Keep only the identity of this account's portable cache.
+        assertEquals(listOf(passport.name), root.list().orEmpty().toList())
+        assertEquals(identity, passport.readText())
     }
     @Test fun checksumlessValidFilesAreVerifiedWithoutDownloadingAgain() {
         sync(); val root = audio("1").parentFile!!; val resolved = h.resolved.size

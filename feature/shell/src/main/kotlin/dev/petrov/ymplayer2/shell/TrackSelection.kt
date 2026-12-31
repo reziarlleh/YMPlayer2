@@ -1,6 +1,5 @@
 package dev.petrov.ymplayer2.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -43,7 +42,7 @@ import dev.petrov.ymplayer2.localization.*
     val focus = LocalFocusManager.current
     val view = LocalView.current
     fun finish() { focus.clearFocus(force = true); selection.clear() }
-    BackHandler(selection.active && !choosing) { finish() }
+    SectionBackHandler(selection.active && !choosing) { finish() }
     val localOnly = selection.tracks.isNotEmpty() && selection.tracks.all { it.source != Source.YANDEX }
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxWidth()) {

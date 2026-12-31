@@ -538,7 +538,9 @@ class LocalPlaybackTest {
         compose.runOnIdle { cursor = AndroidPlayback(context, indexed, scope); engine = ExoPlayer.Builder(context).build(); cursor.attach(engine) }
         try {
             waitFor { cursor.state.value.connected }
-            compose.runOnIdle { cursor.playQueue(ids, ids[10]); cursor.seek(7); cursor.toggle() }
+            compose.runOnIdle { cursor.playQueue(ids, ids[10]) }
+            waitFor { cursor.state.value.referenceQueue && cursor.state.value.current?.id == ids[10] && cursor.state.value.playing }
+            compose.runOnIdle { cursor.seek(7); cursor.toggle() }
             waitFor { cursor.state.value.referenceQueue && cursor.state.value.current?.id == ids[10] && !cursor.state.value.playing && cursor.state.value.positionSeconds == 7 }
             assertEquals(62, cursor.state.value.queueCount)
             assertTrue(cursor.state.value.queue.size <= 3)

@@ -22,7 +22,7 @@ data class LocalListTarget(val key: String, val title: String = "", val folderPa
 
 /** A label and a radio seed, not a second queue or a copy of the remote collection. */
 data class PlaybackOrigin(val source: PlaybackSource = PlaybackSource.DEVICE, val title: String = "",
-    val wave: WaveRequest? = null, val localList: LocalListTarget? = null)
+    val wave: WaveRequest? = null, val localList: LocalListTarget? = null, val book: BookOrigin? = null)
 
 fun LocalListTarget.origin() = PlaybackOrigin(
     if (this == LocalListTarget.favorites) PlaybackSource.LOCAL_FAVORITES else PlaybackSource.LIST,
