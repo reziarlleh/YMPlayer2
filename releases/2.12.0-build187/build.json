@@ -1,0 +1,11 @@
+{
+  "updateChannel": "stable",
+  "versionCode": 187,
+  "builtAtUtc": "2026-12-30T12:39:42.0337305Z",
+  "runtimeAcceptance": "pending",
+  "sha256": "8f6a6c75209d992ae6108750d1daeb540bb1ad2601340af083e0ae2f34f56ab5",
+  "applicationId": "dev.petrov.ymplayer2",
+  "versionName": "2.12.0-build187",
+  "minSdk": 23,
+  "channel": "stable"
+}
