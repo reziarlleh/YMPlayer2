@@ -1,6 +1,8 @@
 # Документация YMPlayer2
 
-Текущий стабильный выпуск — [2.12.0-build187](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.0-build187). [Предыдущий выпуск 2.11.2-build178](PLAN_2_11_2.md).
+[2.12.1-build188](PLAN_2_12_1.md) · [скачивание книги в MP3](USER_GUIDE.md#скачать-книгу-в-mp3) · [MP3 export guide](USER_GUIDE_EN.md#download-a-book-as-mp3).
+
+Текущий стабильный выпуск — [2.12.1-build188](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.1-build188). [Предыдущий выпуск 2.12.0-build187](PLAN_2_12_0.md).
 
 [Аудиокниги в 2.12.0](PLAN_2_12_0.md) · [как слушать и сохранять книги](USER_GUIDE.md#аудиокниги).
 

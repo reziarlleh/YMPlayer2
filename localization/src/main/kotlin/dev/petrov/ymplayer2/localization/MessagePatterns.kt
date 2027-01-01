@@ -107,6 +107,7 @@ internal val messagePatterns = buildList {
     addAll(patterns90())
     addAll(patterns91())
     addAll(patterns92())
+    addAll(patterns93())
 }
 
 private fun patterns0() = listOf(
@@ -7822,4 +7823,23 @@ private fun patterns92() = listOf(
     MessagePattern(Msg.books_later_empty, "ru", "Нет отложенных книг"),
     MessagePattern(Msg.books_later_empty, "es", "No hay libros guardados para después"),
     MessagePattern(Msg.books_later_empty, "uk", "Немає відкладених книжок"),
+    MessagePattern(Msg.books_mp3, "be", "Спампаваць у MP3"),
+    MessagePattern(Msg.books_mp3, "en", "Download as MP3"),
+    MessagePattern(Msg.books_mp3, "fr", "Télécharger en MP3"),
+    MessagePattern(Msg.books_mp3, "de", "Als MP3 laden"),
+)
+
+private fun patterns93() = listOf(
+    MessagePattern(Msg.books_mp3, "kk", "MP3 етіп жүктеу"),
+    MessagePattern(Msg.books_mp3, "ru", "Скачать в MP3"),
+    MessagePattern(Msg.books_mp3, "es", "Descargar en MP3"),
+    MessagePattern(Msg.books_mp3, "uk", "Завантажити в MP3"),
+    MessagePattern(Msg.books_unknown_author, "be", "Невядомы аўтар"),
+    MessagePattern(Msg.books_unknown_author, "en", "Unknown author"),
+    MessagePattern(Msg.books_unknown_author, "fr", "Auteur inconnu"),
+    MessagePattern(Msg.books_unknown_author, "de", "Unbekannter Autor"),
+    MessagePattern(Msg.books_unknown_author, "kk", "Белгісіз автор"),
+    MessagePattern(Msg.books_unknown_author, "ru", "Неизвестный автор"),
+    MessagePattern(Msg.books_unknown_author, "es", "Autor desconocido"),
+    MessagePattern(Msg.books_unknown_author, "uk", "Невідомий автор"),
 )

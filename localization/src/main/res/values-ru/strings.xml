@@ -935,5 +935,7 @@
     <string name="books_recent" formatted="false">"Вы недавно слушали"</string>
     <string name="books_later" formatted="false">"Вы отложили"</string>
     <string name="books_later_empty" formatted="false">"Нет отложенных книг"</string>
+    <string name="books_mp3" formatted="false">"Скачать в MP3"</string>
+    <string name="books_unknown_author" formatted="false">"Неизвестный автор"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="few">%d трека</item><item quantity="many">%d треков</item><item quantity="other">%d трека</item></plurals>
 </resources>

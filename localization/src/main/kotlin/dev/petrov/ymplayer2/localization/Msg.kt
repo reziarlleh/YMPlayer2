@@ -930,5 +930,7 @@ enum class Msg(val source: String, val english: String, val resource: Int) {
     books_progress_error("Прогресс не синхронизирован. Повторить", "Progress not synced. Retry", R.string.books_progress_error),
     books_recent("Вы недавно слушали", "You recently listened to", R.string.books_recent),
     books_later("Вы отложили", "Saved for later", R.string.books_later),
-    books_later_empty("Нет отложенных книг", "No books saved for later", R.string.books_later_empty);
+    books_later_empty("Нет отложенных книг", "No books saved for later", R.string.books_later_empty),
+    books_mp3("Скачать в MP3", "Download as MP3", R.string.books_mp3),
+    books_unknown_author("Неизвестный автор", "Unknown author", R.string.books_unknown_author);
 }

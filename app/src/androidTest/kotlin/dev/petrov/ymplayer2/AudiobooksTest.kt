@@ -52,6 +52,59 @@ class AudiobooksTest {
     }
     @After fun stop() { compose.runOnIdle { player.stop() } }
 
+    @Test fun bookMp3DialogAndLocalFilesUseEditionOrderWithoutChangingMusicOrShelf() {
+        val exporter = fixture.audioExporter
+        val old = exporter.state.value
+        val folder = File(compose.activity.cacheDir, "book-mp3-" + java.util.UUID.randomUUID())
+        assertTrue(folder.mkdir())
+        val book = fixture.books.first.copy(title = "Мария Иванова. «Путешествие по островам»", credits = "Иван Смирнов")
+        try {
+            compose.runOnIdle {
+                AppLanguages.select("ru")
+                fixture.books.source = object : AudiobookApi {
+                    override suspend fun books(owner: BookOwner, query: String, page: Int) = AudiobookPage(listOf(book))
+                    override suspend fun chapters(owner: BookOwner, id: String) = fixture.books.details(book)
+                }
+                exporter.template("{bad}")
+            }
+            click("nav_books")
+            waitFor { visible("book_71") }
+            click("book_71")
+            waitFor { visible("book_export_mp3") }
+            node("book_export_mp3").performScrollTo().assertIsEnabled()
+            capture("mp3-action")
+            compose.runOnIdle { AppLanguages.select("en") }
+            capture("mp3-action-en")
+            compose.runOnIdle { AppLanguages.select("ru") }
+            click("book_export_mp3")
+            node("export_template").assertDoesNotExist()
+            node("export_template_help").assertDoesNotExist()
+            node("export_name_preview").assertTextEquals("Мария Иванова / Путешествие по островам / 01. Часть 1.mp3")
+            node("export_choose_folder").assertIsEnabled()
+            click("export_quality_128")
+            InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(250, 5_000)
+            capture("mp3")
+            compose.runOnIdle { AppLanguages.select("en") }
+            waitFor { compose.onAllNodesWithText("Export MP3").fetchSemanticsNodes().isNotEmpty() }
+            // The export dialog has its own window, drawn after the activity.
+            InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(250, 5_000)
+            capture("mp3-en")
+            compose.runOnIdle { AppLanguages.select("ru"); exporter.start(Uri.fromFile(folder).toString()) }
+            compose.waitUntil(120_000) { !exporter.state.value.running }
+            assertEquals(exporter.state.value.toString(), 3, exporter.state.value.completed)
+            val work = File(folder, "Мария Иванова/Путешествие по островам")
+            assertEquals(listOf("01. Часть 1.mp3", "02. Часть 2.mp3", "03. Часть 3.mp3"), work.list()?.sorted())
+            assertEquals("{bad}", exporter.state.value.template)
+            assertTrue(fixture.books.favorites.isEmpty() && fixture.books.sent.isEmpty() && fixture.books.reported.isEmpty())
+            assertFalse(player.state.value.playing)
+        } finally {
+            compose.runOnIdle { exporter.cancel(); AppLanguages.select("ru") }
+            waitFor { !exporter.state.value.running }
+            compose.runOnIdle { exporter.dismiss(); exporter.template(old.template); exporter.quality(old.quality) }
+            folder.deleteRecursively()
+        }
+    }
+
     @Test fun separateSearchBackRotationClearAndEmptyResults() {
         click("nav_search")
         node("books_search").assertDoesNotExist()

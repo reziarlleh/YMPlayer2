@@ -935,5 +935,7 @@
     <string name="books_recent" formatted="false">"Жақында тыңдағандарыңыз"</string>
     <string name="books_later" formatted="false">"Кейінге қалдырғандарыңыз"</string>
     <string name="books_later_empty" formatted="false">"Кейінге қалдырылған кітаптар жоқ"</string>
+    <string name="books_mp3" formatted="false">"MP3 етіп жүктеу"</string>
+    <string name="books_unknown_author" formatted="false">"Белгісіз автор"</string>
     <plurals name="track_count"><item quantity="one">%d трек</item><item quantity="other">%d трек</item></plurals>
 </resources>

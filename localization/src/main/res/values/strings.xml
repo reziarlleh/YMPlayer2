@@ -935,5 +935,7 @@ You can add your own text between variables. Example: {number}. {artist} - {titl
     <string name="books_recent" formatted="false">"You recently listened to"</string>
     <string name="books_later" formatted="false">"Saved for later"</string>
     <string name="books_later_empty" formatted="false">"No books saved for later"</string>
+    <string name="books_mp3" formatted="false">"Download as MP3"</string>
+    <string name="books_unknown_author" formatted="false">"Unknown author"</string>
     <plurals name="track_count"><item quantity="one">%d track</item><item quantity="other">%d tracks</item></plurals>
 </resources>

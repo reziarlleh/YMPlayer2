@@ -24,7 +24,7 @@ import dev.petrov.ymplayer2.localization.*
 
 @Composable internal fun BookContents(state: BookCatalogState, selected: Audiobook, listening: BookListeningState?,
     playback: PlaybackState, player: PlaybackController, catalog: BookCatalog, shelf: BookShelfState,
-    downloads: BookDownloadsState?, onRetry: () -> Unit, onMark: (AudiobookDetails, Track, Boolean) -> Unit,
+    downloads: BookDownloadsState?, exporter: AudioExportAccess?, onRetry: () -> Unit, onMark: (AudiobookDetails, Track, Boolean) -> Unit,
     play: (BookStart) -> Unit) {
     val owner = state.owner ?: return
     // A Search field can still own the IME when its screen leaves composition on API 23.
@@ -41,6 +41,7 @@ import dev.petrov.ymplayer2.localization.*
     }
     val details = downloads?.cached(selected.id) ?: state.details
     val book = details?.book ?: selected
+    val complete = remember(details) { details?.completeContents() == true }
     val file = downloads?.current?.cached(book.id) != null || downloads.savedOnShelf(book.id)
     val offline = listening?.issue == MusicFailure.NETWORK && file
     val ready = listening != null && (offline || listening.received && listening.issue == null && !listening.syncing)
@@ -110,9 +111,12 @@ import dev.petrov.ymplayer2.localization.*
                         }
                     } else Text(tr(if (mark == null) Msg.books_unavailable else Msg.books_missing_mark),
                         color = MaterialTheme.colorScheme.error)
-                    BookActions(book, shelf, catalog, downloads,
-                        complete = details.chapters.isNotEmpty() && details.chapters.size >= book.chapterCount &&
-                            details.chapters.all { it.available })
+                    BookActions(book, shelf, catalog, downloads, complete, export = exporter?.let { access ->
+                        {
+                            val export = BookMp3Export(owner, details, tr(Msg.books_unknown_author))
+                            access.ask(AudioExportRequest(owner.profileId, book.title, book = export))
+                        }
+                    })
                     if (details.needsBookOption && downloads?.cached(book.id) == null)
                         Text(tr(Msg.books_option), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (details.description.isNotBlank()) {

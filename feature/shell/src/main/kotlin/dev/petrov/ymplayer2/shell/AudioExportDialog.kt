@@ -22,11 +22,10 @@ import dev.petrov.ymplayer2.localization.trMessage
 @Composable internal fun AudioExportDialog(exporter: AudioExportAccess, selectFolder: () -> Unit) {
     val state by exporter.state.collectAsStateWithLifecycle()
     val request = state.request ?: return
-    var help by remember { mutableStateOf(false) }
+    var help by remember(request) { mutableStateOf(false) }
     val actionFocus = remember { FocusRequester() }
-    val valid = ExportFileName.valid(state.template)
-    val sample = request.tracks?.firstOrNull() ?: Track("yandex:123", trMessage("Название трека"), trMessage("Исполнитель"),
-        request.entity?.title ?: trMessage("Альбом"), Source.YANDEX, 180, false)
+    val book = request.book
+    val valid = request.accepts(state.template)
     Dialog(onDismissRequest = { if (help) help = false else if (!state.running) exporter.dismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // Stable full-size platform window, matching AboutDialog. Only its bounded card scrolls.
@@ -39,7 +38,9 @@ import dev.petrov.ymplayer2.localization.trMessage
                 TextButton({ help = false }, Modifier.focusRequester(actionFocus).prismFocus().testTag("export_help_close")) { Text(trMessage("Понятно")) }
               } else {
                 Text(trMessage("Экспорт MP3"), style = MaterialTheme.typography.titleLarge)
-                Text(request.title)
+                if (book == null) Text(request.title)
+                else Text(listOf(book.authorFolder, book.bookFolder, book.fileName(0)).joinToString(" / "),
+                    Modifier.testTag("export_name_preview"), style = MaterialTheme.typography.bodyLarge)
                 Text(trMessage("Качество MP3"), style = MaterialTheme.typography.titleMedium)
                 for (quality in Mp3Quality.entries) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -49,13 +50,17 @@ import dev.petrov.ymplayer2.localization.trMessage
                     }
                 }
                 Text(trMessage("Более высокий битрейт увеличивает размер файла, но не улучшает качество исходной записи."), style = MaterialTheme.typography.bodySmall)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(state.template, exporter::template, Modifier.weight(1f).testTag("export_template"),
-                        label = { Text(trMessage("Шаблон имени файла")) }, enabled = !state.running, isError = !valid, singleLine = true)
-                    TextButton({ help = true }, Modifier.prismFocus().testTag("export_template_help")) { Text("?") }
+                if (book == null) {
+                    val sample = request.tracks?.firstOrNull() ?: Track("yandex:123", trMessage("Название трека"), trMessage("Исполнитель"),
+                        request.entity?.title ?: trMessage("Альбом"), Source.YANDEX, 180, false)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(state.template, exporter::template, Modifier.weight(1f).testTag("export_template"),
+                            label = { Text(trMessage("Шаблон имени файла")) }, enabled = !state.running, isError = !valid, singleLine = true)
+                        TextButton({ help = true }, Modifier.prismFocus().testTag("export_template_help")) { Text("?") }
+                    }
+                    if (valid) Text(ExportFileName.render(state.template, sample, 0, request.tracks?.size ?: 10), Modifier.testTag("export_name_preview"), style = MaterialTheme.typography.bodySmall)
+                    else Text(trMessage("Используйте известные переменные и непустой шаблон."), color = MaterialTheme.colorScheme.error)
                 }
-                if (valid) Text(ExportFileName.render(state.template, sample, 0, request.tracks?.size ?: 10), Modifier.testTag("export_name_preview"), style = MaterialTheme.typography.bodySmall)
-                else Text(trMessage("Используйте известные переменные и непустой шаблон."), color = MaterialTheme.colorScheme.error)
                 Text(trMessage("Расширение .mp3 добавляется автоматически. Существующие файлы не перезаписываются."), style = MaterialTheme.typography.bodySmall)
                 if (state.running) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (state.total > 0) Text(trMessage("Готово: ${state.completed} из ${state.total}. Ошибок: ${state.failed}."), Modifier.testTag("export_summary"))

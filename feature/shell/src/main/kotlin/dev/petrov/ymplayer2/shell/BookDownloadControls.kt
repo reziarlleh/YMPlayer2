@@ -21,10 +21,11 @@ import dev.petrov.ymplayer2.designsystem.*
 import dev.petrov.ymplayer2.designsystem.skin.UiIcon
 import dev.petrov.ymplayer2.localization.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun BookActions(book: Audiobook, shelf: BookShelfState, catalog: BookCatalog,
-    downloads: BookDownloadsState?, complete: Boolean) {
+    downloads: BookDownloadsState?, complete: Boolean, export: (() -> Unit)?) {
     val liked = shelf.liked?.any { it.id == book.id }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton({ catalog.shelf.toggle(book) }, Modifier.prismFocus().testTag("book_favorite"),
             enabled = liked != null && !shelf.busy) {
             SkinIcon(if (liked == true) UiIcon.FAVORITE else UiIcon.FAVORITE_OFF, null, Modifier.size(20.dp))
@@ -34,6 +35,9 @@ import dev.petrov.ymplayer2.localization.*
         if (shelf.busy) CircularProgressIndicator(Modifier.padding(start = 10.dp).size(20.dp), strokeWidth = 2.dp)
         else if (shelf.issue != null) ActionIcon(UiIcon.REFRESH, tr(Msg.msg_5189135a6110),
             { catalog.shelf.refresh(force = true) })
+        if (export != null) OutlinedButton(export, Modifier.prismFocus().testTag("book_export_mp3"), enabled = complete) {
+            Text(tr(Msg.books_mp3))
+        }
     }
     if (shelf.issue != null && (shelf.changeFailed || downloads?.cached(book.id) == null))
         Text(tr(Msg.books_shelf_error), modifier = Modifier.testTag("book_shelf_error"),

@@ -237,7 +237,10 @@ class PlayerApplication : Application(), PlaybackHost {
     }
     val offlineStore by lazy { LikedFileStore(this, diagnostics::record) }
     val cacheLocation: dev.petrov.ymplayer2.offline.CacheLocationController by lazy { dev.petrov.ymplayer2.offline.CacheLocationController(offlineStore, offline, scope) { audioExporter.state.value.running } }
-    val audioExporter: dev.petrov.ymplayer2.offline.AudioExporter by lazy { dev.petrov.ymplayer2.offline.AudioExporter(this, accounts, musicApi, offline, cacheLocation, scope, diagnostics::record) }
+    val audioExporter by lazy {
+        dev.petrov.ymplayer2.offline.AudioExporter(this, accounts, musicApi, offline, cacheLocation, scope,
+            books = bookDownloads, diagnostic = diagnostics::record)
+    }
     val offline: OfflineMusic by lazy { OfflineMusic(accounts, taste, YandexLikedMusicApi(musicApi), musicApi, offlineStore, scope,
         offlinePrefs.getBoolean("wifiOnly", true), { offlinePrefs.edit().putBoolean("wifiOnly", it).apply() }, ::downloadNetwork, cacheQuality = { audioQuality.state.value.cache },
         enabled = offlinePrefs.getBoolean("enabled", true),

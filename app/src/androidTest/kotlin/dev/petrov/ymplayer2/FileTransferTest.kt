@@ -58,8 +58,7 @@ class FileTransferTest {
         waitFor { !h.cacheLocation.state.value.moving && h.offline.state.value.ready }
     }
     private fun hash(uri: String) = resolver.openInputStream(Uri.parse(uri))!!.use { MessageDigest.getInstance("SHA-256").digest(it.readBytes()).toList() }
-    private fun entries(tree: Uri): List<Pair<String, Uri>> {
-        val doc = Docs.buildDocumentUriUsingTree(tree, Docs.getTreeDocumentId(tree))
+    private fun entries(tree: Uri, doc: Uri = Docs.buildDocumentUriUsingTree(tree, Docs.getTreeDocumentId(tree))): List<Pair<String, Uri>> {
         val children = Docs.buildChildDocumentsUriUsingTree(doc, Docs.getDocumentId(doc))
         return resolver.query(children, arrayOf(Docs.Document.COLUMN_DOCUMENT_ID, Docs.Document.COLUMN_DISPLAY_NAME), null, null, null)!!.use { c ->
             buildList { while (c.moveToNext()) add(c.getString(1) to Docs.buildDocumentUriUsingTree(doc, c.getString(0))) }
@@ -327,6 +326,50 @@ class FileTransferTest {
             assertTrue(resolver.openInputStream(uri)!!.use { val bytes = ByteArray(3); it.read(bytes) == 3 && bytes.contentEquals("ID3".toByteArray()) })
         } finally { extractor.release() }
     }
+    @Test fun savedBookExportsToNestedSafWithoutAConnectionAndKeepsExistingFiles() {
+        val bookOwner = BookOwner("owner", "1")
+        val edition = h.books.first
+        compose.runOnIdle {
+            h.books.favorites[bookOwner] = mutableSetOf(edition.id)
+            h.downloads.automatic(bookOwner, true)
+            h.downloads.refresh(bookOwner, listOf(edition))
+        }
+        waitFor { edition.id in h.downloads.state.value.ready }
+        val cached = h.downloads.state.value.ready.getValue(edition.id)
+        val request = AudioExportRequest("owner", edition.title, book = BookMp3Export(bookOwner, cached, "Неизвестный автор"))
+        val tree = TestStorageProvider.exportTree
+        val calls = h.resolved.size
+        val old = h.audioExporter.state.value.quality
+        try {
+            compose.runOnIdle {
+                h.streamFailure = MusicFailure.NETWORK
+                h.audioExporter.ask(request)
+                h.audioExporter.quality(Mp3Quality.KBPS128)
+            }
+            fun save() {
+                compose.runOnIdle { h.audioExporter.start(tree.toString()) }
+                waitFor { !h.audioExporter.state.value.running }
+                assertEquals(h.audioExporter.state.value.toString(), 3, h.audioExporter.state.value.completed)
+                assertEquals(calls, h.resolved.size)
+            }
+            save()
+            val author = entries(tree).single()
+            assertEquals("Неизвестный автор", author.first)
+            val work = entries(tree, author.second).single()
+            assertEquals(edition.title, work.first)
+            val files = entries(tree, work.second).sortedBy { it.first }
+            assertEquals(listOf("01. Часть 1.mp3", "02. Часть 2.mp3", "03. Часть 3.mp3"), files.map { it.first })
+            files.forEach { assertMp3(it.second) }
+            val first = hash(files.first().second.toString())
+            save()
+            assertEquals(1, entries(tree).size)
+            assertEquals(6, entries(tree, work.second).size)
+            assertEquals(first, hash(files.first().second.toString()))
+        } finally {
+            compose.runOnIdle { h.audioExporter.dismiss(); h.audioExporter.quality(old); h.streamFailure = null }
+        }
+    }
+
     @Test fun offlineWavExportsRealMp3WithoutNetworkAndNeverOverwritesCollision() {
         val calls = h.resolvedQualities.size; h.offlineNetwork = false
         val request = AudioExportRequest("owner", "Offline", tracks = h.offline.state.value.tracks)
@@ -363,7 +406,7 @@ class FileTransferTest {
         assertFalse(h.audioExporter.state.value.running)
         assertTrue(entries(TestStorageProvider.exportTree).isEmpty())
     }
-    @Test fun remoteSourceIsDownloadedToDestinationWithTheWorkingMusicUserAgent() {
+    private fun withRemoteRecording(paddingMiB: Int = 0, use: (String) -> Unit) {
         val source = resolver.openInputStream(Uri.parse(h.library.testTracks.first().uri))!!.use { it.readBytes() }
         val server = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))
         val headers = java.util.concurrent.atomic.AtomicReference<List<String>>()
@@ -373,20 +416,58 @@ class FileTransferTest {
                 while (true) { val line = input.readLine() ?: break; if (line.isEmpty()) break; lines += line }
                 headers.set(lines)
                 client.getOutputStream().use { output ->
-                    output.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: ${source.size}\r\nConnection: close\r\n\r\n".toByteArray()); output.write(source)
+                    output.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: ${source.size + paddingMiB * 1024 * 1024}\r\nConnection: close\r\n\r\n".toByteArray())
+                    output.write(source)
+                    if (paddingMiB > 0) {
+                        val zero = ByteArray(1024 * 1024)
+                        repeat(paddingMiB) { output.write(zero) }
+                    }
                 }
             } }
         }.apply { isDaemon = true; start() }
         try {
-            val track = h.library.testTracks.first().copy(uri = "http://127.0.0.1:${server.localPort}/fixture.wav")
+            use("http://127.0.0.1:${server.localPort}/fixture.wav")
+            assertTrue(headers.get().any { it.equals("User-Agent: Yandex-Music-API", true) })
+        } finally { server.close(); worker.join(2000) }
+    }
+
+    @Test fun bookSourceCanExceedTheSongDownloadLimit() {
+        // Keep the synthetic WAV short, but exercise the full stream and byte count over loopback.
+        val edition = h.books.first.copy(title = "А. Петров. «Острова»", chapterCount = 1)
+        val full = h.books.details(edition)
+        val book = BookMp3Export(BookOwner("owner", "1"), full.copy(chapters = full.chapters.take(1)), "Неизвестный автор")
+        val directory = File(compose.activity.cacheDir, "large-book-" + java.util.UUID.randomUUID())
+        assertTrue(directory.mkdir())
+        try {
+            withRemoteRecording(paddingMiB = 128) { url ->
+                compose.runOnIdle {
+                    h.testStream = url
+                    h.audioExporter.ask(AudioExportRequest("owner", edition.title, book = book))
+                    h.audioExporter.start(Uri.fromFile(directory).toString())
+                }
+                waitFor { !h.audioExporter.state.value.running }
+                assertEquals(h.audioExporter.state.value.toString(), 1, h.audioExporter.state.value.completed)
+                val output = File(directory, "А. Петров/Острова/01. Часть 1.mp3")
+                assertEquals(listOf(output), directory.walk().filter { it.isFile }.toList())
+                assertMp3(Uri.fromFile(output))
+            }
+        } finally {
+            compose.runOnIdle { h.testStream = null; h.audioExporter.cancel() }
+            waitFor { !h.audioExporter.state.value.running }
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test fun remoteSourceIsDownloadedToDestinationWithTheWorkingMusicUserAgent() {
+        withRemoteRecording { url ->
+            val track = h.library.testTracks.first().copy(uri = url)
             compose.runOnIdle { h.audioExporter.ask(AudioExportRequest("owner", "Network", tracks = listOf(track))); h.audioExporter.template("network-{number}"); h.audioExporter.start(TestStorageProvider.exportTree.toString()) }
             waitFor { !h.audioExporter.state.value.running }
             assertEquals(h.audioExporter.state.value.toString(), 1, h.audioExporter.state.value.completed)
             assertEquals(0, h.audioExporter.state.value.failed)
-            assertTrue(headers.get().any { it.equals("User-Agent: Yandex-Music-API", true) })
             val rows = entries(TestStorageProvider.exportTree); assertEquals(1, rows.size); assertMp3(rows.single().second)
             assertEquals("{}", h.context.getSharedPreferences("mp3-export", 0).getString("temporary", null))
-        } finally { server.close(); worker.join(2000) }
+        }
     }
     @Test fun albumAndPlaylistExportFetchEveryPage() {
         export(AudioExportRequest("owner", "Album", entity = MusicEntity("7", "Album", MusicKind.ALBUMS)), "album-{number}")

@@ -16,7 +16,9 @@ interface CacheLocationAccess {
 }
 
 data class AudioExportRequest(val profile: String, val title: String, val entity: MusicEntity? = null,
-    val tracks: List<Track>? = null)
+    val tracks: List<Track>? = null, val book: BookMp3Export? = null) {
+    fun accepts(template: String) = book != null || ExportFileName.valid(template)
+}
 enum class Mp3Quality(val kbps: Int) { KBPS128(128), KBPS192(192), KBPS256(256), KBPS320(320);
     companion object { fun from(kbps: Int) = entries.firstOrNull { it.kbps == kbps } ?: KBPS320 }
 }

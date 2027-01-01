@@ -935,5 +935,7 @@ Du kannst eigenen Text zwischen den Variablen einfügen. Beispiel: {number}. {ar
     <string name="books_recent" formatted="false">"Zuletzt gehört"</string>
     <string name="books_later" formatted="false">"Für später gespeichert"</string>
     <string name="books_later_empty" formatted="false">"Keine Bücher für später gespeichert"</string>
+    <string name="books_mp3" formatted="false">"Als MP3 laden"</string>
+    <string name="books_unknown_author" formatted="false">"Unbekannter Autor"</string>
     <plurals name="track_count"><item quantity="one">%d Titel</item><item quantity="other">%d Titel</item></plurals>
 </resources>

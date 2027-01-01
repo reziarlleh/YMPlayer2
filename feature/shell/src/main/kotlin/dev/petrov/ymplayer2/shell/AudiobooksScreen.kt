@@ -39,7 +39,7 @@ import dev.petrov.ymplayer2.localization.*
 
 @Composable internal fun AudiobooksScreen(catalog: BookCatalog, playback: PlaybackState,
     player: PlaybackController, auth: AccountAuthState?, signIn: () -> Unit, refreshAccount: () -> Unit,
-    navigation: android.content.SharedPreferences? = null) {
+    navigation: android.content.SharedPreferences? = null, exporter: AudioExportAccess? = null) {
     val account = auth?.takeIf { it.profileId == playback.profileId }
     val owner = account?.bookOwner()
     val state by catalog.state.collectAsStateWithLifecycle()
@@ -140,7 +140,7 @@ import dev.petrov.ymplayer2.localization.*
                 playing = playback.origin.book?.takeIf { playback.playing && it.accountId == owner.accountId }?.id,
                 playingChapter = playback.current?.id, pause = player::toggle) { filter = it }
         } else {
-            BookContents(state, selected, listening, playback, player, catalog, shelf, downloads,
+            BookContents(state, selected, listening, playback, player, catalog, shelf, downloads, exporter,
                 onRetry = { progress?.refresh(owner) },
                 onMark = { details, chapter, finished -> progress?.manual(owner, details, chapter, finished) },
                 play = { start -> books?.playBook(owner, start) })

@@ -16,6 +16,7 @@ import java.util.Locale
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class AudioExporter(private val context: Context, private val accounts: AccountAuth, private val music: OnlineMusicApi,
     private val offline: OfflineMusic, private val locations: CacheLocationAccess, private val scope: CoroutineScope,
+    private val books: BookDownloads? = null,
     private val diagnostic: (OperationDiagnostic) -> Unit = {}) : AudioExportAccess {
     private val prefs = context.getSharedPreferences("mp3-export", Context.MODE_PRIVATE)
     private val mutable = MutableStateFlow(AudioExportState(template = prefs.getString("template", ExportFileName.DEFAULT)!!.take(300),
@@ -59,13 +60,16 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
         savePending(journal)
     }
     override fun ask(request: AudioExportRequest) {
+        val book = request.book
+        if (book != null && book.owner != accounts.state.value.bookOwner()) return
         if (!state.value.running) {
             requestedAccount = accounts.state.value.account?.id
-            mutable.value = AudioExportState(request, state.value.template, quality = state.value.quality)
+            val quality = if (book == null) prefs.getInt("kbps", 320) else prefs.getInt("book-kbps", 128)
+            mutable.value = AudioExportState(request, state.value.template, quality = Mp3Quality.from(quality))
         }
     }
     override fun template(value: String) {
-        if (state.value.running) return
+        if (state.value.running || state.value.request?.book != null) return
         val text = value.take(300)
         mutable.value = state.value.copy(template = text)
         prefs.edit().putString("template", text).apply()
@@ -74,32 +78,38 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
     override fun quality(value: Mp3Quality) {
         if (state.value.running) return
         mutable.value = state.value.copy(quality = value)
-        prefs.edit().putInt("kbps", value.kbps).apply()
+        prefs.edit().putInt(if (state.value.request?.book == null) "kbps" else "book-kbps", value.kbps).apply()
     }
     override fun cancel() { job?.cancel() }
     fun lastDestination(): String? = prefs.getString("destination", null)
     fun report(message: String) { mutable.value = state.value.copy(message = message) }
     override fun start(destination: String) {
         val before = state.value; val request = before.request ?: return
-        if (before.running || locations.state.value.moving || !ExportFileName.valid(before.template)) return
+        if (before.running || locations.state.value.moving || !request.accepts(before.template)) return
+        val book = request.book
+        if (book != null && book.owner != accounts.state.value.bookOwner()) return
         val profile = accounts.state.value.profileId
         if (profile != request.profile || accounts.state.value.account?.id != requestedAccount) return
         val account = accounts.state.value.account?.id
+        val bookQuality = AudioQuality.entries.firstOrNull { it.targetKbps == before.quality.kbps } ?: AudioQuality.HIGH
         mutable.value = before.copy(running = true, completed = 0, failed = 0, total = 0, message = "Подготовка экспорта MP3…")
         job = scope.launch {
             var message = "Экспорт MP3 завершён."
             try {
                 withContext(Dispatchers.IO) {
                     recoverTemporary()
-                    val folder = Uri.parse(destination).let { if (it.scheme == "file") StorageNode.file(context, java.io.File(it.path!!)) else StorageNode.tree(context, it) }
-                    if (!folder.isDirectory) throw IOException("Destination unavailable")
+                    val root = Uri.parse(destination).let { if (it.scheme == "file") StorageNode.file(context, java.io.File(it.path!!)) else StorageNode.tree(context, it) }
+                    if (!root.isDirectory) throw IOException("Destination unavailable")
+                    val folder = if (book == null) root else root.directory(book.authorFolder).directory(book.bookFolder)
                     prefs.edit().putString("destination", destination).apply()
-                    val tracks = request.tracks ?: resolve(request)
+                    val tracks = book?.details?.chapters ?: request.tracks ?: resolve(request)
                     mutable.value = state.value.copy(total = tracks.size)
                     if (tracks.isEmpty()) throw IOException("No tracks")
                     val names = folder.listFiles().orEmpty().mapTo(mutableSetOf()) { it.name.lowercase(Locale.ROOT) }
                     val writer = Mp3AudioWriter(context)
-                    for ((index, track) in tracks.withIndex()) {
+                    var bookCover: Mp3Picture? = null
+                    for (index in tracks.indices) {
+                        val track = book?.track(index) ?: tracks[index]
                         currentCoroutineContext().ensureActive()
                         if (accounts.state.value.profileId != profile || accounts.state.value.account?.id != account) throw CancellationException("Profile changed")
                         if (locations.state.value.moving) throw CancellationException("Cache location changed")
@@ -109,15 +119,23 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
                         try {
                             val expected = (track.durationSeconds.toLong().coerceAtLeast(1) * before.quality.kbps * 125L) + 64 * 1024
                             if (folder.usableSpace < expected + 16L * 1024 * 1024) throw IOException("Недостаточно места для экспорта MP3.")
-                            val source = if (track.source == Source.YANDEX) offline.audio(profile, track.id)
-                                ?: music.stream(profile, track.id, AudioQuality.HIGH)
-                                else track.uri ?: throw IOException("Audio unavailable")
+                            val source = when {
+                                book != null -> books?.audio(book.owner, book.details.book.id, track.id)
+                                    ?: music.stream(profile, track.id, bookQuality)
+                                track.source == Source.YANDEX -> offline.audio(profile, track.id)
+                                    ?: music.stream(profile, track.id, AudioQuality.HIGH)
+                                else -> track.uri ?: throw IOException("Audio unavailable")
+                            }
                             val input = if (Uri.parse(source).scheme in listOf("http", "https")) {
                                 downloaded = temporary(folder, ".YMPlayer2-source-")
-                                download(source, downloaded!!, folder, expected)
+                                download(source, downloaded!!, folder, expected,
+                                    if (book != null) BookFileStore.CHAPTER_LIMIT else 128L * 1024 * 1024)
                                 downloaded!!.uri.toString()
                             } else source
-                            val cover = coverForExport(profile, track, input)
+                            val cover = if (book == null) coverForExport(profile, track, input) else {
+                                if (index == 0) bookCover = track.artworkUri?.let { readExportCover(it) }
+                                bookCover ?: embeddedPicture(context, Uri.parse(input))?.let(::mp3Picture)
+                            }
                             if (folder.usableSpace < expected + (cover?.bytes?.size ?: 0) + 16L * 1024 * 1024)
                                 throw IOException("Недостаточно места для экспорта MP3.")
                             temp = temporary(folder, ".YMPlayer2-export-")
@@ -127,7 +145,7 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
                             currentCoroutineContext().ensureActive()
                             if (accounts.state.value.profileId != profile || accounts.state.value.account?.id != account) throw CancellationException("Profile changed")
                             validate(temp, track.durationSeconds)
-                            val base = ExportFileName.render(before.template, track, index, tracks.size)
+                            val base = book?.fileName(index) ?: ExportFileName.render(before.template, track, index, tracks.size)
                             var name = base; var suffix = 2
                             while (name.lowercase(Locale.ROOT) in names || folder.child(name).exists()) {
                                 name = base.removeSuffix(".mp3") + " (${suffix++}).mp3"
@@ -159,6 +177,12 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
             finally { mutable.value = state.value.copy(running = false, current = "", message = message) }
         }
     }
+    private fun StorageNode.directory(name: String): StorageNode {
+        val directory = child(name)
+        if (!directory.mkdirs() || directory.currentName() != name) throw IOException("Cannot open book folder")
+        return directory
+    }
+
     private fun reportFailure(error: Throwable) {
         val status = generateSequence(error) { it.cause }.take(20)
             .filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
@@ -189,11 +213,11 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
             null
         }
     }
-    private suspend fun download(uri: String, target: StorageNode, folder: StorageNode, outputBytes: Long) {
+    private suspend fun download(uri: String, target: StorageNode, folder: StorageNode, outputBytes: Long, limit: Long) {
         val data = DefaultHttpDataSource.Factory().setUserAgent("Yandex-Music-API").setConnectTimeoutMs(15_000).setReadTimeoutMs(20_000).createDataSource()
         try {
             val length = data.open(DataSpec(Uri.parse(uri)))
-            if (length > 128L * 1024 * 1024) throw IOException("Audio too large")
+            if (length > limit) throw IOException("Audio too large")
             if (length > 0 && folder.usableSpace < length + outputBytes + 16L * 1024 * 1024) throw IOException("Недостаточно места для экспорта MP3.")
             target.outputStream().buffered().use { stream ->
                 val buffer = ByteArray(128 * 1024); var total = 0L
@@ -201,7 +225,7 @@ class AudioExporter(private val context: Context, private val accounts: AccountA
                     currentCoroutineContext().ensureActive()
                     val count = data.read(buffer, 0, buffer.size); if (count < 0) break
                     total += count
-                    if (total > 128L * 1024 * 1024) throw IOException("Audio too large")
+                    if (total > limit) throw IOException("Audio too large")
                     if (folder.usableSpace < count + outputBytes + 16L * 1024 * 1024) throw IOException("Недостаточно места для экспорта MP3.")
                     stream.write(buffer, 0, count)
                 }

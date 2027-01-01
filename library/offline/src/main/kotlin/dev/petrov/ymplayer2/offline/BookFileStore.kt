@@ -103,10 +103,7 @@ internal class BookFileStore(context: Context, temporary: Boolean = false) {
         allowed: () -> Boolean, progress: (Int) -> Unit, first: String? = null): AudiobookDetails = writer.withLock {
         val book = details.book
         val chapters = details.chapters
-        if (chapters.isEmpty() || (book.chapterCount > 0 && book.chapterCount != chapters.size) ||
-            chapters.map { it.id }.toSet().size != chapters.size ||
-            chapters.any { !it.available || it.source != Source.YANDEX || it.albumId != book.id })
-            throw MusicException(MusicFailure.UNAVAILABLE)
+        if (!details.completeContents()) throw MusicException(MusicFailure.UNAVAILABLE)
         val folder = folders.writable(owner).child(hash(book.id))
         if (!folder.isDirectory && !folder.mkdirs()) throw IOException("Cannot create book directory")
         folders.clearPartialFiles(folder)
@@ -157,7 +154,7 @@ internal class BookFileStore(context: Context, temporary: Boolean = false) {
         private val EDITION_ID = Regex("[0-9]{1,30}")
         private val EDITION_FOLDER = Regex("[0-9a-f]{64}")
         private val CHAPTER_ID = Regex("yandex:[0-9]{1,30}:[0-9]{1,30}")
-        private const val CHAPTER_LIMIT = 1024L * 1024 * 1024
+        internal const val CHAPTER_LIMIT = 1024L * 1024 * 1024
         private val digits = "0123456789abcdef".toCharArray()
         fun hash(value: String) = buildString {
             for (byte in MessageDigest.getInstance("SHA-256").digest(value.toByteArray())) {

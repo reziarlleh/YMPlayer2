@@ -61,6 +61,7 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
         override suspend fun write(profileId: String, session: AccountSession?) { if (session == null) sessions.remove(profileId) else sessions[profileId] = session }
     }, viewModelScope)
     var failure: MusicFailure? = null
+    @Volatile var testStream: String? = null
     @Volatile var streamFailure: MusicFailure? = null
     @Volatile var streamHttpStatus: Int? = null
     @Volatile var streamDelayMillis = 0L
@@ -108,6 +109,7 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
             resolved += profileId to trackId
             delay(streamDelayMillis)
             streamGates[trackId]?.await()
+            testStream?.let { return@withSession it }
             streamFailure?.let { throw MusicException(it, streamHttpStatus) }
             if (trackId in brokenStreamTrackIds) return@withSession android.provider.DocumentsContract.buildDocumentUriUsingTree(
                 android.net.Uri.parse(fixtureTracks().first().uri), "broken.wav").toString()
@@ -205,7 +207,7 @@ class OnlineHarness(app: Application) : AndroidViewModel(app) {
         dev.petrov.ymplayer2.offline.CacheLocationController(offlineStore, offline, viewModelScope) { audioExporter.state.value.running }
     }
     val audioExporter: dev.petrov.ymplayer2.offline.AudioExporter by lazy {
-        dev.petrov.ymplayer2.offline.AudioExporter(context, auth, online.api, offline, cacheLocation, viewModelScope)
+        dev.petrov.ymplayer2.offline.AudioExporter(context, auth, online.api, offline, cacheLocation, viewModelScope, books = downloads)
     }
     var waveDelayMillis = 100L
     var waveInitialId = 1

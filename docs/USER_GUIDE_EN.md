@@ -1,6 +1,6 @@
 # YMPlayer2 — user guide
 
-Current stable release — [2.12.0-build187](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.0-build187).
+Current stable release — [2.12.1-build188](https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.1-build188).
 
 YMPlayer2 plays music from your device and USB storage, Yandex Music, internet
 radio, music videos and [audiobooks from Yandex](#audiobooks). Music features include [lyrics](#lyrics) and
@@ -621,7 +621,7 @@ Use a Yandex profile to open **Books**. If you are using Local, choose a connect
 
 <p align="center"><img src="user-guide/build180/books-catalog-en.png" width="260" alt="Search with filters"> <img src="user-guide/build180/books-genres-en.png" width="260" alt="Audiobook genres from Yandex"></p>
 
-<p align="center"><img src="user-guide/build186/books-resume-en.png" width="260" alt="The current book from Yandex"> <img src="user-guide/build183/books-progress-en.png" width="260" alt="Finished chapters and remaining time"></p>
+<p align="center"><img src="user-guide/build186/books-resume-en.png" width="260" alt="The current book from Yandex"> <img src="user-guide/build188/books-progress-en.png" width="260" alt="Finished chapters and remaining time"></p>
 
 ### Continue on another device
 
@@ -667,9 +667,23 @@ Under **Favorite books folder**, choose a folder on your device or USB drive. YM
 
 After a temporary network error, YMPlayer2 retries when you reconnect or at the next connection check. A manual pause stays in effect. If a chapter file goes missing, retry shelf synchronization to check for missing files and download them again. Reconnect the original drive to move downloaded books. If the folder is empty, you can switch back to app storage without the drive.
 
-Books use the same download quality and **Wi-Fi only** options as music. Downloads need a network connection and access to all chapters. Before a trip, wait for **All chapters available offline**. Without a connection, open **My shelf** for books downloaded from your shelf.
+The book cache and automatic shelf downloads share the download quality and **Wi-Fi only** options with music. Downloads need a network connection and access to all chapters. Before a trip, wait for **All chapters available offline**. Without a connection, open **My shelf** for books downloaded from your shelf.
 
-<p align="center"><img src="user-guide/build183/books-playing-en.png" width="260" alt="Player in the active chapter row"> <img src="user-guide/build186/books-shelf-en.png" width="260" alt="Recently played chapters and books saved for later"> <img src="user-guide/build182/books-settings-en.png" width="260" alt="Book cache and folder settings"></p>
+<p align="center"><img src="user-guide/build188/books-playing-en.png" width="260" alt="Player in the active chapter row"> <img src="user-guide/build186/books-shelf-en.png" width="260" alt="Recently played chapters and books saved for later"> <img src="user-guide/build182/books-settings-en.png" width="260" alt="Book cache and folder settings"></p>
+
+### Download a book as MP3
+
+Available since **2.12.1-build188**.
+
+1. Open a book and tap **Download as MP3** beside the shelf button above the chapters. You can export a book without adding it to your shelf. All chapters must be available.
+2. **Export MP3** shows the path to the first file. Choose a bitrate. Books default to **128 kbps**. The player remembers this setting separately from music.
+3. Tap **Choose folder and export**. Pick a folder on the device or a USB drive. The player creates a folder for the author with a subfolder for the book.
+
+<p align="center"><img src="user-guide/build188/books-mp3-action-en.png" width="270" alt="Download as MP3 next to the shelf button"> <img src="user-guide/build188/books-mp3-en.png" width="270" alt="Chapter path and bitrate options"></p>
+
+For example, the first file might be `Maria Ivanova/Island Journey/01. Part 1.mp3`. Chapters follow the order in the book. If the edition title has no identifiable author, the player uses **Unknown author**. The music filename template has no effect on books.
+
+The player uses chapters already on the device. Missing chapters require a connection. Removing a book from the shelf or clearing the cache leaves exported MP3 files intact. If a file already exists, the new copy gets a suffix such as ` (2)` or ` (3)`.
 
 ## Music videos
 
@@ -732,11 +746,14 @@ throughout the screen, including the header and navigation. Jade (Нефрит),
 
 Scroll the **Background** row sideways to see **Skin default**, **Solid**,
 **Aurora**, **Waves**, **Fabric** and **Grid**. Each card previews its own background.
+Starting with **2.12.1-build188**, the pattern continues behind the section buttons at the bottom or along the side.
 You can also change just the background of your current skin. **Apply** saves both
 choices for this profile. **Cancel** or leaving without applying restores the previous
 appearance. Before deleting or replacing an imported skin, switch every profile using it to another skin.
 
-<p align="center"><img src="user-guide/build178/phone-skins-en.png" width="280" alt="YMPlayer2 · skins · Build 178"></p>
+<p align="center"><img src="user-guide/build188/phone-skins-en.png" width="280" alt="Skin preview with waves behind the bottom navigation"></p>
+
+<p align="center"><img src="user-guide/build188/player-rail-en.png" width="510" alt="Waves behind the side navigation in landscape"></p>
 
 In **Profiles → Profile settings**, **Appearance** chooses Dark, Light or System. The choice is saved immediately
 and survives app termination. System follows Android’s current light or dark theme. **Skins** chooses the palette and

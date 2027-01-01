@@ -14906,5 +14906,37 @@
       "es": "No hay libros guardados para después",
       "uk": "Немає відкладених книжок"
     }
+  },
+  {
+    "key": "books_mp3",
+    "source": "Скачать в MP3",
+    "english": "Download as MP3",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/BookDownloadControls.kt"
+    ],
+    "translations": {
+      "be": "Спампаваць у MP3",
+      "fr": "Télécharger en MP3",
+      "de": "Als MP3 laden",
+      "kk": "MP3 етіп жүктеу",
+      "es": "Descargar en MP3",
+      "uk": "Завантажити в MP3"
+    }
+  },
+  {
+    "key": "books_unknown_author",
+    "source": "Неизвестный автор",
+    "english": "Unknown author",
+    "locations": [
+      "feature/shell/src/main/kotlin/dev/petrov/ymplayer2/shell/BookContents.kt"
+    ],
+    "translations": {
+      "be": "Невядомы аўтар",
+      "fr": "Auteur inconnu",
+      "de": "Unbekannter Autor",
+      "kk": "Белгісіз автор",
+      "es": "Autor desconocido",
+      "uk": "Невідомий автор"
+    }
   }
 ]

@@ -97,6 +97,10 @@ internal class Mp3AudioWriter(private val context: Context) {
             input.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
             decoder.configure(input, null, null, 0); decoder.start()
             val info = MediaCodec.BufferInfo(); var ended = false; var sentEnd = false; var decoded = 0L
+            // Reuse scratch space throughout a chapter, including across decoder output buffers.
+            val left = IntArray(8192)
+            val right = IntArray(8192)
+            val samples = FloatArray(8)
             var format = input; var lastProgress = System.nanoTime()
             while (!ended) {
                 currentCoroutineContext().ensureActive()
@@ -116,19 +120,18 @@ internal class Mp3AudioWriter(private val context: Context) {
                     try {
                         if (info.size > 0) {
                             val channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                            require(channels in 1..8)
+                            require(channels in 1..samples.size)
                             val rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                             val pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) format.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
                             val sampleBytes = when (pcmEncoding) { AudioFormat.ENCODING_PCM_16BIT -> 2; AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4; AudioFormat.ENCODING_PCM_24BIT_PACKED -> 3; else -> throw IOException("Unsupported PCM encoding") }
                             val buffer = decoder.getOutputBuffer(slot)!!.duplicate().order(ByteOrder.LITTLE_ENDIAN)
                             buffer.position(info.offset); buffer.limit(info.offset + info.size)
                             if (encoder == null) encoder = PcmMp3Encoder(rate, minOf(channels, 2), bitrate)
-                            val left = IntArray(8192); val right = IntArray(8192)
                             while (buffer.remaining() >= channels * sampleBytes) {
                                 currentCoroutineContext().ensureActive()
                                 val frames = minOf(left.size, buffer.remaining() / (channels * sampleBytes))
                                 for (i in 0 until frames) {
-                                    val samples = FloatArray(channels) { readSample(buffer, pcmEncoding) }
+                                    for (channel in 0 until channels) samples[channel] = readSample(buffer, pcmEncoding)
                                     val center = if (channels > 2) samples[2] * .5f else 0f
                                     left[i] = ((samples[0] + center + if (channels > 4) samples[4] * .35f else 0f).coerceIn(-1f, 1f) * Int.MAX_VALUE).toInt()
                                     right[i] = ((samples[if (channels == 1) 0 else 1] + center + if (channels > 5) samples[5] * .35f else 0f).coerceIn(-1f, 1f) * Int.MAX_VALUE).toInt()

@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -228,7 +229,7 @@ private val mainDestinations get() = listOf(
                     Row(Modifier.fillMaxSize()) {
                         if (rail) NavigationRail(Modifier.fillMaxHeight().testTag("shell_rail").then(if (compactRail && !tinyRail) Modifier.width(112.dp) else Modifier)
                             .then(if (route != "player") Modifier.verticalScroll(rememberScrollState()) else Modifier),
-                            containerColor = MaterialTheme.colorScheme.background) {
+                            containerColor = Color.Transparent) {
                             destinations.forEach { item ->
                                 NavigationRailItem(navigationRoute == item.route, { navigate(item.route) },
                                     { SkinIcon(item.icon, if (item.route == "books") tr(Msg.books_title) else trMessage(item.label)) }, Modifier.height(railItemHeight).testTag("nav_${item.route}").prismFocus(),
@@ -320,7 +321,7 @@ private val mainDestinations get() = listOf(
                                         "folders" -> FoldersScreen(library, addFolder, model::refresh, model::forgetFolder, folderIssue)
                                         "radio" -> model.radio?.let { RadioScreen(it, { navigate("account") }) }
                                         "books" -> model.bookCatalog?.let { catalog ->
-                                            AudiobooksScreen(catalog, output, model.player, authState, navigation = model.bookNavigation,
+                                            AudiobooksScreen(catalog, output, model.player, authState, navigation = model.bookNavigation, exporter = exporter,
                                                 signIn = { requestAccount(AccountAction(AccountActionKind.BOOKS)) },
                                                 refreshAccount = { model.accounts?.retryAccount() })
                                         }
@@ -350,7 +351,7 @@ private val mainDestinations get() = listOf(
                                     MiniPlayer(output, model.player, openBook, openBook)
                                 }
                             }
-                            if (!rail && !typingInShortWindow) NavigationBar(containerColor = MaterialTheme.colorScheme.background) {
+                            if (!rail && !typingInShortWindow) NavigationBar(containerColor = Color.Transparent) {
                                 destinations.forEach { item ->
                                     NavigationBarItem(navigationRoute == item.route, { navigate(item.route) },
                                         { SkinIcon(item.icon, if (item.route == "books") tr(Msg.books_title) else trMessage(item.label)) }, Modifier.testTag("nav_${item.route}").prismFocus(),
