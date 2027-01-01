@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "packageName": "dev.petrov.ymplayer2",
-  "versionCode": 187,
-  "versionName": "2.12.0-build187",
+  "versionCode": 188,
+  "versionName": "2.12.1-build188",
   "channel": "stable",
   "minSdk": 23,
-  "publishedAt": "2026-12-31T01:51:11.8414881Z",
-  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.0-build187",
-  "releaseNotes": "Добавлен раздел «Книги» с поиском, полкой Яндекса, синхронизацией глав и загрузкой для прослушивания без сети. Приложение запоминает последний раздел. Обновлены навигация и управление медиакнопками.",
+  "publishedAt": "2027-01-01T12:51:41.6522292Z",
+  "releasePageUrl": "https://github.com/reziarlleh/YMPlayer2/releases/tag/v2.12.1-build188",
+  "releaseNotes": "Аудиокнигу можно сохранить в MP3 по главам. В выбранной папке создаются папки автора и произведения. Исправлен фон скина под кнопками разделов внизу и сбоку.",
   "apk": {
-    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.12.0-build187/YMPlayer-2.12.0-build187.apk",
-    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.12.0-build187/releases/2.12.0-build187/YMPlayer-2.12.0-build187.apk",
-    "sizeBytes": 5306362,
-    "sha256": "8f6a6c75209d992ae6108750d1daeb540bb1ad2601340af083e0ae2f34f56ab5"
+    "primaryUrl": "https://github.com/reziarlleh/YMPlayer2/releases/download/v2.12.1-build188/YMPlayer-2.12.1-build188.apk",
+    "alternativeUrl": "https://cdn.jsdelivr.net/gh/reziarlleh/YMPlayer2@apk-2.12.1-build188/releases/2.12.1-build188/YMPlayer-2.12.1-build188.apk",
+    "sizeBytes": 5324190,
+    "sha256": "0c8e404fb8a329dc9f543e5969cfc77661b0328341455ca917fe2d02a9e14e0d"
   }
 }
